@@ -1,0 +1,79 @@
+{
+  "identifier" : "A1500A11",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "0.500",
+      "familyShareable" : false,
+      "internalID" : "A1500A17",
+      "localizations" : [
+        {
+          "description" : "Pin a listing for 7 days",
+          "displayName" : "Pin 7 days",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.alsoor.app.pin.7d",
+      "referenceName" : "Pin 7 days",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "1.000",
+      "familyShareable" : false,
+      "internalID" : "A1500A114",
+      "localizations" : [
+        {
+          "description" : "Pin a listing for 14 days",
+          "displayName" : "Pin 14 days",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.alsoor.app.pin.14d",
+      "referenceName" : "Pin 14 days",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "2.000",
+      "familyShareable" : false,
+      "internalID" : "A1500A130",
+      "localizations" : [
+        {
+          "description" : "Pin a listing for 30 days",
+          "displayName" : "Pin 30 days",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.alsoor.app.pin.30d",
+      "referenceName" : "Pin 30 days",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "A1500A1",
+    "_developerTeamID" : "ALSOOR",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "KWT",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

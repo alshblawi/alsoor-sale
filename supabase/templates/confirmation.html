@@ -1,0 +1,41 @@
+<!--
+  Prepared Confirm signup template. Do not paste this into the hosted
+  Supabase template until the OTP-capable iOS release is live.
+  The one-hour sentence matches auth.email.otp_expiry = 3600.
+  Password reset is a different template and must keep {{ .ConfirmationURL }}.
+-->
+<!DOCTYPE html>
+<html lang="ar">
+  <body style="margin:0;padding:0;background:#f5f5f7;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5f5f7;">
+      <tr>
+        <td align="center" style="padding:24px 12px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:16px;">
+            <tr>
+              <td style="padding:28px 24px 8px;font-family:Arial,sans-serif;text-align:center;">
+                <p style="margin:0;font-size:22px;font-weight:700;letter-spacing:1px;color:#1d1d1f;">ALSOOR</p>
+                <p style="margin:6px 0 0;font-size:16px;color:#1d1d1f;">السور</p>
+              </td>
+            </tr>
+            <tr>
+              <td dir="rtl" style="padding:16px 24px;font-family:Arial,sans-serif;color:#1d1d1f;text-align:right;">
+                <h1 style="margin:0 0 12px;font-size:22px;line-height:1.4;">تأكيد إنشاء الحساب</h1>
+                <p style="margin:0 0 12px;font-size:16px;line-height:1.7;">استخدم رمز التحقق المكوّن من 6 أرقام لإكمال التسجيل في السور:</p>
+                <p style="margin:0 0 12px;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:8px;text-align:center;">{{ .Token }}</p>
+                <p style="margin:0;font-size:15px;line-height:1.7;">ينتهي هذا الرمز خلال ساعة واحدة. إذا لم تطلب إنشاء حساب، تجاهل هذه الرسالة.</p>
+              </td>
+            </tr>
+            <tr>
+              <td dir="ltr" style="padding:8px 24px 28px;font-family:Arial,sans-serif;color:#1d1d1f;text-align:left;">
+                <h2 style="margin:0 0 12px;font-size:18px;line-height:1.4;">Confirm your ALSOOR account</h2>
+                <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">Enter this 6-digit verification code to finish creating your account:</p>
+                <p style="margin:0 0 12px;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:8px;text-align:center;">{{ .Token }}</p>
+                <p style="margin:0;font-size:15px;line-height:1.6;">This code expires in one hour. If you did not create an account, ignore this email.</p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

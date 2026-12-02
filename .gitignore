@@ -1,0 +1,101 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Local Supabase client config (see config/supabase.example.json)
+/config/supabase.json
+
+# Supabase CLI local state and secrets
+/supabase/.temp/
+/supabase/.branches/
+/supabase/.env
+/supabase/.env.*
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+/ios/build/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Private keys, signing material, and client credential files
+*.p8
+*.p12
+*.pem
+*.jks
+*.keystore
+*.mobileprovision
+**/key.properties
+**/local.properties
+**/google-services.json
+**/GoogleService-Info.plist
+AuthKey_*
+
+# Dropped certificate folders (not application source)
+/شهادة جديدة/
+/شهادة\ فاير\ بيز\ /
+
+# Database dumps and local backups. Schema migrations under supabase/ stay tracked.
+/alsoor-db-backups/
+/alsoor-db-backups.zip
+/alsoor_*.sql
+/tmp/
+
+# Older local snapshots. The live app, website, and migrations are the repository root.
+/alsoor-premium-preview/
+/tools/blue_theme_checkpoint/
+/tools/sahl_style_checkpoint/
+/tools/theme_unification_backup/
+
+# Seller contact list from a local import. Not application source.
+/tools/car-import/owner-attestation.json
+
+# Website dependencies and build output
+/website/node_modules/
+/website/.next/
+/website/out/
+/website/.vercel/

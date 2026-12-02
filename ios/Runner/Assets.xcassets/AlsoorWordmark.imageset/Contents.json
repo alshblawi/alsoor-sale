@@ -1,0 +1,20 @@
+{
+  "images" : [
+    {
+      "filename" : "AlsoorWordmark.png",
+      "idiom" : "universal"
+    },
+    {
+      "filename" : "AlsoorWordmark-ar.png",
+      "idiom" : "universal",
+      "locale" : "ar"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  },
+  "properties" : {
+    "localizable" : true
+  }
+}

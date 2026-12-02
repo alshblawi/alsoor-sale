@@ -1,0 +1,20 @@
+{
+  "mode": "dry-run",
+  "database": "not-contacted",
+  "publish": false,
+  "requested": 10,
+  "eligible": [],
+  "rejected": [],
+  "duplicates": [],
+  "blocked": {
+    "reason": "security-check",
+    "detail": "Dubizzle returned a login or captcha challenge. The importer stopped. Contact and hidden-number endpoints were not requested."
+  },
+  "pagesFetched": 0,
+  "summary": {
+    "eligible": 0,
+    "rejected": 0,
+    "duplicates": 0,
+    "complete": false
+  }
+}

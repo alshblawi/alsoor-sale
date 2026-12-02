@@ -1,0 +1,224 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { categoryLabel } from "@/lib/categories";
+import { isImageOnlyListingSlug } from "@/lib/image-only-listings";
+import { formatPrice, relativePublicationTime } from "@/lib/format";
+import { isVehicleSlug } from "@/lib/home-families";
+import { labelFrom, t, type Locale } from "@/lib/i18n";
+import type { ListingCard } from "@/lib/listings";
+import { FavoriteButton } from "./favorite-button";
+import { ListingImage } from "./listing-image";
+
+export function ListingCardLink({
+  listing,
+  locale,
+  priority = false,
+  sizes,
+  showFavorite = true,
+}: {
+  listing: ListingCard;
+  locale: Locale;
+  priority?: boolean;
+  sizes: string;
+  showFavorite?: boolean;
+}) {
+  const copy = t(locale);
+  const vehicle = isVehicleSlug(listing.categorySlug);
+  const photoOnly =
+    !vehicle && listing.price === null && isImageOnlyListingSlug(listing.categorySlug);
+  const priceLabel =
+    listing.price === null
+      ? vehicle
+        ? copy.priceNotSpecified
+        : copy.priceOnRequest
+      : `${formatPrice(listing.price)} ${copy.kwd}`;
+  const city = locale === "ar" ? listing.cityAr : listing.cityEn;
+  const category = categoryLabel(listing.categorySlug, locale);
+  const age = relativePublicationTime(listing.createdAt, locale);
+  const year = listing.modelYear?.trim() ?? "";
+  const mileage = listing.mileageText?.trim() ?? "";
+  const badge = listing.status === "sold" || listing.status === "reserved"
+    ? labelFrom(copy.listingStatus as Record<string, string>, listing.status)
+    : "";
+  const place = [city, age].filter(Boolean).join(" | ");
+  return (
+    <article className="listing-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow)]">
+    <Link href={`/listings/${listing.id}`} className="flex h-full flex-col">
+      <span className="relative block aspect-[1.15] overflow-hidden bg-[var(--media)]">
+        <ListingImage
+          src={listing.imageUrl}
+          alt=""
+          sizes={sizes}
+          priority={priority}
+          fit="contain"
+          emptyLabel={copy.noPhoto}
+          errorLabel={copy.photoError}
+        />
+        {listing.simulated ? (
+          <span className="pointer-events-none absolute start-3 top-3 rounded-full bg-[#9f2d2d] px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white shadow-sm">
+            {copy.sampleListing}
+          </span>
+        ) : badge ? (
+          <span className={`pointer-events-none absolute start-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-white shadow-sm ${listing.status === "sold" ? "bg-[#9f2d2d]" : "bg-[#8a5a2b]"}`}>
+            {badge}
+          </span>
+        ) : null}
+      </span>
+      {vehicle ? (
+        <span className="flex min-w-0 flex-1 flex-col px-3 py-2.5 text-start">
+          {listing.pinned ? (
+            <span className="mb-1 text-[12px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
+          ) : null}
+          <span className="line-clamp-2 break-words text-lg font-extrabold leading-6 text-foreground">{listing.title}</span>
+          {year || mileage ? (
+            <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-bold text-foreground">
+              {year ? <span className="inline-flex items-center gap-1"><CalendarIcon />{year}</span> : null}
+              {mileage ? <span className="inline-flex items-center gap-1"><SpeedIcon />{mileage}</span> : null}
+            </span>
+          ) : null}
+          <span className="mt-auto pt-2">
+            <span className="mb-2 block border-t border-line" />
+            <span dir="ltr" className="flex items-end justify-between gap-2">
+              {photoOnly ? <span /> : (
+                <span className="min-w-0 truncate text-[22px] font-extrabold leading-none text-foreground">{priceLabel}</span>
+              )}
+              {place ? (
+                <span dir={locale === "ar" ? "rtl" : "ltr"} className="min-w-0 truncate text-end text-[12px] text-[#8e8e93]">{place}</span>
+              ) : null}
+            </span>
+          </span>
+        </span>
+      ) : (
+        <span className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5 text-start">
+          {listing.pinned ? (
+            <span className="text-[11px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
+          ) : null}
+          <span className="line-clamp-2 break-words text-base font-semibold leading-5 text-foreground">{listing.title}</span>
+          <span className="truncate text-[12px] text-[#8e8e93]">{[category, city].filter(Boolean).join(" · ")}</span>
+          {photoOnly ? null : (
+            <span dir="ltr" className="mt-auto block pt-1 text-start text-[22px] font-extrabold leading-none text-foreground">{priceLabel}</span>
+          )}
+        </span>
+      )}
+    </Link>
+    {showFavorite ? <FavoriteButton listingId={listing.id} label={copy.favorites} /> : null}
+    </article>
+  );
+}
+
+export function ListingGrid({
+  listings,
+  locale,
+  priorityCount = 0,
+}: {
+  listings: ListingCard[];
+  locale: Locale;
+  priorityCount?: number;
+}) {
+  const copy = t(locale);
+  if (listings.length === 0) {
+    return <p className="rounded-[1.4rem] border border-dashed border-line bg-surface px-6 py-12 text-center text-muted">{copy.empty}</p>;
+  }
+  return (
+    <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+      {listings.map((listing, index) => (
+        <li key={listing.id} className="min-w-0">
+          <ListingCardLink
+            listing={listing}
+            locale={locale}
+            priority={index < priorityCount}
+            sizes="(max-width: 639px) 50vw, (max-width: 1279px) 33vw, 25vw"
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ListingStack({
+  listings,
+  locale,
+}: {
+  listings: ListingCard[];
+  locale: Locale;
+}) {
+  return (
+    <ul className="space-y-3">
+      {listings.map((listing) => (
+        <li key={listing.id} className="min-w-0">
+          <ListingCardLink listing={listing} locale={locale} sizes="(max-width: 768px) 100vw, 720px" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function distanceToStripEnd(node: HTMLElement) {
+  const last = node.lastElementChild;
+  if (!(last instanceof HTMLElement)) return 0;
+  const strip = node.getBoundingClientRect();
+  const edge = last.getBoundingClientRect();
+  if (getComputedStyle(node).direction === "rtl") return strip.left - edge.left;
+  return edge.right - strip.right;
+}
+
+export function ListingStrip({
+  listings,
+  locale,
+  onNearEnd,
+}: {
+  listings: ListingCard[];
+  locale: Locale;
+  onNearEnd?: () => void;
+}) {
+  const ref = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || !onNearEnd) return;
+    const check = () => {
+      if (distanceToStripEnd(node) < 240) onNearEnd();
+    };
+    check();
+    node.addEventListener("scroll", check, { passive: true });
+    return () => node.removeEventListener("scroll", check);
+  }, [onNearEnd, listings.length]);
+  if (listings.length === 0) return null;
+  return (
+    <ul
+      ref={ref}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      className="flex snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain scroll-smooth pb-1 [-webkit-overflow-scrolling:touch]"
+    >
+      {listings.map((listing) => (
+        <li key={listing.id} className="w-[calc((100%-0.75rem)/2)] max-w-[220px] shrink-0 snap-start">
+          <ListingCardLink
+            listing={listing}
+            locale={locale}
+            sizes="240px"
+            showFavorite={false}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0">
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M8 3.5v3M16 3.5v3M4 10h16" />
+    </svg>
+  );
+}
+
+function SpeedIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0">
+      <path d="M5 16a7 7 0 1 1 14 0" />
+      <path d="M12 16l4-4" />
+    </svg>
+  );
+}

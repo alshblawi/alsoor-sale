@@ -1,0 +1,581 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../core/di/app_scope.dart';
+import '../../../../core/localization/l10n.dart';
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/app_tokens.dart';
+import '../../../../core/utils/responsive.dart';
+import '../../../../routing/app_routes.dart';
+import '../../../../shared/layout/active_branch.dart';
+import '../../../../shared/widgets/section_header.dart';
+import '../../data/banner_repository.dart';
+import '../../data/public_image_store.dart';
+import '../../../home/data/home_snapshot.dart';
+import '../cached_public_image.dart';
+
+/// Home advertising carousel. Hidden when no banner is active.
+class AdvertisingBannerSection extends StatefulWidget {
+  const AdvertisingBannerSection({super.key, this.autoSlideInterval});
+
+  /// When null, banners advance every 5 seconds outside widget tests.
+  final Duration? autoSlideInterval;
+
+  static const slideEvery = Duration(seconds: 5);
+  static const maxSlides = 10;
+  static const aspectRatio = 3 / 1;
+
+  /// Widget tests replace the device browser. Production leaves this null.
+  static Future<bool> Function(Uri uri)? debugLaunch;
+
+  @override
+  State<AdvertisingBannerSection> createState() =>
+      _AdvertisingBannerSectionState();
+}
+
+class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
+    with WidgetsBindingObserver {
+  static bool debugAutoSlide = true;
+
+  PageController? _page;
+  Timer? _timer;
+  StreamSubscription<void>? _updates;
+  GoRouterDelegate? _router;
+  Listenable? _refresh;
+  List<HomeBanner>? _banners = HomeSnapshot.banners.isEmpty
+      ? null
+      : List<HomeBanner>.of(HomeSnapshot.banners);
+  Object? _error;
+  var _loading = HomeSnapshot.banners.isEmpty;
+  var _visible = false;
+  var _request = 0;
+  var _hold = false;
+  var _index = 0;
+  var _resumed = true;
+  var _inView = true;
+  var _many = false;
+  var _watching = false;
+  var _slideCount = 0;
+  ScrollPosition? _scroll;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _syncViewport();
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final refresh = AppScope.of(context).listingsRefresh;
+    if (!identical(_refresh, refresh)) {
+      _refresh?.removeListener(_onRefresh);
+      _refresh = refresh..addListener(_onRefresh);
+    }
+    final router = GoRouter.maybeOf(context)?.routerDelegate;
+    if (!identical(_router, router)) {
+      _router?.removeListener(_onLocation);
+      _router = router?..addListener(_onLocation);
+    }
+    _bindScroll();
+    _syncVisibility();
+    _watch();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _router?.removeListener(_onLocation);
+    _refresh?.removeListener(_onRefresh);
+    _scroll?.removeListener(_onScroll);
+    _updates?.cancel();
+    _timer?.cancel();
+    _page?.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final resumed = state == AppLifecycleState.resumed;
+    if (resumed == _resumed) return;
+    _resumed = resumed;
+    _syncVisibility();
+  }
+
+  void _bindScroll() {
+    final position = Scrollable.maybeOf(context)?.position;
+    if (identical(_scroll, position)) return;
+    _scroll?.removeListener(_onScroll);
+    _scroll = position?..addListener(_onScroll);
+  }
+
+  void _onScroll() => _syncViewport();
+
+  void _syncViewport() {
+    if (!mounted) return;
+    final object = context.findRenderObject();
+    if (object is! RenderBox || !object.attached || !object.hasSize) return;
+    final top = object.localToGlobal(Offset.zero).dy;
+    final height = MediaQuery.sizeOf(context).height;
+    final inView = top < height && top + object.size.height > 0;
+    if (inView == _inView) return;
+    _inView = inView;
+    if (inView) {
+      _restart();
+    } else {
+      _stop();
+    }
+  }
+
+  void _onLocation() => _syncVisibility();
+
+  void _onRefresh() {
+    if (_visible) unawaited(reload());
+  }
+
+  void _watch() {
+    if (_watching) return;
+    _watching = true;
+    _updates = AppScope.of(context).bannerRepository.watchHome().listen((_) {
+      if (mounted) unawaited(reload());
+    });
+  }
+
+  void _syncVisibility() {
+    final visible = _homeVisible;
+    if (visible == _visible) return;
+    _visible = visible;
+    if (!visible) {
+      _stop();
+      return;
+    }
+    unawaited(reload());
+  }
+
+  /// Loads the public banners again. A newer request replaces an older one.
+  Future<void> reload() async {
+    final request = ++_request;
+    try {
+      final banners = await _load();
+      if (!mounted || request != _request) return;
+      _dropCachedImages(banners);
+      unawaited(HomeSnapshot.rememberBanners(banners));
+      setState(() {
+        _banners = banners;
+        _error = null;
+        _loading = false;
+        _fitPage(banners.length);
+      });
+    } catch (error, stack) {
+      debugPrint('Home banners could not be loaded: $error\n$stack');
+      if (!mounted || request != _request) return;
+      setState(() {
+        _error = error;
+        _loading = false;
+      });
+    }
+  }
+
+  bool get _homeVisible {
+    if (!_resumed || !_inView) return false;
+    final branch = ActiveBranch.maybeOf(context);
+    if (branch != null && branch != 0) return false;
+    final path = _router?.currentConfiguration.uri.path;
+    if (path == null) return true;
+    return path == AppRoutes.home || path == '/';
+  }
+
+  void _fitPage(int count) {
+    final many = count >= 2;
+    if (count == 0 || (_page != null && many != _many)) {
+      _page?.dispose();
+      _page = null;
+      _index = 0;
+    }
+    _many = many;
+  }
+
+  void _dropCachedImages(List<HomeBanner> next) {
+    final nextUrls = {for (final banner in next) banner.imageUrl};
+    for (final previous in _banners ?? const <HomeBanner>[]) {
+      if (nextUrls.contains(previous.imageUrl)) continue;
+      NetworkImage(previous.imageUrl).evict();
+      unawaited(PublicImageStore.forget(previous.imageUrl));
+    }
+  }
+
+  Future<List<HomeBanner>> _load() {
+    final scope = AppScope.of(context);
+    return scope.bannerRepository.fetchHome(
+      languageCode: Localizations.localeOf(context).languageCode,
+      countryId: scope.browseCountry?.countryId,
+    );
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  void _arm(List<HomeBanner> banners) {
+    _slideCount = banners.length;
+    if (_hold || banners.length < 2 || !_homeVisible) {
+      if (!_hold) _stop();
+      return;
+    }
+    if (_timer != null) return;
+    _schedule();
+  }
+
+  /// Starts a fresh 5-second wait after a swipe or when the slider returns.
+  void _restart() {
+    _stop();
+    if (_hold || _slideCount < 2 || !_homeVisible) return;
+    _schedule();
+  }
+
+  void _schedule() {
+    if (!debugAutoSlide || _timer != null) return;
+    final binding = WidgetsBinding.instance.runtimeType.toString();
+    if (widget.autoSlideInterval == null &&
+        binding.contains('TestWidgetsFlutterBinding')) {
+      return;
+    }
+    final interval =
+        widget.autoSlideInterval ?? AdvertisingBannerSection.slideEvery;
+    _timer = Timer.periodic(interval, (_) {
+      if (_hold ||
+          !_homeVisible ||
+          !mounted ||
+          _page == null ||
+          !_page!.hasClients) {
+        return;
+      }
+      final current = _page!.page?.round() ?? _index;
+      _page!.animateToPage(
+        current + 1,
+        duration: AppDurations.medium,
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
+
+  Future<void> _open(HomeBanner banner) async {
+    if (!bannerAcceptsTap(banner)) return;
+    unawaited(AppScope.of(context).bannerRepository.recordClick(banner.id));
+    final value = banner.linkValue!.trim();
+    if (banner.linkType == 'listing') {
+      if (!mounted) return;
+      context.push(AppRoutes.listingPath(value));
+      return;
+    }
+    final uri = bannerWebsiteUri(value);
+    if (uri == null) {
+      _showLinkError();
+      return;
+    }
+    try {
+      final launch = AdvertisingBannerSection.debugLaunch;
+      final opened = launch == null
+          ? await launchUrl(uri, mode: LaunchMode.externalApplication)
+          : await launch(uri);
+      if (!opened) _showLinkError();
+    } catch (error, stack) {
+      debugPrint('Banner link could not be opened: $error\n$stack');
+      _showLinkError();
+    }
+  }
+
+  void _showLinkError() {
+    if (!mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(context.l10n.bannerLinkFailed)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final banners = (_banners ?? const <HomeBanner>[])
+        .where((banner) => banner.imageUrl.isNotEmpty)
+        .take(AdvertisingBannerSection.maxSlides)
+        .toList();
+    if (_loading && _banners == null) {
+      return const _BannerFrame(child: _BannerSurface());
+    }
+    if (_error != null && banners.isEmpty) {
+      final l10n = context.l10n;
+      return _BannerFrame(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(l10n.menuCouldNotLoad, textAlign: TextAlign.center),
+            TextButton(
+              key: const Key('advertising-retry'),
+              onPressed: reload,
+              child: Text(l10n.authRetry),
+            ),
+          ],
+        ),
+      );
+    }
+    if (banners.isEmpty) return const SizedBox.shrink();
+    return _carousel(banners);
+  }
+
+  Widget _carousel(List<HomeBanner> banners) {
+    _arm(banners);
+    final fraction = banners.length < 2 ? 1.0 : 0.76;
+    if (_page == null) {
+      final initial = banners.length < 2 ? 0 : banners.length * 500;
+      _page = PageController(
+        initialPage: initial,
+        viewportFraction: fraction,
+      );
+      _index = initial % banners.length;
+    }
+    final logical = _index % banners.length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: homeSectionBreak),
+      child: Column(
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final maxWidth = constraints.maxWidth;
+            final wide = maxWidth.isFinite && maxWidth >= Breakpoints.medium;
+            final cap =
+                _BannerFrame.tabletMaxHeight *
+                AdvertisingBannerSection.aspectRatio;
+            final track = wide
+                ? (maxWidth * fraction).clamp(0, cap).toDouble()
+                : maxWidth * fraction;
+            final height = track / AdvertisingBannerSection.aspectRatio;
+            final viewport = fraction == 0 ? maxWidth : track / fraction;
+            final slider = Listener(
+              onPointerDown: (_) {
+                _hold = true;
+                _stop();
+              },
+              onPointerUp: (_) {
+                _hold = false;
+                _restart();
+              },
+              onPointerCancel: (_) {
+                _hold = false;
+                _restart();
+              },
+              child: SizedBox(
+                width: viewport,
+                height: height,
+                child: PageView.builder(
+                  key: const Key('advertising-slider'),
+                  controller: _page,
+                  clipBehavior: Clip.none,
+                  padEnds: true,
+                  itemCount: banners.length < 2 ? banners.length : 1000000,
+                  onPageChanged: (index) {
+                    final next = index % banners.length;
+                    if (next == _index % banners.length) return;
+                    setState(() => _index = index);
+                  },
+                  itemBuilder: (context, index) {
+                    return _CoverSlide(
+                      page: _page!,
+                      index: index,
+                      child: _BannerSlide(
+                        key: index % banners.length == logical
+                            ? const Key('advertising-frame')
+                            : null,
+                        banner: banners[index % banners.length],
+                        onTap: bannerAcceptsTap(
+                              banners[index % banners.length],
+                            )
+                            ? () => _open(banners[index % banners.length])
+                            : null,
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
+            return Align(alignment: Alignment.center, child: slider);
+          },
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < banners.length; i++)
+              Container(
+                key: Key('advertising-dot-$i'),
+                width: i == logical ? 16 : 6,
+                height: 6,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  color: i == logical
+                      ? context.palette.textPrimary
+                      : context.palette.silver400,
+                  borderRadius: AppRadii.pillAll,
+                ),
+              ),
+          ],
+        ),
+      ],
+      ),
+    );
+  }
+}
+
+class _BannerFrame extends StatelessWidget {
+  const _BannerFrame({required this.child});
+
+  final Widget child;
+
+  static const double tabletMaxHeight = 180;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final framed = AspectRatio(
+          aspectRatio: AdvertisingBannerSection.aspectRatio,
+          child: child,
+        );
+        final plate = DecoratedBox(
+          decoration: const BoxDecoration(
+            borderRadius: AppRadii.lgAll,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x12001A33),
+                blurRadius: 16,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Container(
+            foregroundDecoration: BoxDecoration(
+              borderRadius: AppRadii.lgAll,
+              border: Border.all(color: const Color(0xFFE6E6E6)),
+            ),
+            child: framed,
+          ),
+        );
+        if (!maxWidth.isFinite || maxWidth < Breakpoints.medium) {
+          return KeyedSubtree(
+            key: const Key('advertising-frame'),
+            child: plate,
+          );
+        }
+        final width = maxWidth.clamp(
+          0,
+          tabletMaxHeight * AdvertisingBannerSection.aspectRatio,
+        );
+        return Align(
+          alignment: Alignment.center,
+          child: SizedBox(
+            key: const Key('advertising-frame'),
+            width: width.toDouble(),
+            child: plate,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _CoverSlide extends StatelessWidget {
+  const _CoverSlide({
+    required this.page,
+    required this.index,
+    required this.child,
+  });
+
+  final PageController page;
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: page,
+      builder: (context, child) {
+        var delta = 0.0;
+        if (page.hasClients && page.position.haveDimensions) {
+          delta = (page.page ?? page.initialPage.toDouble()) - index;
+        }
+        final distance = delta.abs().clamp(0.0, 1.0);
+        final scale = 1 - distance * 0.22;
+        return Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.0014)
+            ..rotateY(delta.clamp(-1.0, 1.0) * 0.42)
+            ..scaleByDouble(scale, scale, 1, 1),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: [
+                BoxShadow(
+                  color: Color.fromRGBO(
+                    0,
+                    0,
+                    0,
+                    0.08 + (1 - distance) * 0.08,
+                  ),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+}
+
+class _BannerSlide extends StatelessWidget {
+  const _BannerSlide({super.key, required this.banner, required this.onTap});
+
+  final HomeBanner banner;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: context.palette.silver50,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox.expand(
+          child: CachedPublicImage(
+            key: ValueKey(banner.imageUrl),
+            url: banner.imageUrl,
+            fit: BoxFit.cover,
+            fallback: const _BannerSurface(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BannerSurface extends StatelessWidget {
+  const _BannerSurface();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(color: context.palette.silver50);
+  }
+}

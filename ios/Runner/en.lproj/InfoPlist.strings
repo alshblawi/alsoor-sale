@@ -1,0 +1,6 @@
+"CFBundleDisplayName" = "ALSOOR SALE";
+"CFBundleName" = "ALSOOR SALE";
+"NSCameraUsageDescription" = "ALSOOR uses the camera so you can take a photo or video for a listing or an official story.";
+"NSMicrophoneUsageDescription" = "ALSOOR uses the microphone when you record a video for a listing or an official story.";
+"NSPhotoLibraryUsageDescription" = "ALSOOR uses your photo library so you can add photos and a video to a listing or an official story.";
+"NSLocationWhenInUseUsageDescription" = "ALSOOR uses your location while you are using the app to choose your GCC browsing country and to place a pin on a listing. Your location is not tracked in the background.";

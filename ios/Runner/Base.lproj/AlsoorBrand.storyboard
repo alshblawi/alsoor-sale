@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="12121" systemVersion="16G29" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" colorMatched="YES" initialViewController="01J-lp-oVM">
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="12089"/>
+    </dependencies>
+    <scenes>
+        <!--View Controller-->
+        <scene sceneID="EHf-IW-A2E">
+            <objects>
+                <viewController id="01J-lp-oVM" sceneMemberID="viewController">
+                    <layoutGuides>
+                        <viewControllerLayoutGuide type="top" id="Ydg-fD-yQy"/>
+                        <viewControllerLayoutGuide type="bottom" id="xbc-2k-c8Z"/>
+                    </layoutGuides>
+                    <view key="view" contentMode="scaleToFill" id="Ze5-6b-2t3">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView hidden="YES" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="AlsoorSplash" translatesAutoresizingMaskIntoConstraints="NO" id="bg-launch-art">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                            </imageView>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="grp-launch">
+                                <rect key="frame" x="0.0" y="224" width="393" height="404"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AlsoorOrbit" translatesAutoresizingMaskIntoConstraints="NO" id="orbit-launch">
+                                        <rect key="frame" x="77" y="0" width="239" height="230"/>
+                                    </imageView>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="AlsoorSplashName" translatesAutoresizingMaskIntoConstraints="NO" id="wm-launch">
+                                        <rect key="frame" x="29" y="258" width="335" height="69"/>
+                                    </imageView>
+                                    <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="السور سيل" textAlignment="center" lineBreakMode="clip" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="name-launch">
+                                        <rect key="frame" x="29" y="258" width="335" height="69"/>
+                                        <fontDescription key="fontDescription" name="Tajawal-Bold" family="Tajawal" pointSize="42"/>
+                                        <color key="textColor" red="0.09411764706" green="0.4117647059" blue="0.737254902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AlsoorSplashSlogan" translatesAutoresizingMaskIntoConstraints="NO" id="slogan-launch">
+                                        <rect key="frame" x="16" y="339" width="361" height="26"/>
+                                    </imageView>
+                                </subviews>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <constraints>
+                                    <constraint firstItem="orbit-launch" firstAttribute="top" secondItem="grp-launch" secondAttribute="top" id="orbit-top"/>
+                                    <constraint firstItem="orbit-launch" firstAttribute="centerX" secondItem="grp-launch" secondAttribute="centerX" id="orbit-cx"/>
+                                    <constraint firstItem="orbit-launch" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.632665" id="orbit-w"/>
+                                    <constraint firstItem="orbit-launch" firstAttribute="height" secondItem="orbit-launch" secondAttribute="width" id="orbit-h"/>
+                                    <constraint firstItem="wm-launch" firstAttribute="top" secondItem="orbit-launch" secondAttribute="bottom" constant="28" id="orbit-gap"/>
+                                    <constraint firstItem="wm-launch" firstAttribute="centerX" secondItem="grp-launch" secondAttribute="centerX" id="wm-cx"/>
+                                    <constraint firstItem="wm-launch" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.8525" id="wm-w"/>
+                                    <constraint firstItem="wm-launch" firstAttribute="height" secondItem="wm-launch" secondAttribute="width" multiplier="0.224432" id="wm-h"/>
+                                    <constraint firstItem="name-launch" firstAttribute="leading" secondItem="wm-launch" secondAttribute="leading" id="name-lead"/>
+                                    <constraint firstItem="name-launch" firstAttribute="trailing" secondItem="wm-launch" secondAttribute="trailing" id="name-trail"/>
+                                    <constraint firstItem="name-launch" firstAttribute="top" secondItem="wm-launch" secondAttribute="top" id="name-top"/>
+                                    <constraint firstItem="name-launch" firstAttribute="bottom" secondItem="wm-launch" secondAttribute="bottom" id="name-bot"/>
+                                    <constraint firstItem="slogan-launch" firstAttribute="top" secondItem="wm-launch" secondAttribute="bottom" constant="12" id="slogan-top"/>
+                                    <constraint firstItem="slogan-launch" firstAttribute="centerX" secondItem="grp-launch" secondAttribute="centerX" id="slogan-cx"/>
+                                    <constraint firstItem="slogan-launch" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.92" id="slogan-w"/>
+                                    <constraint firstItem="slogan-launch" firstAttribute="height" secondItem="slogan-launch" secondAttribute="width" multiplier="0.057609" id="slogan-h"/>
+                                    <constraint firstItem="slogan-launch" firstAttribute="bottom" secondItem="grp-launch" secondAttribute="bottom" id="slogan-bot"/>
+                                </constraints>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="bg-launch-art" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="bg-top"/>
+                            <constraint firstItem="bg-launch-art" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="bottom" id="bg-bottom"/>
+                            <constraint firstItem="bg-launch-art" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="bg-leading"/>
+                            <constraint firstItem="bg-launch-art" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="bg-trailing"/>
+                            <constraint firstItem="grp-launch" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="grp-lead"/>
+                            <constraint firstItem="grp-launch" firstAttribute="trailing" secondItem="Ze5-6b-2t3" secondAttribute="trailing" id="grp-trail"/>
+                            <constraint firstItem="grp-launch" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="grp-cy"/>
+                        </constraints>
+                    </view>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="iYj-Kq-Ea1" userLabel="First Responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="53" y="375"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="AlsoorOrbit" width="1168" height="1124"/>
+        <image name="AlsoorSplash" width="1320" height="2868"/>
+        <image name="AlsoorSplashName" width="2112" height="474"/>
+        <image name="AlsoorSplashSlogan" width="1840" height="106"/>
+        <image name="AlsoorWordmark" width="2112" height="474"/>
+    </resources>
+</document>

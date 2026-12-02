@@ -1,0 +1,2326 @@
+[
+  {
+    "slug": "animals",
+    "name": "Animals",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-birds",
+    "name": "Birds",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-camels",
+    "name": "Camels",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-cats",
+    "name": "Cats",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-dog-services",
+    "name": "Dog Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-dogs",
+    "name": "Dogs",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-equipment",
+    "name": "Animal Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-feed",
+    "name": "Animal Feed",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-horse-services",
+    "name": "Horse Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-horses",
+    "name": "Horses",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-livestock",
+    "name": "Livestock",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-livestock-services",
+    "name": "Livestock Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-other",
+    "name": "Other Animals",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "animals-supplies",
+    "name": "Supplies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping",
+    "name": "Camping",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-bouncy-castles",
+    "name": "Bouncy Castles",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-cabins",
+    "name": "Cabins",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-charcoal",
+    "name": "Charcoal",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-firewood",
+    "name": "Firewood",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-fishing",
+    "name": "Fishing Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-gear",
+    "name": "Camping gear",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-generators",
+    "name": "Generators",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-grills",
+    "name": "Grills",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-other",
+    "name": "Other Camping Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-outdoor",
+    "name": "Outdoor furniture",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-rentals",
+    "name": "Camp Rentals",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-satellite",
+    "name": "Desert Satellite Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-solar",
+    "name": "Solar Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-supplies",
+    "name": "Camping Supplies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-tents",
+    "name": "Tents",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "camping-trips",
+    "name": "Outdoor Trips",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting",
+    "name": "Contracting",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-ac",
+    "name": "Air Conditioning",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-agriculture",
+    "name": "Agricultural Products",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-aluminum",
+    "name": "Aluminum Works",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-appliance-repair",
+    "name": "Appliance Repair",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-carpentry",
+    "name": "Carpentry",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-construction",
+    "name": "Construction",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-doors",
+    "name": "Doors",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-drains",
+    "name": "Drain Cleaning",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-electrical",
+    "name": "Electrical Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-elevators",
+    "name": "Elevators",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-finishing",
+    "name": "Finishing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-flooring",
+    "name": "Flooring",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-garden-design",
+    "name": "Garden Design",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-glass",
+    "name": "Glass Works",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-insulation",
+    "name": "Insulation",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-interior",
+    "name": "Interior Decoration",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-landscaping",
+    "name": "Landscaping",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-locksmith",
+    "name": "Locksmith Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-materials",
+    "name": "Building Materials",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-painting",
+    "name": "Painting",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-pest-control",
+    "name": "Pest Control",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-plumbing",
+    "name": "Plumbing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-tiles",
+    "name": "Tiles",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-ventilation",
+    "name": "Ventilation",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-water-tanks",
+    "name": "Water Tanks",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "contracting-welding",
+    "name": "Welding",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "digital-stores",
+    "name": "Digital Stores",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education",
+    "name": "Education",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-arabic",
+    "name": "Arabic Language",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-biology",
+    "name": "Biology",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-books",
+    "name": "Books",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-chemistry",
+    "name": "Chemistry",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-courses",
+    "name": "Courses",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-english",
+    "name": "English Language",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-french",
+    "name": "French Language",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-mathematics",
+    "name": "Mathematics Tutoring",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-other-subjects",
+    "name": "Other School Subjects",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-physics",
+    "name": "Physics",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-services",
+    "name": "Educational Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-supplies",
+    "name": "Educational Supplies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-tutoring",
+    "name": "Tutoring",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "education-university",
+    "name": "University Education",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics",
+    "name": "Electronics",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-appliances",
+    "name": "Home Appliances",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-cameras",
+    "name": "Cameras",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-computer-accessories",
+    "name": "Computer Accessories",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-computer-components",
+    "name": "Computer Components & Accessories",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-computers",
+    "name": "Computers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-desktops",
+    "name": "Desktop Computers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-digital-cameras",
+    "name": "Digital Cameras",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-gaming",
+    "name": "Gaming",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-gaming-accounts",
+    "name": "Gaming Accounts",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-gaming-cards",
+    "name": "Gaming Gift Cards",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-headphones",
+    "name": "Headphones",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-huawei",
+    "name": "Huawei",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-iphone",
+    "name": "iPhone",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-laptops",
+    "name": "Laptops",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-monitors",
+    "name": "Monitors",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-navigation",
+    "name": "Navigation Devices",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-networking",
+    "name": "Networking Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-nintendo-switch",
+    "name": "Switch",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-other",
+    "name": "Other Electronics",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-cables",
+    "name": "Cables & Adapters",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-cases",
+    "name": "PC Cases",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-cooling",
+    "name": "Cooling Systems",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-flash",
+    "name": "USB Flash Drives",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-graphics",
+    "name": "Graphics Cards",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-headsets",
+    "name": "Headsets & Speakers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-input",
+    "name": "Keyboards & Mice",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-monitors",
+    "name": "Computer Monitors",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-motherboards",
+    "name": "Motherboards",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-network",
+    "name": "Network & Wi-Fi Adapters",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-other",
+    "name": "Other Computer Components",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-power",
+    "name": "Power Supplies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-processors",
+    "name": "Processors (CPUs)",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-ram",
+    "name": "RAM",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-storage",
+    "name": "Hard Drives & SSDs",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-phone-accessories",
+    "name": "Mobile Accessories",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-phone-numbers",
+    "name": "Phone Numbers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pcs",
+    "name": "Computers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-microphones",
+    "name": "Microphones",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-keyboards",
+    "name": "Keyboards",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-mice",
+    "name": "Mice",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-adapters",
+    "name": "Adapters & Hubs",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-pc-webcams",
+    "name": "Webcams",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-phones",
+    "name": "Other",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-phones-other",
+    "name": "Other Mobile Phones",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-playstation",
+    "name": "PS",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-printers",
+    "name": "Printers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-professional-cameras",
+    "name": "Professional Cameras",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-receivers",
+    "name": "Receivers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-repair",
+    "name": "Electronics Repair",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-routers",
+    "name": "Routers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-samsung",
+    "name": "Samsung Galaxy",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-security-cameras",
+    "name": "Security Cameras",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-services",
+    "name": "Electronics Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-smartwatches",
+    "name": "Smartwatches",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-tablets",
+    "name": "Tablets",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-televisions",
+    "name": "Televisions",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-tvs",
+    "name": "TVs and audio",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-video-games",
+    "name": "Game Discs",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-wanted",
+    "name": "Wanted Electronics",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-xbox",
+    "name": "Xbox",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "electronics-xiaomi",
+    "name": "Xiaomi",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-accessories",
+    "name": "Accessories",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-agal",
+    "name": "Agal",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-baby-supplies",
+    "name": "Baby Supplies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-bags",
+    "name": "Bags",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-bisht",
+    "name": "Bisht",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-childrens-clothing",
+    "name": "Children's Clothing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-childrens-shoes",
+    "name": "Children's Shoes",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-clothing",
+    "name": "Clothing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-cosmetics",
+    "name": "Cosmetics",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-dishdasha",
+    "name": "Dishdasha",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-family",
+    "name": "Fashion",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-family-other",
+    "name": "Other Family Products",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-family-supplies",
+    "name": "Family Supplies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-gahfiya",
+    "name": "Gahfiya",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-ghutra",
+    "name": "Ghutra",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-hoodies",
+    "name": "Hoodies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-jackets",
+    "name": "Jackets",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-kids",
+    "name": "Kids",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-mens-accessories",
+    "name": "Men's Accessories",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-mens-shoes",
+    "name": "Men's Shoes",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-pants",
+    "name": "Pants",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-personal-care",
+    "name": "Personal Care",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-pullovers",
+    "name": "Pullovers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-shirts",
+    "name": "Shirts",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-shoes",
+    "name": "Shoes",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-socks",
+    "name": "Socks",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-sweatshirts",
+    "name": "Sweatshirts",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-toys",
+    "name": "Toys",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-tshirts",
+    "name": "T-Shirts",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-womens-accessories",
+    "name": "Women's Accessories",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-womens-bags",
+    "name": "Women's Bags",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-womens-clothing",
+    "name": "Women's Clothing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "fashion-womens-shoes",
+    "name": "Women's Shoes",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture",
+    "name": "Furniture",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-bedcovers",
+    "name": "Bedcovers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-bedroom",
+    "name": "Bedrooms",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-buying",
+    "name": "Used Furniture Buying",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-carpets",
+    "name": "Carpets",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-curtains",
+    "name": "Curtains",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-decoration",
+    "name": "Home Decoration",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-dining",
+    "name": "Dining",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-diwaniya",
+    "name": "Diwaniya Furniture",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-housewares",
+    "name": "Housewares",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-kitchens",
+    "name": "Kitchens",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-living",
+    "name": "Living Rooms",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-medical-bedding",
+    "name": "Medical Bedding",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-office",
+    "name": "Office Furniture",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-other",
+    "name": "Other Furnishings",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-outdoor",
+    "name": "Outdoor",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-rugs",
+    "name": "Rugs",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-tables",
+    "name": "Tables",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "furniture-upholstery",
+    "name": "Upholstery",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts",
+    "name": "Gifts",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-art",
+    "name": "Art",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-bags",
+    "name": "Bags",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-collectibles",
+    "name": "Collectibles",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-flowers",
+    "name": "Flowers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-gemstones",
+    "name": "Gemstones",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-glasses",
+    "name": "Glasses",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-incense",
+    "name": "Incense",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-occasions",
+    "name": "Occasions",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-other",
+    "name": "Other Gifts",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-pens",
+    "name": "Pens",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-perfumes",
+    "name": "Perfumes",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-personalized",
+    "name": "Personalized",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-prayer-beads",
+    "name": "Prayer Beads",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-rings",
+    "name": "Rings",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-sets",
+    "name": "Gift sets",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-wallets",
+    "name": "Wallets",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "gifts-watches",
+    "name": "Watches",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "jobs",
+    "name": "Jobs",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "jobs-freelance",
+    "name": "Freelance",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "jobs-full-time",
+    "name": "Full time",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "jobs-part-time",
+    "name": "Part time",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "jobs-remote",
+    "name": "Remote",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "jobs-seekers",
+    "name": "Job Seekers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "jobs-vacancies",
+    "name": "Job Vacancies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous",
+    "name": "Miscellaneous",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-books",
+    "name": "Books",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-coins",
+    "name": "Coins",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-collectibles",
+    "name": "Collectibles",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-free",
+    "name": "Free items",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-instruments",
+    "name": "Musical Instruments",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-lost-found",
+    "name": "Lost and Found",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-other",
+    "name": "Other Miscellaneous",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-printing",
+    "name": "Printing Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-stamps",
+    "name": "Stamps",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-tools",
+    "name": "Tools",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "miscellaneous-wholesale",
+    "name": "Wholesale Products",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate",
+    "name": "Real Estate",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-apartments",
+    "name": "Apartments",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-chalets",
+    "name": "Chalets",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-land",
+    "name": "Land",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-offices",
+    "name": "Offices",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-villas",
+    "name": "Villas",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services",
+    "name": "Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-advertising",
+    "name": "Advertising Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-business-licensing",
+    "name": "Business Licensing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-cleaning",
+    "name": "Cleaning",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-delivery",
+    "name": "Delivery Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-domestic-labor",
+    "name": "Domestic Labor Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-events",
+    "name": "Events",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-food",
+    "name": "Food Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-government-paperwork",
+    "name": "Government Paperwork",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-laundry",
+    "name": "Laundry",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-maintenance",
+    "name": "Maintenance",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-medical",
+    "name": "Medical Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-moving",
+    "name": "Moving Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-other",
+    "name": "Other Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-salons",
+    "name": "Salons",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-satellite",
+    "name": "Satellite Installation",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-tailoring",
+    "name": "Tailoring",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-travel",
+    "name": "Travel Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "services-weddings",
+    "name": "Wedding Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports",
+    "name": "Sports",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-bicycles",
+    "name": "Bicycles",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-equipment",
+    "name": "Sports Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-fields",
+    "name": "Sports Fields",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-fishing",
+    "name": "Fishing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-fitness",
+    "name": "Fitness",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-football",
+    "name": "Football",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-gyms",
+    "name": "Gyms",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-hunting",
+    "name": "Hunting",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-other",
+    "name": "Other Sports",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-padel",
+    "name": "Padel",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-resorts",
+    "name": "Wellness Resorts",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-sportswear",
+    "name": "Sportswear",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-teams",
+    "name": "Team sports",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-water",
+    "name": "Water sports",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles",
+    "name": "Vehicles",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-accessories",
+    "name": "Accessories",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-boat-services",
+    "name": "Boat Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-boats",
+    "name": "Boats",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-cars",
+    "name": "Cars",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-classic-cars",
+    "name": "Classic Cars",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-detailing",
+    "name": "Washing and Detailing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-driving-schools",
+    "name": "Driving Schools",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-electrical-repairs",
+    "name": "Electrical Repairs",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-engine-services",
+    "name": "Engine Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-equipment",
+    "name": "Vehicle Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-food-trucks",
+    "name": "Food Trucks",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-heavy-equipment",
+    "name": "Heavy Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-insurance",
+    "name": "Vehicle Insurance",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-jet-skis",
+    "name": "Jet Skis",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-mechanical-repairs",
+    "name": "Mechanical Repairs",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-motorcycles",
+    "name": "Motorcycles",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-new-cars",
+    "name": "New Cars",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-paint-protection",
+    "name": "Paint Protection",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-parts",
+    "name": "Parts",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-remote-programming",
+    "name": "Remote Programming",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-rentals",
+    "name": "Vehicle Rentals",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-scrap-cars",
+    "name": "Scrap Cars",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-services-other",
+    "name": "Other Vehicle Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-shipping",
+    "name": "International Vehicle Shipping",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-tinting",
+    "name": "Window Tinting",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-towing",
+    "name": "Towing",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-trucks",
+    "name": "Trucks",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-used-cars",
+    "name": "Used Cars",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-wanted-cars",
+    "name": "Wanted Cars",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "sports-physiotherapy",
+    "name": "Physiotherapy",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture",
+    "name": "Agriculture, Nurseries & Gardens",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-nurseries",
+    "name": "Nurseries & Plants",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-trees",
+    "name": "Trees & Seedlings",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-flowers",
+    "name": "Flowers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-seeds",
+    "name": "Seeds, Soil & Fertilizers",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-maintenance",
+    "name": "Garden Maintenance",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-irrigation",
+    "name": "Irrigation Systems",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-grass",
+    "name": "Natural & Artificial Grass",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-equipment",
+    "name": "Agricultural & Gardening Equipment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-decor",
+    "name": "Garden Decorations & Supplies",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "agriculture-services",
+    "name": "Agricultural Services",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "vehicles-import-export",
+    "name": "Car Import & Export",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale",
+    "name": "For Sale",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent",
+    "name": "For Rent",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-exchange",
+    "name": "For Exchange",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-house",
+    "name": "House",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-apartment",
+    "name": "Apartment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-land",
+    "name": "Land",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-commercial",
+    "name": "Commercial",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-chalet",
+    "name": "Chalet",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-farm",
+    "name": "Farm",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-building",
+    "name": "Building",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-wanted",
+    "name": "Wanted to Buy",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-sale-other",
+    "name": "Other",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-house",
+    "name": "House",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-apartment",
+    "name": "Apartment",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-chalet",
+    "name": "Chalet",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-farm",
+    "name": "Farm",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-floor",
+    "name": "Floor",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-wanted",
+    "name": "Wanted to Rent",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-building",
+    "name": "Building",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-commercial",
+    "name": "Commercial",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-rent-other",
+    "name": "Other",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-exchange-plots",
+    "name": "Residential Plots",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-exchange-wanted",
+    "name": "Wanted",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  },
+  {
+    "slug": "real-estate-exchange-other",
+    "name": "Other",
+    "status": "generated",
+    "source": "ai-generated",
+    "reason": "Original generated image for this category. Not a downloaded photograph."
+  }
+]

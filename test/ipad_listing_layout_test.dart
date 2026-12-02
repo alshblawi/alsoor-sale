@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:foursale_pro/features/ads/data/ads_repository.dart';
+import 'package:foursale_pro/features/ads/data/banner_repository.dart';
+import 'package:foursale_pro/features/ads/domain/ad.dart';
+import 'package:foursale_pro/features/ads/presentation/widgets/ad_card.dart';
+import 'package:foursale_pro/features/ads/presentation/widgets/listing_grid.dart';
+import 'package:foursale_pro/features/categories/domain/ad_category.dart';
+import 'package:foursale_pro/features/categories/presentation/category_ads_screen.dart';
+import 'package:foursale_pro/routing/app_routes.dart';
+
+import 'helpers/pump_app.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const portrait = Size(834, 1194);
+  const landscape = Size(1194, 834);
+  const phone = Size(390, 844);
+
+  final ads = _LayoutAds()
+    ..ads = [
+      Ad(
+        id: 'layout-1',
+        title: 'شقة واسعة للبيع في ضاحية عبدالله السالم مع موقف',
+        price: 189000,
+        currency: 'KWD',
+        cityEn: 'Kuwait City',
+        cityAr: 'مدينة الكويت',
+        category: AdCategory.realEstate,
+        createdAt: DateTime.utc(2026, 6, 1),
+        sold: true,
+      ),
+      Ad(
+        id: 'layout-2',
+        title: 'Blue Camry',
+        price: 1500,
+        currency: 'KWD',
+        cityEn: 'Hawalli',
+        cityAr: 'حولي',
+        category: AdCategory.vehicles,
+        createdAt: DateTime.utc(2026, 5, 1),
+      ),
+    ];
+
+  testWidgets('iPad portrait lays out every category without overflow', (
+    tester,
+  ) async {
+    for (final category in AdCategory.values) {
+      await pumpApp(
+        tester,
+        size: portrait,
+        adsRepository: ads,
+        initialLocation: AppRoutes.categoryFeed(category.slug),
+      );
+      expect(find.byType(CategoryAdsScreen), findsOneWidget);
+      expect(find.byKey(const Key('tablet-listing-grid')), findsOneWidget);
+      expect(find.byKey(const Key('sold-ribbon')), findsWidgets);
+      expect(tester.takeException(), isNull);
+
+      final card = tester.getSize(find.byType(AdCard).first);
+      expect(card.width, inInclusiveRange(180, 320));
+      expect(card.height, greaterThan(card.width * 3 / 4));
+      expect(card.height, lessThan(card.width * 3 / 4 + 160));
+    }
+  });
+
+  testWidgets('iPad landscape category, subcategory, and search stay fitted', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      size: landscape,
+      adsRepository: ads,
+      initialLocation: AppRoutes.vehicleFeed(),
+    );
+    expect(find.byKey(const Key('tablet-listing-grid')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final chips = find.byType(ChoiceChip);
+    expect(chips, findsWidgets);
+    await tester.tap(chips.at(1));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final first = tester.getRect(find.byType(AdCard).at(0));
+    final second = tester.getRect(find.byType(AdCard).at(1));
+    expect(first.height, closeTo(second.height, 1));
+    expect((first.top - second.top).abs(), lessThan(1));
+  });
+
+  testWidgets('iPad home centers a compact banner and a fitted grid', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      size: landscape,
+      adsRepository: ads,
+      bannerRepository: const _LayoutBanner(),
+    );
+    expect(find.byKey(const Key('recommended-peek')), findsNothing);
+    expect(find.byKey(const Key('tablet-recommended')), findsNothing);
+    expect(find.byKey(const Key('home-carousel-vehicles')), findsOneWidget);
+    expect(find.text('69663320'), findsNothing);
+    expect(tester.takeException(), isNull);
+
+    final banner = tester.getSize(find.byKey(const Key('advertising-frame')));
+    expect(banner.height, lessThanOrEqualTo(181));
+    expect(banner.width / banner.height, closeTo(3, 0.05));
+
+    final row = tester.getRect(find.byKey(const Key('home-carousel-vehicles')));
+    final screen = tester.getRect(find.byType(Scaffold).first);
+    expect((row.center.dx - screen.center.dx).abs(), lessThan(24));
+
+    await tester.tap(find.text('Search cars, apartments, phones…'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Camry');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tablet-listing-grid')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a phone keeps the existing card height and banner width', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      size: phone,
+      adsRepository: ads,
+      initialLocation: AppRoutes.vehicleFeed(),
+    );
+    expect(find.byKey(const Key('phone-listing-grid')), findsOneWidget);
+    expect(find.byKey(const Key('tablet-listing-grid')), findsNothing);
+    expect(
+      tester.getSize(find.byType(AdCard).first).height,
+      closeTo(AdaptiveListingGrid.phoneMainAxisExtent, 1),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a phone banner stays full width', (tester) async {
+    await pumpApp(
+      tester,
+      size: phone,
+      adsRepository: ads,
+      bannerRepository: const _LayoutBanner(),
+    );
+    final banner = tester.getSize(find.byKey(const Key('advertising-frame')));
+    expect(banner.width, greaterThan(300));
+    expect(banner.width / banner.height, closeTo(3, 0.05));
+    expect(find.byKey(const Key('home-carousel-vehicles')), findsOneWidget);
+    expect(find.text('69663320'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Arabic and English cards fit an iPad at a larger text scale', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(
+      () => tester.platformDispatcher.clearTextScaleFactorTestValue(),
+    );
+    for (final locale in const ['ar', 'en']) {
+      await pumpApp(
+        tester,
+        size: portrait,
+        preferences: {'app.locale': locale},
+        adsRepository: ads,
+        initialLocation: AppRoutes.categoryFeed(AdCategory.realEstate.slug),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(AdCard), findsWidgets);
+    }
+  });
+}
+
+class _LayoutAds implements AdsRepository {
+  List<Ad> ads = const [];
+
+  @override
+  Future<List<Ad>> fetchNewest({int limit = 20}) async => ads;
+
+  @override
+  Future<List<Ad>> fetchRecommended({int limit = 20}) async => ads;
+
+  @override
+  Future<List<Ad>> fetchByCategory(
+    AdCategory category, {
+    String? subcategorySlug,
+  }) async => ads;
+
+  @override
+  Future<List<Ad>> search(String query) async => ads;
+
+  @override
+  Future<Ad?> fetchById(String id) async {
+    for (final ad in ads) {
+      if (ad.id == id) return ad;
+    }
+    return null;
+  }
+
+  @override
+  Future<void> startChat(String listingId) async {}
+}
+
+class _LayoutBanner implements BannerRepository {
+  const _LayoutBanner();
+
+  @override
+  Future<List<HomeBanner>> fetchHome({
+    String? languageCode,
+    String? countryId,
+  }) async => const [
+    HomeBanner(
+      id: 'layout-banner',
+      imageUrl: 'https://example.com/banner.png',
+      linkType: 'none',
+    ),
+  ];
+
+  @override
+  Stream<void> watchHome() => const Stream.empty();
+
+  @override
+  Future<void> recordClick(String id) async {}
+}

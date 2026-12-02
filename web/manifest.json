@@ -1,0 +1,19 @@
+{
+    "name": "السور | ALSOOR",
+    "short_name": "السور | ALSOOR",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#F5F5F7",
+    "theme_color": "#FFFFFF",
+    "description": "forsale - premium GCC classifieds marketplace.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "favicon.png",
+            "sizes": "1254x1254",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}
