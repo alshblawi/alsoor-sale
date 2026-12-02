@@ -2,7 +2,7 @@
 
 ALSOOR is the classifieds marketplace in this repository: the Flutter app (version 1.0.7+12), the Next.js website, and the Supabase migrations and edge functions. The admin screens live in the Flutter app under `lib/features/admin/` and on the website under `website/src/app/account/`.
 
-This repository does not contain signing keys, service-role keys, database dumps, or seller contact exports. Ask the project owner for those out of band.
+This repository does not contain signing keys, service-role keys, database dumps, or seller contact exports. Those confidential files are delivered separately in the AES-256 package `ALSOOR_DEVELOPER_CONFIG.zip`. Unzip it into the project root so each file keeps its original path. Do not commit the extracted files.
 
 ## Flutter app
 
