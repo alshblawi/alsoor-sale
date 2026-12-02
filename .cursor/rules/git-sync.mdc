@@ -1,0 +1,37 @@
+---
+description: Sync origin before work and push validated changes to main
+alwaysApply: true
+---
+
+# Git synchronization
+
+This standing workflow applies to Cursor and Codex. `AGENTS.md` carries the same instruction.
+
+Before every task:
+
+```sh
+git fetch origin
+git status -sb
+git pull --ff-only origin main
+```
+
+Run the pull only when `main` is behind `origin/main` and the worktree is clean. If local changes exist, histories diverge, or the pull would conflict, stop. Do not rebase, hard-reset, or force-push.
+
+After the requested change is finished and its checks passed, commit and push without waiting for another request:
+
+```sh
+git add <task files>
+git commit -m "Why this change was made"
+git pull --ff-only origin main
+git push origin main
+git rev-parse HEAD
+git rev-parse origin/main
+```
+
+The two revisions must match. Do not commit when validation failed.
+
+Never stage secrets or personal-data exports: `.env` files, `config/supabase.json`, `GoogleService-Info.plist`, `google-services.json`, `*.p8`, keystores, `alsoor_*.sql`, `alsoor-db-backups/`, `tmp/`, or `tools/car-import/owner-attestation.json`.
+
+Never force-push, overwrite collaborator commits, or deploy Supabase or another service automatically. Stop on conflicts, authentication failure, a secret in the diff, or failed validation.
+
+Routine Git access is the `alshblawi` GitHub CLI account over HTTPS, with scopes `repo`, `read:org`, and `gist`, using `gh auth git-credential`. Do not change the Git identity or broaden those scopes.

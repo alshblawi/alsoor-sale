@@ -17,3 +17,13 @@ That writes `website/src/lib/market-catalog.json`. Add listing, edit listing, an
 The homepage shows only two sections, in this order: Pinned (every active pinned listing), then Vehicles (every vehicle type, excluding listings already shown in Pinned). Both clients show those sections as vertical two-column grids and use the same Supabase listing queries. Electronics, services, contracting, and every other category stay available through Categories and Search. Do not delete, hide, reset, or filter out an existing active listing while changing homepage code. Do not change those queries, the category mapping, or the keyset pagination unless the task is specifically about them.
 
 A failed request, a refresh, or a loading state must never replace listings already on screen with an empty list. Show an empty state only when the first successful read returns no eligible rows. If the database returns rows and the client cannot map them, treat that as a failed read, not as an empty section. Keep cards that have already loaded, and add new cards beside them. Do not report the homepage as fixed until the live Supabase rows are still visible in the running app and website.
+
+## Git synchronization
+
+Cursor and Codex follow this standing workflow. The matching always-applied rule is `.cursor/rules/git-sync.mdc`.
+
+Before every task, fetch `origin`. If `main` is behind `origin/main` and the worktree is clean, update with `git pull --ff-only origin main`. Do not pull over uncommitted work. If the histories have diverged or the same files would conflict, stop. Do not rebase, hard-reset, or force-push.
+
+After a change is finished and validated, commit it and push to `origin/main` without waiting for a separate request. Review the diff first and leave secrets untracked, including `.env` files, `config/supabase.json`, Firebase client files, signing keys, database dumps, `tmp/`, and `tools/car-import/owner-attestation.json`. If validation fails, a secret is present, authentication fails, or the push is not fast-forward, stop and do not deploy.
+
+Git operations use the `alshblawi` GitHub CLI login over HTTPS. The accepted scopes are `repo`, `read:org`, and `gist`, through `gh auth git-credential`. Do not change the Git identity or request broader token scopes.
