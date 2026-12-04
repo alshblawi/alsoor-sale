@@ -537,6 +537,10 @@ html[dir="rtl"] .kicker {
   clip-path: inset(0 round 21px);
 }
 
+.listing-card > a > :first-child {
+  clip-path: inset(3px round 18px 18px 8px 8px);
+}
+
 .listing-card:hover {
   border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);

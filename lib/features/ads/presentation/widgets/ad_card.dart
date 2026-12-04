@@ -37,6 +37,9 @@ const double listingCardCompactImageAspect = 2.15;
 /// Taller photo used only by home cards that pass [AdCard.frameColor].
 const double listingCardPremiumImageAspect = 1.62;
 
+const double _frameWidth = 1;
+const double _photoInset = 3;
+
 class AdCard extends StatelessWidget {
   const AdCard({
     super.key,
@@ -78,13 +81,14 @@ class AdCard extends StatelessWidget {
       semanticLabel: ad.title,
       child: Container(
         width: width,
-        padding: const EdgeInsets.all(1),
+        padding: const EdgeInsets.all(_frameWidth),
         foregroundDecoration: BoxDecoration(
           borderRadius: AppRadii.lgAll,
           border: Border.all(
             color: ad.pinned
                 ? pinnedListingRed
                 : (frameColor ?? context.palette.silver100),
+            width: _frameWidth,
           ),
         ),
         decoration: BoxDecoration(
@@ -108,7 +112,7 @@ class AdCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: ClipRRect(
           borderRadius: const BorderRadius.all(
-            Radius.circular(AppRadii.lg - 1),
+            Radius.circular(AppRadii.lg - _frameWidth),
           ),
           child: LayoutBuilder(
             builder: (context, cardConstraints) {
@@ -140,37 +144,55 @@ class AdCard extends StatelessWidget {
                         : compact
                         ? listingCardCompactImageAspect
                         : listingCardImageAspect,
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        final laidOut = constraints.maxWidth;
-                        final logical = laidOut.isFinite && laidOut > 0
-                            ? laidOut
-                            : width;
-                        final image = ad.imageUrl;
-                        const fallback = _ListingLogoFallback();
-                        return Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            if (image == null)
-                              fallback
-                            else
-                              NetworkListingImage(
-                                url: image,
-                                cacheWidth: listingCacheWidth(context, logical),
-                                filterQuality: FilterQuality.low,
-                                fallback: fallback,
-                                deferFallback: true,
-                              ),
-                            if (ad.sold) const SoldRibbon(),
-                            if (showFavorite)
-                              PositionedDirectional(
-                                bottom: 8,
-                                end: 8,
-                                child: ListingFavoriteButton(listingId: ad.id),
-                              ),
-                          ],
-                        );
-                      },
+                    child: Padding(
+                      padding: const EdgeInsets.all(_photoInset),
+                      child: ClipRRect(
+                        key: const Key('listing-card-photo-clip'),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(
+                            AppRadii.lg - _frameWidth - _photoInset,
+                          ),
+                          bottom: Radius.circular(AppSpacing.xs),
+                        ),
+                        clipBehavior: Clip.antiAliasWithSaveLayer,
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            final laidOut = constraints.maxWidth;
+                            final logical = laidOut.isFinite && laidOut > 0
+                                ? laidOut
+                                : width;
+                            final image = ad.imageUrl;
+                            const fallback = _ListingLogoFallback();
+                            return Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                if (image == null)
+                                  fallback
+                                else
+                                  NetworkListingImage(
+                                    url: image,
+                                    cacheWidth: listingCacheWidth(
+                                      context,
+                                      logical,
+                                    ),
+                                    filterQuality: FilterQuality.low,
+                                    fallback: fallback,
+                                    deferFallback: true,
+                                  ),
+                                if (ad.sold) const SoldRibbon(),
+                                if (showFavorite)
+                                  PositionedDirectional(
+                                    bottom: 8,
+                                    end: 8,
+                                    child: ListingFavoriteButton(
+                                      listingId: ad.id,
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
                     ),
                   ),
                   if (cardConstraints.maxHeight.isFinite)
@@ -683,9 +705,7 @@ double compactHomeCardHeight(
     dark: theme.brightness == Brightness.dark,
   );
   final body = theme.textTheme.bodySmall;
-  final price = _hidesPrice(ad)
-      ? ''
-      : listingPriceLabel(context.l10n, ad);
+  final price = _hidesPrice(ad) ? '' : listingPriceLabel(context.l10n, ad);
   final seller = vehicle ? '' : ad.sellerLabel(language);
   var footer = padTop + padBottom + pinnedListingMarkHeight;
   if (ad.pinned) footer += 8;
@@ -729,7 +749,14 @@ double compactHomeCardHeight(
     footer += gap;
     footer += placeWidth;
     if (price.isNotEmpty) {
-      footer += _paintedLine(price, priceStyle, textWidth, 1, direction, scaler);
+      footer += _paintedLine(
+        price,
+        priceStyle,
+        textWidth,
+        1,
+        direction,
+        scaler,
+      );
     }
   }
   if (ad.applicationsClosed) {
@@ -870,9 +897,7 @@ class _ListingFavoriteButtonState extends State<ListingFavoriteButton> {
               side: BorderSide(
                 color: _saved ? AppColors.controlActive : palette.silver200,
               ),
-              shape: const RoundedRectangleBorder(
-                borderRadius: AppRadii.mdAll,
-              ),
+              shape: const RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
               padding: EdgeInsets.zero,
               minimumSize: listingActionButtonSize,
               maximumSize: listingActionButtonSize,

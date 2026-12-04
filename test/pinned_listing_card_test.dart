@@ -99,6 +99,18 @@ void main() {
         final border = box.foregroundDecoration! as BoxDecoration;
         expect(border.border, isA<Border>());
         expect((border.border! as Border).top.color, pinnedListingRed);
+        final photo = find.byKey(const Key('listing-card-photo-clip'));
+        final photoBounds = tester.getRect(photo);
+        final cardBounds = tester.getRect(find.byType(AdCard));
+        expect(photoBounds.top - cardBounds.top, 4);
+        expect(photoBounds.left - cardBounds.left, 4);
+        expect(cardBounds.right - photoBounds.right, 4);
+        final photoClip = tester.widget<ClipRRect>(photo);
+        expect(photoClip.clipBehavior, Clip.antiAliasWithSaveLayer);
+        expect(
+          photoClip.borderRadius.resolve(TextDirection.ltr).topLeft,
+          const Radius.circular(16),
+        );
         expect(tester.takeException(), isNull);
 
         await pumpCard(tester, ad: plain, theme: theme, locale: locale);
@@ -169,7 +181,9 @@ void main() {
             .first,
       );
       final color =
-          ((box.foregroundDecoration! as BoxDecoration).border! as Border).top.color;
+          ((box.foregroundDecoration! as BoxDecoration).border! as Border)
+              .top
+              .color;
       expect(color, redBorder ? pinnedListingRed : isNot(pinnedListingRed));
       expect(tester.takeException(), isNull);
     }
