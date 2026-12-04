@@ -11,6 +11,10 @@ void main() {
         'model': 'camry',
         'year': 2020,
         'mileage_km': '',
+        'mileage_value': 12000,
+        'mileage_unit': 'mi',
+        'origin': ['us'],
+        'manufacturer_origin': 'jp',
         'transmission': 'automatic',
         'fuel_type': null,
       },
@@ -60,14 +64,22 @@ void main() {
       'Make',
       'Model',
       'Year',
+      'Mileage',
+      'Country of origin',
       'Transmission',
     ]);
     expect(specs.first.valueEn, 'Toyota');
     expect(specs.first.valueFor('ar'), 'تويوتا');
     expect(specs.first.group, specGroupOverview);
     expect(specs[1].valueEn, 'Camry');
-    expect(specs[3].valueFor('ar'), 'أوتوماتيك');
-    expect(specs[3].group, vehicleSpecMechanical);
+    expect(specs[3].valueFor('ar'), '12,000 ميل');
+    expect(specs[4].valueFor('ar'), 'اليابان');
+    expect(
+      specs.take(5).map((spec) => spec.group),
+      everyElement(specGroupOverview),
+    );
+    expect(specs.last.valueFor('ar'), 'أوتوماتيك');
+    expect(specs.last.group, vehicleSpecMechanical);
   });
 
   test('a false boolean and a zero stay visible', () {

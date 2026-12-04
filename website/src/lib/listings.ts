@@ -28,7 +28,7 @@ ${mediaColumns}
 
 const detailColumns = `
 id, listing_origin, in_app_chat, owner_id, title, description, price_kwd, created_at, status, expires_at, sold_at,
-listing_number, contact_phone, contact_phone_published, attributes,
+listing_number, contact_phone, contact_phone_published, condition, attributes,
 listing_stats(view_count, reaction_up_count),
 cities(name_en, name_ar),
 categories(slug),
@@ -69,6 +69,8 @@ export type ListingDetail = ListingCard & {
   sellerVerified: boolean;
   contactPhone: string | null;
   attributes: Record<string, string>;
+  condition: string | null;
+  origin: string[];
   listingNumber: number | null;
   viewCount: number | null;
   likeCount: number;
@@ -248,6 +250,13 @@ function mapDetail(row: Record<string, unknown>): ListingDetail | null {
   if (!card) return null;
   const profile = (row.profiles ?? {}) as ProfileRow & { avatar_path?: string | null; is_verified?: boolean | null };
   const video = videoPath(row.listing_media);
+  const attributes = attributeMap(row.attributes);
+  const rawOrigin = (row.attributes as Record<string, unknown> | null)?.origin;
+  const origin = attributes.manufacturer_origin
+    ? [attributes.manufacturer_origin]
+    : Array.isArray(rawOrigin)
+      ? rawOrigin.map(text).map((value) => value.trim()).filter(Boolean)
+      : [attributes.origin].filter(Boolean);
   return {
     ...card,
     description: text(row.description),
@@ -260,7 +269,9 @@ function mapDetail(row: Record<string, unknown>): ListingDetail | null {
     sellerAvatar: text(profile.avatar_path) || null,
     sellerVerified: profile.is_verified === true,
     contactPhone: row.contact_phone_published ? text(row.contact_phone) || null : null,
-    attributes: attributeMap(row.attributes),
+    attributes,
+    condition: text(row.condition) || null,
+    origin,
     listingNumber: wholeNumber(row.listing_number),
     viewCount: statNumber(row.listing_stats, "view_count"),
     likeCount: statNumber(row.listing_stats, "reaction_up_count") ?? 0,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/localization/l10n.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../categories/domain/ad_category.dart';
 import '../../listings/domain/vehicle_listing.dart';
 import '../domain/ad.dart';
 import '../domain/listing_specs.dart';
@@ -37,12 +38,19 @@ class ListingSpecsSection extends StatelessWidget {
     ].where((section) => section.$2.isNotEmpty).toList();
     final cards = <Widget>[];
     for (final section in sections) {
+      final vehicleOverview =
+          ad.category == AdCategory.vehicles && section.$1 == specGroupOverview;
       if (cards.isNotEmpty) cards.add(const SizedBox(height: AppSpacing.md));
       cards.add(
         _SpecCard(
-          title: _groupTitle(l10n, section.$1, onlyGroup: sections.length == 1),
+          title: _groupTitle(
+            l10n,
+            section.$1,
+            onlyGroup: sections.length == 1 && !vehicleOverview,
+          ),
           specs: section.$2,
           language: language,
+          twoColumns: vehicleOverview,
         ),
       );
     }
@@ -75,11 +83,13 @@ class _SpecCard extends StatelessWidget {
     required this.title,
     required this.specs,
     required this.language,
+    required this.twoColumns,
   });
 
   final String title;
   final List<ListingSpec> specs;
   final String language;
+  final bool twoColumns;
 
   @override
   Widget build(BuildContext context) {
@@ -107,10 +117,38 @@ class _SpecCard extends StatelessWidget {
               style: theme.textTheme.titleSmall,
             ),
             const SizedBox(height: AppSpacing.xs),
-            for (var index = 0; index < specs.length; index++) ...[
+            for (
+              var index = 0;
+              index < specs.length;
+              index += twoColumns ? 2 : 1
+            ) ...[
               if (index > 0)
                 Divider(height: 1, thickness: 0.5, color: palette.hairline),
-              _SpecRow(spec: specs[index], language: language),
+              if (twoColumns)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _SpecRow(
+                        spec: specs[index],
+                        language: language,
+                        stacked: true,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: index + 1 < specs.length
+                          ? _SpecRow(
+                              spec: specs[index + 1],
+                              language: language,
+                              stacked: true,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                )
+              else
+                _SpecRow(spec: specs[index], language: language),
             ],
           ],
         ),
@@ -120,44 +158,50 @@ class _SpecCard extends StatelessWidget {
 }
 
 class _SpecRow extends StatelessWidget {
-  const _SpecRow({required this.spec, required this.language});
+  const _SpecRow({
+    required this.spec,
+    required this.language,
+    this.stacked = false,
+  });
 
   final ListingSpec spec;
   final String language;
+  final bool stacked;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final palette = context.palette;
+    final label = Text(
+      spec.labelFor(language),
+      style: theme.textTheme.bodyMedium?.copyWith(color: palette.textSecondary),
+    );
+    final value = Text(
+      spec.valueFor(language),
+      style: theme.textTheme.bodyMedium?.copyWith(
+        color: palette.textPrimary,
+        fontWeight: FontWeight.w600,
+      ),
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 5,
-            child: Text(
-              spec.labelFor(language),
-              textAlign: TextAlign.start,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: palette.textSecondary,
-              ),
+      child: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                label,
+                const SizedBox(height: AppSpacing.xxs),
+                value,
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 5, child: label),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(flex: 6, child: value),
+              ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            flex: 6,
-            child: Text(
-              spec.valueFor(language),
-              textAlign: TextAlign.start,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: palette.textPrimary,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

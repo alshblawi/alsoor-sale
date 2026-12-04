@@ -10,9 +10,11 @@ import { categoryLabel } from "@/lib/categories";
 import { isImageOnlyListingSlug } from "@/lib/image-only-listings";
 import { toEnglishDigits } from "@/lib/digits";
 import { formatPrice, kuwaitListingTime } from "@/lib/format";
+import { isVehicleSlug } from "@/lib/home-families";
 import { listingShareMessage, openGraphImage, sellerShareText, whatsAppHref } from "@/lib/listing-share";
 import { errorText, labelFrom, t } from "@/lib/i18n";
 import { listingById } from "@/lib/listings";
+import { brandChoices, modelChoices } from "@/lib/market-catalog";
 import { publicAvatarUrl } from "@/lib/media";
 import { publicMetadata } from "@/lib/metadata";
 import { requestPreferences } from "@/lib/preferences";
@@ -105,7 +107,29 @@ export default async function ListingPage({
   const category = categoryLabel(listing.categorySlug, locale);
   const statusLabel = labelFrom(copy.listingStatus as Record<string, string>, listing.status);
   const avatar = publicAvatarUrl(listing.sellerAvatar, process.env.NEXT_PUBLIC_SUPABASE_URL ?? "");
-  const specs = Object.entries(listing.attributes).filter(([, value]) => value.trim());
+  const vehicle = isVehicleSlug(listing.categorySlug);
+  const ar = locale === "ar";
+  const { make, model } = listing.attributes;
+  const countryNames = new Intl.DisplayNames([locale], { type: "region" });
+  const origin = listing.origin.map((value) =>
+    value === "other" ? (ar ? "أخرى" : "Other")
+      : /^[a-z]{2}$/i.test(value) ? countryNames.of(value.toUpperCase()) ?? value
+      : value,
+  ).join(ar ? "، " : ", ");
+  const conditions: Record<string, [string, string]> = {
+    new: ["New", "جديد"], used: ["Used", "مستعمل"], scrap: ["Scrap", "سكراب"],
+    like_new: ["Like new", "كالجديد"], refurbished: ["Refurbished", "مجددة"], for_parts: ["For parts", "للقطع"],
+  };
+  const overview = vehicle ? [
+    [ar ? "الحالة" : "Condition", conditions[listing.condition ?? ""]?.[ar ? 1 : 0]],
+    [ar ? "الشركة المصنعة" : "Make", make && (brandChoices(listing.categorySlug, make).find((choice) => choice.value === make)?.[locale] ?? make)],
+    [ar ? "الطراز" : "Model", model && (modelChoices(listing.categorySlug, make, model).find((choice) => choice.value === model)?.[locale] ?? model)],
+    [ar ? "سنة الصنع" : "Model year", listing.modelYear],
+    [ar ? "عداد المسافات" : "Mileage", listing.mileageText?.replace(/ mi$/, ar ? " ميل" : " mi").replace(/ km$/, ar ? " كم" : " km")],
+    [ar ? "بلد المنشأ" : "Country of origin", origin],
+  ].filter(([, value]) => value) : [];
+  const overviewKeys = new Set(["condition", "make", "model", "year", "mileage_km", "mileage_value", "mileage_unit", "origin", "manufacturer_origin"]);
+  const specs = Object.entries(listing.attributes).filter(([key, value]) => value.trim() && (!vehicle || !overviewKeys.has(key)));
   let allowChat = true;
   let profilePhone: string | null = null;
   let profileWhatsapp: string | null = null;
@@ -221,19 +245,22 @@ export default async function ListingPage({
         {listing.description.trim() ? (
           <p className="whitespace-pre-wrap text-base leading-8">{listing.description}</p>
         ) : null}
-        {specs.length > 0 ? (
-          <section className="panel p-5">
-            <h2 className="text-lg font-extrabold">{copy.specs}</h2>
-            <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-              {specs.map(([key, value]) => (
-                <div key={key} className="rounded-2xl bg-[var(--media)] px-3 py-2">
+        {[
+          { title: ar ? "نظرة عامة" : "Overview", entries: overview, grid: "grid-cols-2" },
+          { title: copy.specs, entries: specs, grid: "sm:grid-cols-2" },
+        ].filter(({ entries }) => entries.length).map(({ title, entries, grid }) => (
+          <section key={title} className="panel p-5">
+            <h2 className="text-lg font-extrabold">{title}</h2>
+            <dl className={`mt-3 grid gap-3 ${grid}`}>
+              {entries.map(([key, value]) => (
+                <div key={key} className="min-w-0 break-words rounded-2xl bg-[var(--media)] px-3 py-2">
                   <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{key}</dt>
                   <dd className="mt-1 font-semibold">{value}</dd>
                 </div>
               ))}
             </dl>
           </section>
-        ) : null}
+        ))}
       </div>
       <aside className="panel h-fit space-y-4 p-5 lg:sticky lg:top-28">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{copy.seller}</p>

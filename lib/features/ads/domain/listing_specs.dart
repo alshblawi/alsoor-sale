@@ -1,5 +1,6 @@
 import '../../../core/format/english_digits.dart';
 import '../../listings/domain/attribute_choices.dart';
+import '../../listings/domain/vehicle_brand_origin.dart';
 import '../../listings/domain/vehicle_listing.dart';
 
 /// One filled specification row for a public listing.
@@ -35,6 +36,15 @@ class ListingSpec {
 
 const String specGroupOverview = 'overview';
 const String specGroupDetails = 'details';
+
+const _vehicleOverviewOrder = {
+  'make': 0,
+  'model': 1,
+  'year': 2,
+  'mileage_km': 3,
+  'mileage_value': 3,
+  'origin': 4,
+};
 
 const Set<String> _overviewKeys = {
   'make',
@@ -88,6 +98,7 @@ List<ListingSpec> buildListingSpecs({
     if (key is String && key.isNotEmpty) defs[key] = row;
   }
   final make = values['make']?.toString();
+  final vehicle = isVehicleListingSlug(categorySlug);
   final specs = <ListingSpec>[];
   final conditionLabels = condition == null
       ? null
@@ -105,7 +116,13 @@ List<ListingSpec> buildListingSpecs({
     );
   }
   for (final entry in values.entries) {
-    final key = entry.key;
+    if (vehicle &&
+        entry.key == 'origin' &&
+        !_isEmpty(values[manufacturerOriginKey]))
+      continue;
+    final key = vehicle && entry.key == manufacturerOriginKey
+        ? 'origin'
+        : entry.key;
     if (_isEmpty(entry.value)) continue;
     if (key == 'mileage_unit') continue;
     if (key == 'has_experience') continue;
@@ -121,8 +138,13 @@ List<ListingSpec> buildListingSpecs({
         break;
       }
     }
-    if (key == 'mileage_value' && serverLabel.isEmpty) {
+    if (vehicle && (key == 'mileage_value' || key == 'mileage_km')) {
+      labels = ('Mileage', 'عداد المسافات');
+    } else if (key == 'mileage_value' && serverLabel.isEmpty) {
       labels = ('Mileage', 'المسافة');
+    }
+    if (vehicle && key == 'origin') {
+      labels = ('Country of origin', 'بلد المنشأ');
     }
     final display = _display(
       categorySlug: categorySlug,
@@ -140,9 +162,13 @@ List<ListingSpec> buildListingSpecs({
         labelAr: labels.$2,
         valueEn: display.$1,
         valueAr: display.$2,
-        sortOrder: sort is num ? sort.toInt() : 1000,
-        group: isVehicleListingSlug(categorySlug)
-            ? vehicleSpecGroup(key)
+        sortOrder:
+            (vehicle ? _vehicleOverviewOrder[key] : null) ??
+            (sort is num ? sort.toInt() : 1000),
+        group: vehicle
+            ? (_vehicleOverviewOrder.containsKey(key)
+                  ? specGroupOverview
+                  : vehicleSpecGroup(key))
             : _overviewKeys.contains(key)
             ? specGroupOverview
             : specGroupDetails,
@@ -239,7 +265,9 @@ bool _isEmpty(Object? value) {
     make: make,
   );
   if (choice != null) return choice;
-  final option = _option(definition?['options'], text);
+  final option =
+      _option(definition?['options'], text) ??
+      (key == 'origin' ? _catalogOption(key, text) : null);
   final unit = _text(definition?['unit']);
   final suffix = unit.isEmpty ? '' : ' $unit';
   if (option != null) return (option.$1, option.$2);
