@@ -23,7 +23,7 @@ export function MobileDock({ locale, signedIn }: { locale: Locale; signedIn: boo
     { href: signedIn ? "/account" : "/auth/sign-in", match: "/account", label: copy.account, icon: "user" },
   ] as const;
   return (
-    <nav className="dock fixed inset-x-3 bottom-3 z-30 rounded-[28px] border border-line bg-surface shadow-[var(--shadow)] lg:hidden" aria-label={copy.menu}>
+    <nav className="dock fixed bottom-3 z-30 rounded-[28px] border border-line bg-surface shadow-[var(--shadow)] lg:hidden" aria-label={copy.menu}>
       <ul className="mx-auto grid h-[4.25rem] max-w-lg grid-cols-5 items-center px-2">
         {items.map((item) => {
           const active = isCurrent(pathname, item.match);
@@ -37,7 +37,7 @@ export function MobileDock({ locale, signedIn }: { locale: Locale; signedIn: boo
                   className={`dock-add mx-auto flex h-[3.35rem] w-full max-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl border shadow-[var(--shadow)] ${active ? "border-transparent bg-[var(--brand)] text-[var(--background)]" : "border-line bg-surface text-muted"}`}
                 >
                   <PlusIcon />
-                  <span className="text-[11px] font-extrabold leading-none">{item.label}</span>
+                  <span className="max-w-full truncate px-0.5 text-[11px] font-extrabold leading-none">{item.label}</span>
                 </Link>
               </li>
             );

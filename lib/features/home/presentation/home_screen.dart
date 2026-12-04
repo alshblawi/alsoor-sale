@@ -143,9 +143,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               SliverPadding(
                 padding: padding.copyWith(top: AppSpacing.md),
                 sliver: SliverToBoxAdapter(
-                  child: FadeSlideIn(
-                    child: const _HomeHeadline(),
-                  ),
+                  child: FadeSlideIn(child: const _HomeHeadline()),
                 ),
               ),
             SliverToBoxAdapter(
@@ -416,7 +414,7 @@ class _FortressHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final top = MediaQuery.paddingOf(context).top;
+    final safe = MediaQuery.paddingOf(context);
     return Stack(
       children: [
         Positioned.fill(
@@ -427,7 +425,12 @@ class _FortressHero extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: EdgeInsets.fromLTRB(20, top + 8, 20, 12),
+          padding: EdgeInsets.fromLTRB(
+            20 + safe.left,
+            safe.top + 8,
+            20 + safe.right,
+            12,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -477,59 +480,43 @@ class _HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final ink = context.palette.textPrimary;
-    final screen = MediaQuery.sizeOf(context).width;
+    final safe = MediaQuery.paddingOf(context);
     return SizedBox(
       height: 48,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final inset = (screen - constraints.maxWidth) / 2;
-          final guard = inset + _size + 8;
-          return OverflowBox(
-            alignment: Alignment.center,
-            minWidth: screen,
-            maxWidth: screen,
-            child: SizedBox(
-              width: screen,
-              height: 48,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      height: 48,
-                      width: screen,
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: guard),
-                        child: Center(
-                          child: BrandWordmark(
-                            key: const Key('home-wordmark'),
-                            prominent: true,
-                            color: ink,
-                            accent: ink,
-                          ),
-                        ),
-                      ),
-                    ),
+          final guard = (_size + 8 + (safe.left - safe.right).abs() / 2).clamp(
+            0.0,
+            constraints.maxWidth / 2,
+          );
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: guard),
+                child: Center(
+                  child: BrandWordmark(
+                    key: const Key('home-wordmark'),
+                    prominent: true,
+                    color: ink,
+                    accent: ink,
                   ),
-                  Positioned(
-                    left: inset,
-                    top: (48 - _size) / 2,
-                    child: const _AppearanceToggle(),
-                  ),
-                  Positioned(
-                    right: inset,
-                    top: (48 - _size) / 2,
-                    child: _FixedIconButton(
-                      key: const Key('home-menu'),
-                      tooltip: l10n.menuOpen,
-                      icon: Icons.menu_rounded,
-                      onPressed: () => context.push(AppRoutes.menu),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              const Align(
+                alignment: Alignment.centerLeft,
+                child: _AppearanceToggle(),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: _FixedIconButton(
+                  key: const Key('home-menu'),
+                  tooltip: l10n.menuOpen,
+                  icon: Icons.menu_rounded,
+                  onPressed: () => context.push(AppRoutes.menu),
+                ),
+              ),
+            ],
           );
         },
       ),

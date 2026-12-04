@@ -77,6 +77,31 @@ void main() {
     );
   });
 
+  testWidgets('landscape header and navigation avoid the screen cutout', (
+    tester,
+  ) async {
+    const size = Size(844, 390);
+    const padding = FakeViewPadding(left: 150, right: 90, bottom: 60);
+    tester.view.padding = padding;
+    tester.view.viewPadding = padding;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpApp(tester, size: size, preferences: const {'app.locale': 'ar'});
+
+    final theme = tester.getRect(find.byKey(const Key('home-theme')));
+    final menu = tester.getRect(find.byKey(const Key('home-menu')));
+    final title = tester.getRect(find.byKey(const Key('home-wordmark')));
+    final navigation = tester.getRect(find.byType(NavigationBar));
+    expect(theme.left, greaterThanOrEqualTo(50));
+    expect(menu.right, lessThanOrEqualTo(size.width - 30));
+    expect(title.left, greaterThan(theme.right));
+    expect(title.right, lessThan(menu.left));
+    expect(navigation.left, greaterThanOrEqualTo(62));
+    expect(navigation.right, lessThanOrEqualTo(size.width - 42));
+    expect(navigation.bottom, lessThanOrEqualTo(size.height - 28));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a long pull stretches and springs back', (tester) async {
     await pumpApp(tester, size: const Size(440, 956));
     final position = positionOf(tester);

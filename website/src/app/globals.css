@@ -546,6 +546,8 @@ html[dir="rtl"] .kicker {
 }
 
 .dock {
+  left: calc(0.75rem + env(safe-area-inset-left, 0px));
+  right: calc(0.75rem + env(safe-area-inset-right, 0px));
   padding-bottom: env(safe-area-inset-bottom);
 }
 

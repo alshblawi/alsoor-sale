@@ -25,8 +25,8 @@ class _TabItem {
 /// the desktop header instead.
 Color _navigationInk(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-        ? Colors.white
-        : Colors.black;
+    ? Colors.white
+    : Colors.black;
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -283,9 +283,14 @@ class _GlassTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+    final safe = MediaQuery.viewPaddingOf(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 12, 8 + bottom),
+      padding: EdgeInsets.fromLTRB(
+        12 + safe.left,
+        0,
+        12 + safe.right,
+        8 + safe.bottom,
+      ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(28),
         child: BackdropFilter(
@@ -309,6 +314,8 @@ class _GlassTabBar extends StatelessWidget {
             ),
             child: MediaQuery.removePadding(
               context: context,
+              removeLeft: true,
+              removeRight: true,
               removeBottom: true,
               child: child,
             ),
