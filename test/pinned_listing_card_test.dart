@@ -96,7 +96,7 @@ void main() {
               )
               .first,
         );
-        final border = box.decoration! as BoxDecoration;
+        final border = box.foregroundDecoration! as BoxDecoration;
         expect(border.border, isA<Border>());
         expect((border.border! as Border).top.color, pinnedListingRed);
         expect(tester.takeException(), isNull);
@@ -112,7 +112,7 @@ void main() {
               )
               .first,
         );
-        final plainBorder = plainBox.decoration! as BoxDecoration;
+        final plainBorder = plainBox.foregroundDecoration! as BoxDecoration;
         expect(
           (plainBorder.border! as Border).top.color,
           isNot(pinnedListingRed),
@@ -169,7 +169,7 @@ void main() {
             .first,
       );
       final color =
-          ((box.decoration! as BoxDecoration).border! as Border).top.color;
+          ((box.foregroundDecoration! as BoxDecoration).border! as Border).top.color;
       expect(color, redBorder ? pinnedListingRed : isNot(pinnedListingRed));
       expect(tester.takeException(), isNull);
     }

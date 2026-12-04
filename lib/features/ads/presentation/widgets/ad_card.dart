@@ -78,15 +78,18 @@ class AdCard extends StatelessWidget {
       semanticLabel: ad.title,
       child: Container(
         width: width,
-        decoration: BoxDecoration(
-          color: context.palette.surface,
+        padding: const EdgeInsets.all(1),
+        foregroundDecoration: BoxDecoration(
           borderRadius: AppRadii.lgAll,
           border: Border.all(
             color: ad.pinned
                 ? pinnedListingRed
                 : (frameColor ?? context.palette.silver100),
-            width: 1,
           ),
+        ),
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          borderRadius: AppRadii.lgAll,
           boxShadow: frameColor == null
               ? AppShadows.subtle
               : const [
@@ -103,76 +106,81 @@ class AdCard extends StatelessWidget {
                 ],
         ),
         clipBehavior: Clip.antiAlias,
-        child: LayoutBuilder(
-          builder: (context, cardConstraints) {
-            final footer = Padding(
-              padding: premium
-                  ? const EdgeInsets.fromLTRB(12, 10, 12, 12)
-                  : compact
-                  ? const EdgeInsets.fromLTRB(8, 6, 8, 6)
-                  : const EdgeInsets.all(AppSpacing.xs),
-              child: _cardDetails(
-                context,
-                ad: ad,
-                theme: theme,
-                language: language,
-                price: price,
-                seller: seller,
-                compact: compact,
-                gap: gap,
-                caption: caption,
-                bounded: cardConstraints.maxHeight.isFinite,
-              ),
-            );
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AspectRatio(
-                  aspectRatio: premium
-                      ? listingCardPremiumImageAspect
-                      : compact
-                      ? listingCardCompactImageAspect
-                      : listingCardImageAspect,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final laidOut = constraints.maxWidth;
-                      final logical = laidOut.isFinite && laidOut > 0
-                          ? laidOut
-                          : width;
-                      final image = ad.imageUrl;
-                      const fallback = _ListingLogoFallback();
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          if (image == null)
-                            fallback
-                          else
-                            NetworkListingImage(
-                              url: image,
-                              cacheWidth: listingCacheWidth(context, logical),
-                              filterQuality: FilterQuality.low,
-                              fallback: fallback,
-                              deferFallback: true,
-                            ),
-                          if (ad.sold) const SoldRibbon(),
-                          if (showFavorite)
-                            PositionedDirectional(
-                              bottom: 8,
-                              end: 8,
-                              child: ListingFavoriteButton(listingId: ad.id),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
+        child: ClipRRect(
+          borderRadius: const BorderRadius.all(
+            Radius.circular(AppRadii.lg - 1),
+          ),
+          child: LayoutBuilder(
+            builder: (context, cardConstraints) {
+              final footer = Padding(
+                padding: premium
+                    ? const EdgeInsets.fromLTRB(12, 10, 12, 12)
+                    : compact
+                    ? const EdgeInsets.fromLTRB(8, 6, 8, 6)
+                    : const EdgeInsets.all(AppSpacing.xs),
+                child: _cardDetails(
+                  context,
+                  ad: ad,
+                  theme: theme,
+                  language: language,
+                  price: price,
+                  seller: seller,
+                  compact: compact,
+                  gap: gap,
+                  caption: caption,
+                  bounded: cardConstraints.maxHeight.isFinite,
                 ),
-                if (cardConstraints.maxHeight.isFinite)
-                  Expanded(child: footer)
-                else
-                  footer,
-              ],
-            );
-          },
+              );
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AspectRatio(
+                    aspectRatio: premium
+                        ? listingCardPremiumImageAspect
+                        : compact
+                        ? listingCardCompactImageAspect
+                        : listingCardImageAspect,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final laidOut = constraints.maxWidth;
+                        final logical = laidOut.isFinite && laidOut > 0
+                            ? laidOut
+                            : width;
+                        final image = ad.imageUrl;
+                        const fallback = _ListingLogoFallback();
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (image == null)
+                              fallback
+                            else
+                              NetworkListingImage(
+                                url: image,
+                                cacheWidth: listingCacheWidth(context, logical),
+                                filterQuality: FilterQuality.low,
+                                fallback: fallback,
+                                deferFallback: true,
+                              ),
+                            if (ad.sold) const SoldRibbon(),
+                            if (showFavorite)
+                              PositionedDirectional(
+                                bottom: 8,
+                                end: 8,
+                                child: ListingFavoriteButton(listingId: ad.id),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                  if (cardConstraints.maxHeight.isFinite)
+                    Expanded(child: footer)
+                  else
+                    footer,
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

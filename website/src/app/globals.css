@@ -528,11 +528,16 @@ html[dir="rtl"] .kicker {
 }
 
 .listing-card {
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  isolation: isolate;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.listing-card > a {
+  /* Clip transformed photos to the inside of the 1px card border in Safari. */
+  clip-path: inset(0 round 21px);
 }
 
 .listing-card:hover {
-  transform: translateY(-2px);
   border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
 }
