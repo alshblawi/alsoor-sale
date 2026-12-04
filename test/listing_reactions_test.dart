@@ -15,7 +15,9 @@ import 'helpers/scripted_auth_repository.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('listing details hide the likes control', (tester) async {
+  testWidgets('listing details show a heart immediately after views', (
+    tester,
+  ) async {
     final auth = RestoredSessionRepository(
       profile: const UserProfile(
         id: 'user-1',
@@ -41,11 +43,30 @@ void main() {
 
     expect(find.text('A lamp'), findsOneWidget);
     expect(find.byType(CompareListingButton), findsOneWidget);
-    expect(find.byKey(const Key('listing-reaction-up')), findsNothing);
+    final reaction = find.byKey(const Key('listing-reaction-up'));
+    expect(reaction, findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+    expect(find.byKey(const Key('favorite-ad-1')), findsNothing);
+    final views = tester.getRect(find.byKey(const Key('listing-views')));
+    final heart = tester.getRect(reaction);
+    expect(heart.left, greaterThanOrEqualTo(views.right));
+    expect(heart.center.dy, closeTo(views.center.dy, 1));
+    await tester.ensureVisible(reaction);
+    await tester.tap(reaction);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const Key('listing-reaction-up-count')))
+          .data,
+      '3',
+    );
     expect(find.textContaining('👍'), findsNothing);
   });
 
-  testWidgets('the owner listing also hides the likes control', (tester) async {
+  testWidgets('the owner can see the heart count but cannot like', (
+    tester,
+  ) async {
     final auth = RestoredSessionRepository(
       profile: const UserProfile(
         id: 'user-1',
@@ -70,7 +91,10 @@ void main() {
     );
 
     expect(find.text('A lamp'), findsOneWidget);
-    expect(find.byKey(const Key('listing-reaction-up')), findsNothing);
+    final reaction = tester.widget<TextButton>(
+      find.byKey(const Key('listing-reaction-up')),
+    );
+    expect(reaction.onPressed, isNull);
     expect(find.textContaining('👍'), findsNothing);
     expect(find.text("You can't react to your own listing."), findsNothing);
   });
@@ -137,6 +161,7 @@ Ad _ad({required String ownerId}) {
     category: AdCategory.electronics,
     createdAt: DateTime.utc(2026),
     ownerId: ownerId,
+    viewCount: 17,
     description: 'A lamp',
   );
 }

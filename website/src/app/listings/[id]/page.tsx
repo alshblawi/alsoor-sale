@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { likeListing, reportContent, setListingStatus, startChat, toggleFavorite, toggleFollow } from "@/app/actions";
+import { likeListing, reportContent, setListingStatus, startChat, toggleFollow } from "@/app/actions";
 import { JsonLd } from "@/components/json-ld";
 import { ListingGallery } from "@/components/listing-gallery";
 import { ListingShareActions } from "@/components/listing-share-actions";
@@ -66,10 +66,7 @@ export default async function ListingPage({
     data: { user },
   } = await supabase.auth.getUser();
   const mine = user?.id === listing.ownerId;
-  const [favorite, follow, reaction] = await Promise.all([
-    user
-      ? supabase.from("favorites").select("id").eq("user_id", user.id).eq("listing_id", listing.id).maybeSingle()
-      : Promise.resolve({ data: null }),
+  const [follow, reaction] = await Promise.all([
     user && listing.ownerId && !mine
       ? supabase.from("follows").select("id").eq("follower_id", user.id).eq("followed_user_id", listing.ownerId).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -99,7 +96,6 @@ export default async function ListingPage({
     listing.listingNumber != null ? { icon: "tag", text: toEnglishDigits(String(listing.listingNumber)) } : null,
     listing.viewCount != null ? { icon: "eye", text: toEnglishDigits(String(listing.viewCount)) } : null,
   ].filter((item): item is { icon: string; text: string } => item !== null);
-  const saved = Boolean(favorite.data);
   const following = Boolean(follow.data);
   const url = `${SITE_URL}/listings/${listing.id}`;
   const city = locale === "ar" ? listing.cityAr : listing.cityEn;
@@ -191,29 +187,19 @@ export default async function ListingPage({
             </p>
           )}
           {city ? <p className="text-sm text-muted">{city}</p> : null}
-          {facts.length > 0 ? (
-            <p className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto text-[12px] font-semibold leading-none text-muted [scrollbar-width:none]">
+          <div className="flex max-w-full flex-nowrap items-center gap-2 overflow-x-auto text-[12px] font-semibold leading-none text-muted [scrollbar-width:none]">
               {facts.map((fact, index) => (
-                <span key={fact.icon} className="inline-flex min-w-0 items-center gap-1 whitespace-nowrap">
+                <span key={fact.icon} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap">
                   {index > 0 ? <span className="me-1 h-3 w-px bg-current opacity-30" /> : null}
                   <FactIcon name={fact.icon} />
                   <span>{fact.text}</span>
                 </span>
               ))}
-            </p>
-          ) : null}
-          <div className="flex items-center justify-center gap-3">
-            <form action={likeListing}>
+            <form action={likeListing} className="shrink-0">
               <input type="hidden" name="listing_id" value={listing.id} />
-              <button className="btn btn-line h-11 w-[156px] gap-1.5 rounded-[14px] px-0" type="submit" disabled={mine || liked} aria-pressed={liked} aria-label={copy.like}>
-                <span className="text-[18px] leading-none" aria-hidden="true">👍</span>
-                <span className="text-[15px] leading-none" dir="ltr">{toEnglishDigits(String(listing.likeCount))}</span>
-              </button>
-            </form>
-            <form action={toggleFavorite}>
-              <input type="hidden" name="listing_id" value={listing.id} />
-              <button className="btn btn-line h-11 w-[156px] rounded-[14px] px-0" type="submit" aria-pressed={saved} aria-label={saved ? copy.unfavorite : copy.favorite}>
-                <BookmarkIcon filled={saved} />
+              <button className="inline-flex h-11 min-w-11 items-center justify-center gap-1 px-1 aria-pressed:text-brand-2" type="submit" disabled={mine || liked} aria-pressed={liked} aria-label={copy.like}>
+                <HeartIcon filled={liked} />
+                <span dir="ltr">{toEnglishDigits(String(listing.likeCount))}</span>
               </button>
             </form>
           </div>
@@ -316,10 +302,10 @@ function FactIcon({ name }: { name: string }) {
   return <svg {...common}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3.5v3M16 3.5v3M4 10h16" /></svg>;
 }
 
-function BookmarkIcon({ filled }: { filled: boolean }) {
+function HeartIcon({ filled }: { filled: boolean }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className="h-[18px] w-[18px]" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8">
-      <path d="M7 4.5h10a1 1 0 0 1 1 1V20l-6-3.5L6 20V5.5a1 1 0 0 1 1-1z" />
+      <path d="M20.8 4.6a5.6 5.6 0 0 0-7.9 0l-.9.9-.9-.9a5.6 5.6 0 0 0-7.9 7.9l8.8 8.8 8.8-8.8a5.6 5.6 0 0 0 0-7.9Z" />
     </svg>
   );
 }

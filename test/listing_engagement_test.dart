@@ -274,8 +274,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(ads.viewCalls, 1);
-      expect(find.text('Listing number 18'), findsOneWidget);
-      expect(find.text('4 views'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('listing-number'))).data,
+        '18',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('listing-views'))).data,
+        '4',
+      );
       expect(find.text('Similar Listings'), findsOneWidget);
       expect(find.text('Nearby Camry'), findsOneWidget);
       expect(find.byKey(const Key('similar-listings')), findsOneWidget);

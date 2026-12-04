@@ -4,8 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/localization/l10n.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_palette.dart';
-import '../../../core/theme/app_tokens.dart';
 import '../../../routing/app_routes.dart';
 import '../../account/domain/account_failure.dart';
 import '../../account/domain/account_models.dart';
@@ -30,7 +28,6 @@ class ListingReactions extends StatefulWidget {
 class _ListingReactionsState extends State<ListingReactions> {
   Future<_ReactionLoad>? _future;
   var _busy = false;
-  String? _error;
 
   @override
   void didChangeDependencies() {
@@ -67,10 +64,9 @@ class _ListingReactionsState extends State<ListingReactions> {
     if (_ownListing || _busy) return;
     final repository = AppScope.of(context).accountRepository;
     final current = _future == null ? null : await _future;
-    if (!mounted || current?.summary?.mine != null) return;
+    if (!mounted || _busy || current?.summary?.mine != null) return;
     setState(() {
       _busy = true;
-      _error = null;
     });
     try {
       final summary = await repository.setListingReaction(
@@ -85,11 +81,12 @@ class _ListingReactionsState extends State<ListingReactions> {
     } on AccountFailure catch (error) {
       if (!mounted) return;
       final text = '${error.message} ${error.code}'.toLowerCase();
-      setState(() {
-        _error = text.contains('cannot_react_to_own_listing')
-            ? context.l10n.listingReactionOwn
-            : context.l10n.listingReactionFailed;
-      });
+      final message = text.contains('cannot_react_to_own_listing')
+          ? context.l10n.listingReactionOwn
+          : context.l10n.listingReactionFailed;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -103,64 +100,28 @@ class _ListingReactionsState extends State<ListingReactions> {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-            child: Center(
-              child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-            ),
-          );
+          return const SizedBox(width: 44, height: 44);
         }
         final load = snapshot.data;
         if (load == null || load.unavailable) return const SizedBox.shrink();
         if (load.summary == null) {
-          return TextButton(
+          return IconButton(
             onPressed: () {
               setState(() {
                 _future = _load();
               });
             },
-            child: Text(context.l10n.listingReactionFailed),
+            tooltip: context.l10n.listingReactionFailed,
+            icon: const Icon(Icons.refresh, size: 16),
           );
         }
         final summary = load.summary!;
-        final own = _ownListing;
-        final l10n = context.l10n;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            ListingReactionBar(
-              upCount: summary.upCount,
-              mine: summary.mine,
-              ownListing: own,
-              busy: _busy,
-              onLike: _like,
-            ),
-            if (own) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                l10n.listingReactionOwn,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: context.palette.textSecondary,
-                ),
-              ),
-            ],
-            if (_error != null) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                _error!,
-                textAlign: TextAlign.center,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: context.palette.error),
-              ),
-            ],
-          ],
+        return ListingReactionBar(
+          upCount: summary.upCount,
+          mine: summary.mine,
+          ownListing: _ownListing,
+          busy: _busy,
+          onLike: _like,
         );
       },
     );
@@ -209,71 +170,35 @@ class ListingReactionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final liked = mine != null;
-    return _ReactionButton(
+    final liked = mine == ListingReaction.up;
+    final color = liked
+        ? AppColors.controlActive
+        : Theme.of(context).colorScheme.onSurfaceVariant;
+    final l10n = context.l10n;
+    return TextButton(
       key: const Key('listing-reaction-up'),
-      emoji: '👍',
-      count: upCount,
-      selected: mine == ListingReaction.up,
-      enabled: !ownListing && !busy && !liked,
-      onPressed: onLike,
-    );
-  }
-}
-
-class _ReactionButton extends StatelessWidget {
-  const _ReactionButton({
-    super.key,
-    required this.emoji,
-    required this.count,
-    required this.selected,
-    required this.enabled,
-    required this.onPressed,
-  });
-
-  final String emoji;
-  final int count;
-  final bool selected;
-  final bool enabled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final color = selected ? AppColors.controlActive : palette.textPrimary;
-    return SizedBox(
-      width: listingActionButtonSize.width,
-      height: listingActionButtonSize.height,
-      child: OutlinedButton(
-        onPressed: enabled ? onPressed : null,
-        style: OutlinedButton.styleFrom(
-          foregroundColor: color,
-          backgroundColor: selected
-              ? AppColors.controlActive.withValues(alpha: 0.12)
-              : Colors.transparent,
-          disabledForegroundColor: color,
-          side: BorderSide(
-            color: selected ? AppColors.controlActive : palette.silver200,
-          ),
-          shape: const RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
-          padding: EdgeInsets.zero,
-          minimumSize: listingActionButtonSize,
-          maximumSize: listingActionButtonSize,
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        ),
+      onPressed: ownListing || busy || mine != null ? null : onLike,
+      style: TextButton.styleFrom(
+        foregroundColor: color,
+        disabledForegroundColor: color,
+        minimumSize: const Size(44, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+      ),
+      child: Tooltip(
+        message: ownListing
+            ? l10n.listingReactionOwn
+            : (Localizations.localeOf(context).languageCode == 'ar'
+                  ? 'إعجاب'
+                  : 'Like'),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 18, height: 1)),
-            const SizedBox(width: 6),
+            Icon(liked ? Icons.favorite : Icons.favorite_border, size: 16),
+            const SizedBox(width: 4),
             Text(
-              '$count',
-              key: Key(
-                emoji == '👍'
-                    ? 'listing-reaction-up-count'
-                    : 'listing-reaction-down-count',
-              ),
-              style: const TextStyle(fontSize: 15, height: 1),
+              '$upCount',
+              key: const Key('listing-reaction-up-count'),
+              style: const TextStyle(fontSize: 12, height: 1),
             ),
           ],
         ),

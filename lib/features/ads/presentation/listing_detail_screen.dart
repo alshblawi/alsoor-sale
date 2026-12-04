@@ -309,19 +309,11 @@ class _Detail extends StatelessWidget {
                     language: language,
                     listingNumber: ad.listingNumber,
                     viewCount: ad.viewCount,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      ListingReactions(
-                        listingId: ad.id,
-                        ownerId: ad.ownerId,
-                      ),
-                      const SizedBox(width: 12),
-                      ListingFavoriteButton(listingId: ad.id, bookmark: true),
-                    ],
+                    reaction: ListingReactions(
+                      key: ValueKey(ad.id),
+                      listingId: ad.id,
+                      ownerId: ad.ownerId,
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   ListingShareActions(ad: ad),
@@ -569,12 +561,14 @@ class _ListingFacts extends StatelessWidget {
     required this.language,
     required this.listingNumber,
     required this.viewCount,
+    required this.reaction,
   });
 
   final DateTime publishedAt;
   final String language;
   final int? listingNumber;
   final int? viewCount;
+  final Widget reaction;
 
   @override
   Widget build(BuildContext context) {
@@ -638,6 +632,8 @@ class _ListingFacts extends StatelessWidget {
               ),
             pieces[index],
           ],
+          const SizedBox(width: 4),
+          reaction,
         ],
       ),
     );
