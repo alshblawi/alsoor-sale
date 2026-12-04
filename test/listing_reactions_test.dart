@@ -47,11 +47,16 @@ void main() {
     final reaction = find.byKey(const Key('listing-reaction-up'));
     expect(reaction, findsOneWidget);
     expect(tester.widget(reaction), isA<OutlinedButton>());
-    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+    final count = find.byKey(const Key('listing-reaction-up-count'));
+    expect(find.byIcon(Icons.favorite_border), findsNWidgets(2));
+    expect(find.descendant(of: reaction, matching: count), findsNothing);
     expect(find.byKey(const Key('favorite-ad-1')), findsNothing);
     final views = tester.getRect(find.byKey(const Key('listing-views')));
     final heart = tester.getRect(reaction);
-    expect(heart.left, greaterThanOrEqualTo(views.right));
+    final countRect = tester.getRect(count);
+    expect(countRect.left, greaterThanOrEqualTo(views.right));
+    expect(heart.left, greaterThanOrEqualTo(countRect.right));
+    expect(countRect.center.dy, closeTo(views.center.dy, 1));
     expect(heart.center.dy, closeTo(views.center.dy, 1));
     await tester.ensureVisible(reaction);
     await tester.tap(reaction);

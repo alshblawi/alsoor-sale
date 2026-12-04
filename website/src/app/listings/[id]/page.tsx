@@ -198,11 +198,14 @@ export default async function ListingPage({
                   <span>{fact.text}</span>
                 </span>
               ))}
+            <span className="inline-flex shrink-0 items-center gap-1" aria-label={locale === "ar" ? `الإعجابات: ${listing.likeCount}` : `Likes: ${listing.likeCount}`}>
+              <HeartIcon filled={false} />
+              <span dir="ltr" aria-hidden="true">{toEnglishDigits(String(listing.likeCount))}</span>
+            </span>
             <form action={likeListing} className="shrink-0">
               <input type="hidden" name="listing_id" value={listing.id} />
               <button className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-[14px] border border-line px-2 aria-pressed:border-brand-2 aria-pressed:bg-brand-2/10 aria-pressed:text-brand-2" type="submit" disabled={mine || (liked ? Boolean(favorite.data) : Boolean(reaction.data))} aria-pressed={liked} aria-label={locale === "ar" ? "إعجاب وحفظ" : "Like and save"}>
                 <HeartIcon filled={liked} />
-                <span dir="ltr">{toEnglishDigits(String(listing.likeCount))}</span>
               </button>
             </form>
           </div>

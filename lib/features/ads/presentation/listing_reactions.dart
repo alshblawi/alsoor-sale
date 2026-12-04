@@ -202,7 +202,7 @@ class ListingReactionBar extends StatelessWidget {
         ? AppColors.controlActive
         : Theme.of(context).colorScheme.onSurfaceVariant;
     final l10n = context.l10n;
-    return OutlinedButton(
+    final button = OutlinedButton(
       key: const Key('listing-reaction-up'),
       onPressed: ownListing || busy || saved || (mine != null && !liked)
           ? null
@@ -223,19 +223,31 @@ class ListingReactionBar extends StatelessWidget {
             : (Localizations.localeOf(context).languageCode == 'ar'
                   ? 'إعجاب وحفظ'
                   : 'Like and save'),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(liked ? Icons.favorite : Icons.favorite_border, size: 16),
-            const SizedBox(width: 4),
-            Text(
-              '$upCount',
-              key: const Key('listing-reaction-up-count'),
-              style: const TextStyle(fontSize: 12, height: 1),
-            ),
-          ],
-        ),
+        child: Icon(liked ? Icons.favorite : Icons.favorite_border, size: 16),
       ),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          label: '${l10n.profileLikes}: $upCount',
+          excludeSemantics: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.favorite_border, size: 14),
+              const SizedBox(width: 4),
+              Text(
+                '$upCount',
+                key: const Key('listing-reaction-up-count'),
+                style: const TextStyle(fontSize: 12, height: 1),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        button,
+      ],
     );
   }
 }
