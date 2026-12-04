@@ -39,11 +39,11 @@ void main() {
     );
   }
 
-  testWidgets('seller actions stack at full width on a narrow phone', (
+  testWidgets('seller actions fit in two rows on a narrow phone', (
     tester,
   ) async {
     await openListing(tester, size: const Size(320, 700));
-    _expectStackedActions(tester, const Size(320, 700));
+    _expectActionRows(tester, const Size(320, 700));
     expect(_label(tester, 'Call').didExceedMaxLines, isFalse);
     expect(find.text('View seller profile'), findsNothing);
     expect(
@@ -52,9 +52,11 @@ void main() {
     );
   });
 
-  testWidgets('seller actions stay stacked on a wide phone', (tester) async {
+  testWidgets('seller actions stay in two rows on a wide phone', (
+    tester,
+  ) async {
     await openListing(tester, size: const Size(430, 932));
-    _expectStackedActions(tester, const Size(430, 932));
+    _expectActionRows(tester, const Size(430, 932));
   });
 
   testWidgets('Arabic seller actions stay full labels and start on the right', (
@@ -66,7 +68,7 @@ void main() {
       preferences: const {'app.locale': 'ar'},
     );
 
-    _expectStackedActions(tester, const Size(320, 700));
+    _expectActionRows(tester, const Size(320, 700));
     expect(_label(tester, 'اتصال').didExceedMaxLines, isFalse);
     expect(_label(tester, 'واتساب').didExceedMaxLines, isFalse);
     expect(_label(tester, 'محادثة').didExceedMaxLines, isFalse);
@@ -82,21 +84,23 @@ void main() {
   });
 }
 
-void _expectStackedActions(WidgetTester tester, Size size) {
+void _expectActionRows(WidgetTester tester, Size size) {
   const keys = [
     Key('listing-call'),
     Key('listing-whatsapp'),
     Key('listing-chat'),
+    Key('listing-share'),
   ];
   final column = tester.getSize(
     find.byKey(const Key('listing-seller-actions')),
   );
   expect(column.width, greaterThan(size.width * 0.7));
 
-  Rect? previous;
+  final rects = <Rect>[];
   for (final key in keys) {
     final rect = tester.getRect(find.byKey(key));
-    expect(rect.width, closeTo(column.width, 0.5));
+    rects.add(rect);
+    expect(rect.width, closeTo((column.width - AppSpacing.sm) / 2, 0.5));
     expect(rect.height, 50);
     final button = tester.widget<ButtonStyleButton>(
       find.descendant(
@@ -104,18 +108,20 @@ void _expectStackedActions(WidgetTester tester, Size size) {
         matching: find.byWidgetPredicate(
           (widget) => widget is ButtonStyleButton,
         ),
+        matchRoot: true,
       ),
     );
     final shape = button.style?.shape?.resolve(const <WidgetState>{});
     expect(shape, isA<RoundedRectangleBorder>());
     expect((shape! as RoundedRectangleBorder).borderRadius, AppRadii.mdAll);
     expect(button.onPressed, isNotNull);
-    if (previous != null) {
-      expect(rect.top, closeTo(previous.bottom + AppSpacing.sm, 0.5));
-      expect(rect.left, previous.left);
-    }
-    previous = rect;
   }
+  final [call, whatsapp, chat, share] = rects;
+  expect(call.top, whatsapp.top);
+  expect(chat.top, share.top);
+  expect(chat.top, closeTo(call.bottom + AppSpacing.sm, 0.5));
+  expect(call.left, chat.left);
+  expect(whatsapp.left, share.left);
 
   expect(find.byIcon(Icons.call_outlined), findsOneWidget);
   expect(find.byKey(const Key('listing-request-delivery')), findsNothing);

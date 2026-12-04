@@ -13,6 +13,7 @@ import '../../auth/application/auth_controller.dart';
 import '../../chats/domain/chat_models.dart';
 import '../domain/ad.dart';
 import '../domain/listing_share.dart';
+import 'listing_share_actions.dart';
 
 class ListingContactSection extends StatefulWidget {
   const ListingContactSection({super.key, required this.ad});
@@ -85,11 +86,11 @@ class _ListingContactSectionState extends State<ListingContactSection> {
         phone == null &&
         !showChat &&
         sellerId == null) {
-      return const SizedBox.shrink();
+      return ListingShareActions(ad: ad);
     }
     final language = Localizations.localeOf(context).languageCode;
     final company = ad.companyNameFor(language);
-    final actions = <Widget>[
+    final contactActions = <Widget>[
       if (phone != null)
         _SellerAction(
           key: const Key('listing-call'),
@@ -111,6 +112,8 @@ class _ListingContactSectionState extends State<ListingContactSection> {
             whatsAppListingUri(phone, listingShareMessageFor(ad)),
           ),
         ),
+    ];
+    final messagingActions = <Widget>[
       if (showChat)
         _SellerAction(
           key: const Key('listing-chat'),
@@ -119,6 +122,7 @@ class _ListingContactSectionState extends State<ListingContactSection> {
           filled: true,
           onPressed: _startingChat ? null : _chat,
         ),
+      ListingShareActions(ad: ad),
     ];
     return DecoratedBox(
       key: const Key('listing-seller'),
@@ -197,22 +201,39 @@ class _ListingContactSectionState extends State<ListingContactSection> {
                 ),
               ],
             ),
-            if (actions.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.md),
-              Column(
-                key: const Key('listing-seller-actions'),
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var index = 0; index < actions.length; index++) ...[
-                    if (index > 0) const SizedBox(height: AppSpacing.sm),
-                    actions[index],
-                  ],
+            const SizedBox(height: AppSpacing.md),
+            Column(
+              key: const Key('listing-seller-actions'),
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (contactActions.isNotEmpty) ...[
+                  _SellerActionRow(actions: contactActions),
+                  const SizedBox(height: AppSpacing.sm),
                 ],
-              ),
-            ],
+                _SellerActionRow(actions: messagingActions),
+              ],
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _SellerActionRow extends StatelessWidget {
+  const _SellerActionRow({required this.actions});
+
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var index = 0; index < actions.length; index++) ...[
+          if (index > 0) const SizedBox(width: AppSpacing.sm),
+          Expanded(child: actions[index]),
+        ],
+      ],
     );
   }
 }

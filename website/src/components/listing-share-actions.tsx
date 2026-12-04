@@ -41,8 +41,8 @@ export function ListingShareActions({
   }
 
   return (
-    <div className="flex justify-center">
-      <button className="btn btn-line h-10 px-4 text-sm" type="button" onClick={() => void share()}>{shareLabel}</button>
+    <div>
+      <button className="btn btn-line w-full bg-surface" type="button" onClick={() => void share()}>{shareLabel}</button>
       {notice ? <p className="sr-only" role="status">{notice}</p> : null}
     </div>
   );

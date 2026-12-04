@@ -152,8 +152,10 @@ export default async function ListingPage({
     id: listing.id,
   });
   const whatsappHref = whatsapp ? whatsAppHref(whatsapp, shareMessage) : null;
+  const hasPhoneActions = Boolean(phone || whatsappHref);
+  const canChat = !mine && allowChat && listing.inAppChat && !listing.simulated;
   return (
-    <article className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_22rem]">
+    <article className={`grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_22rem] ${hasPhoneActions ? "pb-16 lg:pb-0" : ""}`}>
       <JsonLd
         data={[
           {
@@ -233,14 +235,6 @@ export default async function ListingPage({
               </button>
             </form>
           </div>
-          <ListingShareActions
-            id={listing.id}
-            title={listing.title}
-            description={listing.description}
-            price={sharePrice}
-            shareLabel={copy.shareListing}
-            copiedLabel={copy.linkCopied}
-          />
         </header>
         {listing.description.trim() ? (
           <p className="whitespace-pre-wrap text-base leading-8">{listing.description}</p>
@@ -275,22 +269,36 @@ export default async function ListingPage({
         {phone ? (
           <a className="block text-lg font-bold" dir="ltr" href={`tel:${phone}`}>{phone}</a>
         ) : null}
-        <div className="grid gap-2">
-          {phone ? <a className="btn btn-primary" href={`tel:${phone}`}>{copy.call}</a> : null}
-          {whatsappHref ? <WhatsAppButton href={whatsappHref} label={copy.whatsapp} /> : null}
-          {listing.ownerId && !mine ? (
-            <form action={toggleFollow}>
-              <input type="hidden" name="user_id" value={listing.ownerId} />
-              <button className="btn btn-line w-full" type="submit">{following ? copy.unfollow : copy.follow}</button>
-            </form>
+        <div className={`grid gap-2 ${hasPhoneActions ? "max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[5.6rem] max-lg:z-20" : ""}`}>
+          {hasPhoneActions ? (
+            <div className={`grid gap-2 ${phone && whatsappHref ? "grid-cols-2" : ""}`}>
+              {phone ? <a className="btn btn-primary" href={`tel:${phone}`}>{copy.call}</a> : null}
+              {whatsappHref ? <WhatsAppButton href={whatsappHref} label={copy.whatsapp} /> : null}
+            </div>
           ) : null}
-          {!mine && allowChat && listing.inAppChat && !listing.simulated ? (
-            <form action={startChat}>
-              <input type="hidden" name="listing_id" value={listing.id} />
-              <button className="btn btn-primary w-full" type="submit">{copy.messageSeller}</button>
-            </form>
-          ) : null}
+          <div className={`grid gap-2 ${canChat ? "grid-cols-2" : ""}`}>
+            {canChat ? (
+              <form action={startChat}>
+                <input type="hidden" name="listing_id" value={listing.id} />
+                <button className="btn btn-primary w-full" type="submit">{copy.messageSeller}</button>
+              </form>
+            ) : null}
+            <ListingShareActions
+              id={listing.id}
+              title={listing.title}
+              description={listing.description}
+              price={sharePrice}
+              shareLabel={copy.shareListing}
+              copiedLabel={copy.linkCopied}
+            />
+          </div>
         </div>
+        {listing.ownerId && !mine ? (
+          <form action={toggleFollow}>
+            <input type="hidden" name="user_id" value={listing.ownerId} />
+            <button className="btn btn-line w-full" type="submit">{following ? copy.unfollow : copy.follow}</button>
+          </form>
+        ) : null}
         {mine ? (
           <div className="grid gap-2 border-t border-line pt-4">
             {listing.status === "active" ? <StatusButton id={listing.id} status="reserved" label={copy.markReserved} /> : null}
@@ -311,12 +319,6 @@ export default async function ListingPage({
           </form>
         ) : null}
       </aside>
-      {phone || whatsapp ? (
-        <div className="fixed inset-x-3 bottom-[5.6rem] z-20 grid grid-cols-2 gap-2 lg:hidden">
-          {phone ? <a className="btn btn-primary" href={`tel:${phone}`}>{copy.call}</a> : <span />}
-          {whatsappHref ? <WhatsAppButton href={whatsappHref} label={copy.whatsapp} /> : <span />}
-        </div>
-      ) : null}
     </article>
   );
 }

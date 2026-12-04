@@ -32,7 +32,6 @@ import 'listing_specs_section.dart';
 import 'price_history_section.dart';
 import 'similar_listings_section.dart';
 import 'listing_reactions.dart';
-import 'listing_share_actions.dart';
 import 'widgets/ad_card.dart';
 
 class ListingDetailScreen extends StatefulWidget {
@@ -315,8 +314,6 @@ class _Detail extends StatelessWidget {
                       ownerId: ad.ownerId,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  ListingShareActions(ad: ad),
                   if (_owns(context)) ListingAppealEntry(listingId: ad.id),
                   if (ad.applicationsClosed) ...[
                     const SizedBox(height: AppSpacing.sm),
