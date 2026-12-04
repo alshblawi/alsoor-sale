@@ -27,6 +27,8 @@ void main() {
       createdAt: DateTime.utc(2026, 11, 17),
       pinned: pinned,
       sellerVerified: verified,
+      modelYear: '2023',
+      mileageText: '123,456 كم',
     );
   }
 
@@ -84,6 +86,19 @@ void main() {
       final pin = tester.getRect(find.byKey(const Key('pinned-listing')));
       final price = tester.getRect(find.byKey(const Key('listing-card-price')));
       final title = tester.getRect(find.byKey(const Key('listing-card-title')));
+      final year = tester.getRect(find.text('2023'));
+      final mileage = tester.getRect(find.text('123,456 كم'));
+      final calendar = tester.getRect(
+        find.byIcon(Icons.calendar_today_outlined),
+      );
+      final speed = tester.getRect(find.byIcon(Icons.speed_outlined));
+      final facts = tester.getRect(find.byKey(const Key('listing-card-facts')));
+      final divider = tester.getRect(find.byType(Divider));
+      expect(year.center.dy, closeTo(mileage.center.dy, 0.5));
+      expect(calendar.center.dy, closeTo(speed.center.dy, 0.5));
+      expect(year.center.dy, closeTo(calendar.center.dy, 0.5));
+      expect(facts.bottom, closeTo(divider.top, 0.5));
+      expect(divider.bottom, lessThan(price.top));
       final city = tester.getRect(find.byKey(const Key('listing-card-city')));
       final time = tester.getRect(find.byKey(const Key('listing-published')));
       final separator = tester.getRect(

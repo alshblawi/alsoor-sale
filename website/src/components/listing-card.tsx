@@ -72,13 +72,13 @@ export function ListingCardLink({
             <span className="mb-1 text-[12px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
           ) : null}
           <span className="line-clamp-2 break-words text-lg font-extrabold leading-6 text-foreground">{listing.title}</span>
-          {year || mileage ? (
-            <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] font-bold text-foreground">
-              {year ? <span className="inline-flex items-center gap-1"><CalendarIcon />{year}</span> : null}
-              {mileage ? <span className="inline-flex items-center gap-1"><SpeedIcon />{mileage}</span> : null}
-            </span>
-          ) : null}
           <span className="mt-auto pt-2">
+            {year || mileage ? (
+              <span className="mb-0.5 flex items-center gap-2 whitespace-nowrap text-sm font-bold text-foreground">
+                {year ? <span className="inline-flex shrink-0 items-center gap-1"><CalendarIcon />{year}</span> : null}
+                {mileage ? <span className="inline-flex min-w-0 items-center gap-1"><SpeedIcon /><span className="truncate">{mileage}</span></span> : null}
+              </span>
+            ) : null}
             <span className="mb-2 block border-t border-line" />
             <span dir="ltr" className="flex items-end justify-between gap-2">
               {photoOnly ? <span /> : (

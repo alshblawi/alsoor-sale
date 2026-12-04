@@ -323,8 +323,6 @@ Widget _cardTop(
   required bool vehicle,
 }) {
   final l10n = context.l10n;
-  final year = ad.modelYear?.trim() ?? '';
-  final mileage = ad.mileageText?.trim() ?? '';
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -349,10 +347,6 @@ Widget _cardTop(
             ? listingCardVehicleTitleStyle(theme)
             : listingCardTitleStyle(theme),
       ),
-      if (vehicle && (year.isNotEmpty || mileage.isNotEmpty)) ...[
-        SizedBox(height: gap),
-        _VehicleFacts(year: year, mileage: mileage, theme: theme),
-      ],
       if (!vehicle && seller.isNotEmpty) ...[
         SizedBox(height: gap),
         Text(
@@ -423,10 +417,15 @@ Widget _cardBottom(
     publishedAt: ad.createdAt,
     style: theme.textTheme.bodySmall,
   );
+  final year = ad.modelYear?.trim() ?? '';
+  final mileage = ad.mileageText?.trim() ?? '';
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Divider(height: 12, thickness: 0.6, color: context.palette.hairline),
+      if (year.isNotEmpty || mileage.isNotEmpty)
+        _VehicleFacts(year: year, mileage: mileage, theme: theme),
+      Divider(height: 6, thickness: 0.6, color: context.palette.hairline),
+      const SizedBox(height: 3),
       Directionality(
         textDirection: TextDirection.ltr,
         child: Row(
@@ -472,27 +471,30 @@ class _VehicleFacts extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = listingCardFactStyle(theme);
     final color = style.color;
-    return Wrap(
+    return FittedBox(
       key: const Key('listing-card-facts'),
-      spacing: 12,
-      runSpacing: 4,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        if (year.isNotEmpty)
-          _Fact(
-            icon: Icons.calendar_today_outlined,
-            label: year,
-            style: style,
-            color: color,
-          ),
-        if (mileage.isNotEmpty)
-          _Fact(
-            icon: Icons.speed_outlined,
-            label: mileage,
-            style: style,
-            color: color,
-          ),
-      ],
+      fit: BoxFit.scaleDown,
+      alignment: AlignmentDirectional.centerStart,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (year.isNotEmpty)
+            _Fact(
+              icon: Icons.calendar_today_outlined,
+              label: year,
+              style: style,
+              color: color,
+            ),
+          if (year.isNotEmpty && mileage.isNotEmpty) const SizedBox(width: 8),
+          if (mileage.isNotEmpty)
+            _Fact(
+              icon: Icons.speed_outlined,
+              label: mileage,
+              style: style,
+              color: color,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -517,7 +519,7 @@ class _Fact extends StatelessWidget {
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 4),
-        Text(label, style: style),
+        Text(label, maxLines: 1, softWrap: false, style: style),
       ],
     );
   }
@@ -714,13 +716,16 @@ double compactHomeCardHeight(
   final mileage = ad.mileageText?.trim() ?? '';
   if (vehicle && (year.isNotEmpty || mileage.isNotEmpty)) {
     footer += gap;
-    footer += _paintedLine(
-      '$year $mileage',
-      listingCardFactStyle(theme),
-      textWidth,
-      2,
-      direction,
-      scaler,
+    footer += math.max(
+      16,
+      _paintedLine(
+        '$year $mileage',
+        listingCardFactStyle(theme),
+        textWidth,
+        1,
+        direction,
+        scaler,
+      ),
     );
   }
   if (seller.isNotEmpty) {
@@ -740,7 +745,7 @@ double compactHomeCardHeight(
           _paintedLine(published, body, textWidth, 1, direction, scaler),
         );
   if (vehicle) {
-    footer += 12;
+    footer += 9;
     final priceHeight = price.isEmpty
         ? 0.0
         : _paintedLine(price, priceStyle, textWidth, 1, direction, scaler);
