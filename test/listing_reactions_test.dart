@@ -29,14 +29,15 @@ void main() {
       ),
     );
     addTearDown(auth.dispose);
+    final account = _SavingAccount()
+      ..reactionStore['ad-1'] = const ListingReactionSummary(
+        upCount: 2,
+        downCount: 1,
+      );
     await pumpApp(
       tester,
       authRepository: auth,
-      accountRepository: ScriptedAccountRepository()
-        ..reactionStore['ad-1'] = const ListingReactionSummary(
-          upCount: 2,
-          downCount: 1,
-        ),
+      accountRepository: account,
       adsRepository: _Ads([_ad(ownerId: 'user-2')]),
       initialLocation: AppRoutes.listingPath('ad-1'),
     );
@@ -45,6 +46,7 @@ void main() {
     expect(find.byType(CompareListingButton), findsOneWidget);
     final reaction = find.byKey(const Key('listing-reaction-up'));
     expect(reaction, findsOneWidget);
+    expect(tester.widget(reaction), isA<OutlinedButton>());
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
     expect(find.byKey(const Key('favorite-ad-1')), findsNothing);
     final views = tester.getRect(find.byKey(const Key('listing-views')));
@@ -55,6 +57,8 @@ void main() {
     await tester.tap(reaction);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.favorite), findsOneWidget);
+    expect(await account.listingIsFavorite('ad-1'), isTrue);
+    expect(tester.widget<OutlinedButton>(reaction).onPressed, isNull);
     expect(
       tester
           .widget<Text>(find.byKey(const Key('listing-reaction-up-count')))
@@ -91,7 +95,7 @@ void main() {
     );
 
     expect(find.text('A lamp'), findsOneWidget);
-    final reaction = tester.widget<TextButton>(
+    final reaction = tester.widget<OutlinedButton>(
       find.byKey(const Key('listing-reaction-up')),
     );
     expect(reaction.onPressed, isNull);
@@ -148,6 +152,22 @@ void main() {
     expect(find.textContaining('👍 4'), findsOneWidget);
     expect(find.textContaining('👎 1'), findsOneWidget);
   });
+}
+
+class _SavingAccount extends ScriptedAccountRepository {
+  final _saved = <String>{};
+
+  @override
+  Future<bool> listingIsFavorite(String listingId) async =>
+      _saved.contains(listingId);
+
+  @override
+  Future<void> setFavorite({
+    required String listingId,
+    required bool saved,
+  }) async {
+    if (saved) _saved.add(listingId);
+  }
 }
 
 Ad _ad({required String ownerId}) {

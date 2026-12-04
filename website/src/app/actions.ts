@@ -777,8 +777,20 @@ export async function likeListing(formData: FormData) {
   const { error } = await supabase.from("listing_reactions").insert({ listing_id: listingId, reaction: "up" });
   if (error && error.code !== "23505") {
     await go(`/listings/${listingId}?error=${encodeURIComponent(error.message)}`);
+    return;
+  }
+  if (error) {
+    const existing = await supabase.from("listing_reactions").select("reaction")
+      .eq("user_id", user.id).eq("listing_id", listingId).maybeSingle();
+    if (existing.data?.reaction !== "up") return;
   }
   revalidatePath(`/listings/${listingId}`);
+  const { error: saveError } = await supabase.from("favorites").insert({ listing_id: listingId });
+  if (saveError && saveError.code !== "23505") {
+    await go(`/listings/${listingId}?error=${encodeURIComponent(saveError.message)}`);
+    return;
+  }
+  revalidatePath("/account/favorites");
 }
 
 const reportReasons = new Set(["spam", "fraud", "prohibited_item", "offensive", "misleading", "wrong_category", "duplicate", "harassment", "other"]);

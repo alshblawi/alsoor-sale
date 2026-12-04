@@ -66,12 +66,15 @@ export default async function ListingPage({
     data: { user },
   } = await supabase.auth.getUser();
   const mine = user?.id === listing.ownerId;
-  const [follow, reaction] = await Promise.all([
+  const [follow, reaction, favorite] = await Promise.all([
     user && listing.ownerId && !mine
       ? supabase.from("follows").select("id").eq("follower_id", user.id).eq("followed_user_id", listing.ownerId).maybeSingle()
       : Promise.resolve({ data: null }),
     user && !mine
       ? supabase.from("listing_reactions").select("reaction").eq("user_id", user.id).eq("listing_id", listing.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    user && !mine
+      ? supabase.from("favorites").select("id").eq("user_id", user.id).eq("listing_id", listing.id).maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
   const liked = reaction.data?.reaction === "up";
@@ -197,7 +200,7 @@ export default async function ListingPage({
               ))}
             <form action={likeListing} className="shrink-0">
               <input type="hidden" name="listing_id" value={listing.id} />
-              <button className="inline-flex h-11 min-w-11 items-center justify-center gap-1 px-1 aria-pressed:text-brand-2" type="submit" disabled={mine || liked} aria-pressed={liked} aria-label={copy.like}>
+              <button className="inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-[14px] border border-line px-2 aria-pressed:border-brand-2 aria-pressed:bg-brand-2/10 aria-pressed:text-brand-2" type="submit" disabled={mine || (liked ? Boolean(favorite.data) : Boolean(reaction.data))} aria-pressed={liked} aria-label={locale === "ar" ? "إعجاب وحفظ" : "Like and save"}>
                 <HeartIcon filled={liked} />
                 <span dir="ltr">{toEnglishDigits(String(listing.likeCount))}</span>
               </button>

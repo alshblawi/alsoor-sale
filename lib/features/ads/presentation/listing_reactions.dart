@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/app_scope.dart';
 import '../../../core/localization/l10n.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_tokens.dart';
 import '../../../routing/app_routes.dart';
 import '../../account/domain/account_failure.dart';
 import '../../account/domain/account_models.dart';
@@ -37,10 +39,12 @@ class _ListingReactionsState extends State<ListingReactions> {
 
   Future<_ReactionLoad> _load() async {
     try {
-      final summary = await AppScope.of(
-        context,
-      ).accountRepository.fetchListingReaction(widget.listingId);
-      return _ReactionLoad(summary: summary);
+      final repository = AppScope.of(context).accountRepository;
+      final summary = await repository.fetchListingReaction(widget.listingId);
+      final saved =
+          summary.mine == ListingReaction.up &&
+          await repository.listingIsFavorite(widget.listingId);
+      return _ReactionLoad(summary: summary, saved: saved);
     } catch (error) {
       if (_storageMissing(error) || _reactionsUnavailable(error)) {
         return const _ReactionLoad(unavailable: true);
@@ -64,20 +68,35 @@ class _ListingReactionsState extends State<ListingReactions> {
     if (_ownListing || _busy) return;
     final repository = AppScope.of(context).accountRepository;
     final current = _future == null ? null : await _future;
-    if (!mounted || _busy || current?.summary?.mine != null) return;
+    final mine = current?.summary?.mine;
+    if (!mounted ||
+        _busy ||
+        current?.saved == true ||
+        (mine != null && mine != ListingReaction.up))
+      return;
     setState(() {
       _busy = true;
     });
     try {
-      final summary = await repository.setListingReaction(
-        listingId: widget.listingId,
-        reaction: ListingReaction.up,
-      );
-      if (!mounted) return;
-      ReceivedLikesSignal.changed();
-      setState(() {
-        _future = Future.value(_ReactionLoad(summary: summary));
-      });
+      final summary = mine == ListingReaction.up
+          ? current!.summary!
+          : await repository.setListingReaction(
+              listingId: widget.listingId,
+              reaction: ListingReaction.up,
+            );
+      if (summary.mine != ListingReaction.up) return;
+      if (mine != ListingReaction.up) ReceivedLikesSignal.changed();
+      if (mounted) {
+        setState(() {
+          _future = Future.value(_ReactionLoad(summary: summary));
+        });
+      }
+      await repository.setFavorite(listingId: widget.listingId, saved: true);
+      if (mounted) {
+        setState(() {
+          _future = Future.value(_ReactionLoad(summary: summary, saved: true));
+        });
+      }
     } on AccountFailure catch (error) {
       if (!mounted) return;
       final text = '${error.message} ${error.code}'.toLowerCase();
@@ -119,6 +138,7 @@ class _ListingReactionsState extends State<ListingReactions> {
         return ListingReactionBar(
           upCount: summary.upCount,
           mine: summary.mine,
+          saved: load.saved,
           ownListing: _ownListing,
           busy: _busy,
           onLike: _like,
@@ -129,10 +149,15 @@ class _ListingReactionsState extends State<ListingReactions> {
 }
 
 class _ReactionLoad {
-  const _ReactionLoad({this.summary, this.unavailable = false});
+  const _ReactionLoad({
+    this.summary,
+    this.unavailable = false,
+    this.saved = false,
+  });
 
   final ListingReactionSummary? summary;
   final bool unavailable;
+  final bool saved;
 }
 
 bool _reactionsUnavailable(Object error) {
@@ -157,6 +182,7 @@ class ListingReactionBar extends StatelessWidget {
     super.key,
     required this.upCount,
     required this.mine,
+    required this.saved,
     required this.ownListing,
     required this.busy,
     required this.onLike,
@@ -164,6 +190,7 @@ class ListingReactionBar extends StatelessWidget {
 
   final int upCount;
   final ListingReaction? mine;
+  final bool saved;
   final bool ownListing;
   final bool busy;
   final VoidCallback onLike;
@@ -175,21 +202,27 @@ class ListingReactionBar extends StatelessWidget {
         ? AppColors.controlActive
         : Theme.of(context).colorScheme.onSurfaceVariant;
     final l10n = context.l10n;
-    return TextButton(
+    return OutlinedButton(
       key: const Key('listing-reaction-up'),
-      onPressed: ownListing || busy || mine != null ? null : onLike,
-      style: TextButton.styleFrom(
+      onPressed: ownListing || busy || saved || (mine != null && !liked)
+          ? null
+          : onLike,
+      style: OutlinedButton.styleFrom(
         foregroundColor: color,
         disabledForegroundColor: color,
+        backgroundColor: liked ? color.withValues(alpha: 0.12) : null,
+        disabledBackgroundColor: liked ? color.withValues(alpha: 0.12) : null,
+        side: BorderSide(color: liked ? color : context.palette.silver200),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadii.mdAll),
         minimumSize: const Size(44, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
       ),
       child: Tooltip(
         message: ownListing
             ? l10n.listingReactionOwn
             : (Localizations.localeOf(context).languageCode == 'ar'
-                  ? 'إعجاب'
-                  : 'Like'),
+                  ? 'إعجاب وحفظ'
+                  : 'Like and save'),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
