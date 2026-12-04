@@ -54,8 +54,8 @@ double _lineHeight(
 
 /// Listing grid used by categories, search, and the iPad home feed.
 ///
-/// Phone-width grids keep 240 by 268 tiles so the publication time and the
-/// pinned mark both fit.
+/// Phone-width grids keep a minimum tile height of 268 and grow when the
+/// image and scaled text need more room.
 /// Wider grids size each tile to a 4:3 photo plus the measured footer, so
 /// the card neither overflows nor leaves a fixed empty band.
 class AdaptiveListingGrid extends StatelessWidget {
@@ -113,15 +113,39 @@ class AdaptiveListingGrid extends StatelessWidget {
           itemCount: itemCount,
           gridDelegate: tablet
               ? _tabletDelegate(context, extent)
-              : const SliverGridDelegateWithMaxCrossAxisExtent(
+              : SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: phoneMaxCrossAxisExtent,
-                  mainAxisExtent: phoneMainAxisExtent,
+                  mainAxisExtent: preservePhoneGrid
+                      ? phoneMainAxisExtent
+                      : _phoneTileHeight(context, extent),
                   crossAxisSpacing: AppSpacing.sm,
                   mainAxisSpacing: AppSpacing.sm,
                 ),
           itemBuilder: itemBuilder,
         );
       },
+    );
+  }
+
+  double _phoneTileHeight(BuildContext context, double extent) {
+    const spacing = AppSpacing.sm;
+    final columns = math.max(
+      1,
+      (extent / (phoneMaxCrossAxisExtent + spacing)).ceil(),
+    );
+    final tileWidth = (extent - spacing * (columns - 1)) / columns;
+    final extraTitleLine = _lineHeight(
+      listingCardVehicleTitleStyle(Theme.of(context)),
+      Directionality.of(context),
+      MediaQuery.textScalerOf(context),
+    );
+    return math.max(
+      phoneMainAxisExtent,
+      (tileWidth / listingCardImageAspect +
+              listingCardFooterHeight(context) +
+              extraTitleLine +
+              2)
+          .ceilToDouble(),
     );
   }
 

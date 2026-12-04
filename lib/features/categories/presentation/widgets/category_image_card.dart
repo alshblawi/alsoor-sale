@@ -179,7 +179,7 @@ class CategoryImageGrid extends StatefulWidget {
 
   final List<Widget> children;
 
-  /// Columns on a phone. Main categories and every subcategory hub use three.
+  /// Preferred number of columns on a phone with room for the full row.
   final int phoneColumns;
 
   static const columns = 4;
@@ -208,12 +208,14 @@ class _CategoryImageGridState extends State<CategoryImageGrid> {
         constraints: const BoxConstraints(maxWidth: CategoryImageGrid.maxWidth),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final columns = constraints.maxWidth < 640
-                ? widget.phoneColumns
-                : CategoryImageGrid.columns;
+            final width = constraints.maxWidth;
+            final columns = switch (width) {
+              < 320 => widget.phoneColumns.clamp(1, 2),
+              < 640 => widget.phoneColumns,
+              _ => CategoryImageGrid.columns,
+            };
             final tileWidth =
-                (constraints.maxWidth -
-                    CategoryImageGrid.gap * (columns - 1)) /
+                (constraints.maxWidth - CategoryImageGrid.gap * (columns - 1)) /
                 columns;
             return Wrap(
               spacing: CategoryImageGrid.gap,

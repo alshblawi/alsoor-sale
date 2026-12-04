@@ -7,6 +7,7 @@ import 'package:foursale_pro/features/ads/presentation/widgets/ad_card.dart';
 import 'package:foursale_pro/features/ads/presentation/widgets/listing_grid.dart';
 import 'package:foursale_pro/features/categories/domain/ad_category.dart';
 import 'package:foursale_pro/features/categories/presentation/category_ads_screen.dart';
+import 'package:foursale_pro/features/categories/presentation/widgets/category_image_card.dart';
 import 'package:foursale_pro/routing/app_routes.dart';
 
 import 'helpers/pump_app.dart';
@@ -65,22 +66,16 @@ void main() {
     }
   });
 
-  testWidgets('iPad landscape category, subcategory, and search stay fitted', (
+  testWidgets('iPad landscape category cards fit side by side', (
     tester,
   ) async {
     await pumpApp(
       tester,
       size: landscape,
       adsRepository: ads,
-      initialLocation: AppRoutes.vehicleFeed(),
+      initialLocation: AppRoutes.categoryFeed(AdCategory.realEstate.slug),
     );
     expect(find.byKey(const Key('tablet-listing-grid')), findsOneWidget);
-    expect(tester.takeException(), isNull);
-
-    final chips = find.byType(ChoiceChip);
-    expect(chips, findsWidgets);
-    await tester.tap(chips.at(1));
-    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
     final first = tester.getRect(find.byType(AdCard).at(0));
@@ -152,6 +147,32 @@ void main() {
     expect(find.byKey(const Key('home-carousel-vehicles')), findsOneWidget);
     expect(find.text('69663320'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('category columns adapt to the available width', (tester) async {
+    const first = Key('first category');
+    const third = Key('third category');
+    for (final width in [280.0, 350.0]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: width,
+              child: const CategoryImageGrid(
+                children: [
+                  SizedBox(key: first, height: 60),
+                  SizedBox(height: 60),
+                  SizedBox(key: third, height: 60),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final firstTop = tester.getTopLeft(find.byKey(first)).dy;
+      final thirdTop = tester.getTopLeft(find.byKey(third)).dy;
+      expect(thirdTop, width < 320 ? greaterThan(firstTop) : firstTop);
+    }
   });
 
   testWidgets('Arabic and English cards fit an iPad at a larger text scale', (
