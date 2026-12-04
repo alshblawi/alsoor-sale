@@ -1,0 +1,34 @@
+workflows:
+  alsoor-ios-ad-hoc:
+    name: ALSOOR iPhone · Ad Hoc
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.41.6
+      xcode: latest
+      groups:
+        - alsoor_ios
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: com.alsoor.app
+    scripts:
+      - name: Prepare app configuration
+        script: |
+          set -euo pipefail
+          : "${ALSOOR_SUPABASE_CONFIG_BASE64:?Add the public Supabase client config to alsoor_ios}"
+          : "${ALSOOR_GOOGLE_SERVICE_INFO_BASE64:?Add the iOS Firebase plist to alsoor_ios}"
+          printf '%s' "$ALSOOR_SUPABASE_CONFIG_BASE64" | base64 -D > config/supabase.json
+          printf '%s' "$ALSOOR_GOOGLE_SERVICE_INFO_BASE64" | base64 -D > ios/Runner/GoogleService-Info.plist
+          plutil -lint ios/Runner/GoogleService-Info.plist
+      - name: Install Flutter dependencies
+        script: flutter pub get
+      - name: Apply Ad Hoc signing profiles
+        script: xcode-project use-profiles
+      - name: Build signed iPhone app
+        script: |
+          flutter build ipa --release \
+            --build-number="$BUILD_NUMBER" \
+            --dart-define-from-file=config/supabase.json \
+            --export-options-plist="$HOME/export_options.plist"
+    artifacts:
+      - build/ios/ipa/*.ipa
