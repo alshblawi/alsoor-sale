@@ -12,7 +12,8 @@ workflows:
         distribution_type: ad_hoc
         bundle_identifier: com.alsoor.app
     scripts:
-      - name: Prepare app configuration
+      - &prepare_ios_config
+        name: Prepare app configuration
         script: |
           set -euo pipefail
           : "${ALSOOR_SUPABASE_CONFIG_BASE64:?Add the public Supabase client config to alsoor_ios}"
@@ -32,3 +33,24 @@ workflows:
             --export-options-plist="$HOME/export_options.plist"
     artifacts:
       - build/ios/ipa/*.ipa
+
+  alsoor-ios-simulator:
+    name: ALSOOR iPhone Simulator
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.41.6
+      xcode: latest
+      groups:
+        - alsoor_ios
+    scripts:
+      - *prepare_ios_config
+      - name: Build for iPhone Simulator
+        script: |
+          flutter build ios --simulator --debug --no-codesign \
+            --dart-define-from-file=config/supabase.json
+      - name: Archive the simulator app
+        script: |
+          ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app build/ios/alsoor-ios-simulator.zip
+    artifacts:
+      - build/ios/alsoor-ios-simulator.zip
