@@ -1,4 +1,5 @@
 {
   "SUPABASE_URL": "https://dzbdaizfljhzjcsywcmm.supabase.co",
-  "SUPABASE_ANON_KEY": ""
+  "SUPABASE_ANON_KEY": "",
+  "KUWAIT_PHONE_AUTH": false
 }

@@ -11,6 +11,7 @@ import '../domain/auth_input.dart';
 import '../domain/signup_verification.dart';
 import 'auth_form.dart';
 import 'auth_messages.dart';
+import 'phone_auth_screen.dart' show phoneAuthEnabled;
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, this.initialEmail = '', this.returnPath});
@@ -164,7 +165,7 @@ class _SignInScreenState extends State<SignInScreen> {
               child: TextButton(
                 onPressed: _busy
                     ? null
-                    : () => context.push(AppRoutes.forgotPassword),
+                    : () => context.push('${AppRoutes.forgotPassword}?method=email'),
                 child: Text(l10n.authForgotPassword),
               ),
             ),
@@ -174,6 +175,17 @@ class _SignInScreenState extends State<SignInScreen> {
               busy: _busy,
               onPressed: _submit,
             ),
+            if (phoneAuthEnabled)
+              TextButton(
+                onPressed: _busy ? null : () => context.push(
+                  Uri(path: AppRoutes.phoneAuth, queryParameters: {
+                    if (widget.returnPath != null) 'next': widget.returnPath!,
+                  }).toString(),
+                ),
+                child: Text(Localizations.localeOf(context).languageCode == 'ar'
+                    ? 'الدخول برقم الهاتف'
+                    : 'Sign in with phone'),
+              ),
           ],
         ),
       ),

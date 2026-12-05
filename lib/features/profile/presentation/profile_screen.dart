@@ -718,7 +718,8 @@ class _AccountCardState extends State<_AccountCard> {
               ),
             ),
           ],
-          if (account?.emailConfirmed == false) ...[
+          if (account?.emailConfirmed == false &&
+              (account?.email?.isNotEmpty ?? false)) ...[
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: TextButton(

@@ -8,6 +8,7 @@ import '../features/auth/application/auth_controller.dart';
 import '../features/auth/presentation/auth_callback_screen.dart';
 import '../features/auth/presentation/email_verified_screen.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
+import '../features/auth/presentation/phone_auth_screen.dart';
 import '../features/auth/presentation/company_setup_screen.dart';
 import '../features/auth/presentation/register_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
@@ -611,14 +612,38 @@ GoRouter createAppRouter({
       GoRoute(
         path: AppRoutes.signIn,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (context, state) {
+          final query = state.uri.queryParameters;
+          if (!phoneAuthEnabled || query['method'] == 'email' ||
+              (query['email']?.isNotEmpty ?? false)) {
+            return null;
+          }
+          return state.uri.replace(path: AppRoutes.phoneAuth).toString();
+        },
         builder: (context, state) => SignInScreen(
           initialEmail: state.uri.queryParameters['email'] ?? '',
           returnPath: AppRoutes.authReturnPath(state.uri),
         ),
       ),
+      if (phoneAuthEnabled)
+        GoRoute(
+          path: AppRoutes.phoneAuth,
+          parentNavigatorKey: rootNavigatorKey,
+          builder: (context, state) => PhoneAuthScreen(
+            returnPath: AppRoutes.authReturnPath(state.uri),
+            mode: state.uri.queryParameters['mode'],
+          ),
+        ),
       GoRoute(
         path: AppRoutes.register,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (context, state) {
+          final query = state.uri.queryParameters;
+          return phoneAuthEnabled && query['method'] != 'email' &&
+                  !(query['email']?.isNotEmpty ?? false)
+              ? '${AppRoutes.phoneAuth}?mode=register'
+              : null;
+        },
         builder: (context, state) => RegisterScreen(
           initialEmail: state.uri.queryParameters['email'] ?? '',
         ),
@@ -631,6 +656,10 @@ GoRouter createAppRouter({
       GoRoute(
         path: AppRoutes.forgotPassword,
         parentNavigatorKey: rootNavigatorKey,
+        redirect: (context, state) =>
+            phoneAuthEnabled && state.uri.queryParameters['method'] != 'email'
+            ? '${AppRoutes.phoneAuth}?mode=recover'
+            : null,
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
       GoRoute(

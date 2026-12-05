@@ -109,6 +109,7 @@ abstract final class AppRoutes {
   }
 
   static const String signIn = '/auth/sign-in';
+  static const String phoneAuth = '/auth/phone';
   static const String register = '/auth/register';
   static const String companySetup = '/auth/company';
   static const String forgotPassword = '/auth/forgot-password';

@@ -26,8 +26,8 @@ export function SignInForm({ next, locale, notice }: { next: string; locale: Loc
         {state?.error ? <p role="alert" className="text-sm text-[var(--danger)]">{errorText(locale, state.error)}</p> : null}
         <button disabled={pending} className="btn btn-primary w-full" type="submit">{pending ? "…" : copy.signIn}</button>
         <p className="flex flex-wrap justify-between gap-2 text-sm text-muted">
-          <Link href="/auth/forgot" className="font-semibold">{copy.forgotPassword}</Link>
-          <Link href="/auth/register" className="font-semibold">{copy.register}</Link>
+          <Link href="/auth/forgot?method=email" className="font-semibold">{copy.forgotPassword}</Link>
+          <Link href="/auth/register?method=email" className="font-semibold">{copy.register}</Link>
         </p>
         {showResend ? (
           <p className="text-sm">
