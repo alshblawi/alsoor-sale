@@ -10,8 +10,8 @@ import { createClient } from "@/lib/supabase/server";
 
 const resetCookie = "alsoor-phone-recovery";
 const cookieOptions = { path: "/auth/phone", httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" as const };
-type Stage = "sign-in" | "register" | "recover" | "verify-registration" | "verify-recovery" | "new-password";
-type State = { stage?: Stage; phone?: string; error?: boolean };
+type Stage = "sign-in" | "register" | "recover" | "verify-registration" | "verify-recovery" | "new-password" | "link" | "verify-link";
+type State = { stage?: Stage; phone?: string; error?: boolean; resent?: boolean };
 
 export async function phoneAuthAction(_previous: State, form: FormData): Promise<State> {
   const stage = String(form.get("stage")) as Stage;
@@ -20,10 +20,11 @@ export async function phoneAuthAction(_previous: State, form: FormData): Promise
   const phone = /^(?:41\d{6}|[569]\d{7})$/.test(national) ? `+965${national}` : "";
   const password = String(form.get("password") ?? "");
   const token = toEnglishDigits(String(form.get("token") ?? "")).trim();
+  const resend = form.get("intent") === "resend";
   const fail = { stage, phone, error: true };
   if (process.env.NEXT_PUBLIC_KUWAIT_PHONE_AUTH !== "true" || !phone) return fail;
   if ((stage === "register" || stage === "new-password") && password.length < 8) return fail;
-  if ((stage === "verify-registration" || stage === "verify-recovery") && !/^\d{6}$/.test(token)) return fail;
+  if (!resend && (stage === "verify-registration" || stage === "verify-recovery" || stage === "verify-link") && !/^\d{6}$/.test(token)) return fail;
 
   const supabase = await createClient();
   const store = await cookies();
@@ -32,6 +33,22 @@ export async function phoneAuthAction(_previous: State, form: FormData): Promise
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
     { auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false } },
   );
+
+  if (stage === "link" || stage === "verify-link") {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user || user.phone_confirmed_at) return fail;
+    if (stage === "link") {
+      const { error } = await supabase.auth.updateUser({ phone });
+      return error ? fail : { stage: "verify-link", phone };
+    }
+    if (resend) {
+      const { error } = await supabase.auth.resend({ type: "phone_change", phone });
+      return error ? fail : { stage, phone, resent: true };
+    }
+    const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: "phone_change" });
+    if (error || data.user?.id !== user.id) return fail;
+    await publicRedirect("/settings?saved=phone");
+  }
 
   switch (stage) {
     case "sign-in": {
@@ -68,11 +85,19 @@ export async function phoneAuthAction(_previous: State, form: FormData): Promise
       return { stage: "verify-recovery", phone };
     }
     case "verify-registration": {
+      if (resend) {
+        const { error } = await isolated().auth.resend({ type: "sms", phone });
+        return error ? fail : { stage, phone, resent: true };
+      }
       const { data, error } = await supabase.auth.verifyOtp({ phone, token, type: "sms" });
       if (error || !data.session) return fail;
       break;
     }
     case "verify-recovery": {
+      if (resend) {
+        const { error } = await isolated().auth.signInWithOtp({ phone, options: { shouldCreateUser: false } });
+        return error ? fail : { stage, phone, resent: true };
+      }
       const { data, error } = await isolated().auth.verifyOtp({ phone, token, type: "sms" });
       if (error || !data.session) return fail;
       store.set(resetCookie, data.session.refresh_token, { ...cookieOptions, maxAge: 600 });

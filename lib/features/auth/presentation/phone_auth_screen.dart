@@ -19,6 +19,8 @@ enum _Step {
   verifyRegistration,
   verifyRecovery,
   newPassword,
+  linkPhone,
+  verifyLink,
 }
 
 class PhoneAuthScreen extends StatefulWidget {
@@ -40,11 +42,14 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
   late var _step = switch (widget.mode) {
     'register' => _Step.register,
     'recover' => _Step.recover,
+    'link' => _Step.linkPhone,
     _ => _Step.signIn,
   };
   var _busy = false;
   var _consent = false;
   String? _error;
+  String? _notice;
+  DateTime? _lastSend;
   String? _destination;
   GoTrueClient? _recovery;
 
@@ -64,10 +69,66 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
   void _go(_Step step) {
     setState(() {
       _error = null;
+      _notice = null;
       _code.clear();
       _password.clear();
       _step = step;
     });
+  }
+
+  void _codeSent(String phone, _Step step) {
+    _destination = phone;
+    _lastSend = DateTime.now();
+    _go(step);
+  }
+
+  Future<void> _resendCode() async {
+    final phone = _destination;
+    if (_busy || phone == null) return;
+    final lastSend = _lastSend;
+    if (lastSend != null &&
+        DateTime.now().difference(lastSend) < const Duration(minutes: 1)) {
+      setState(
+        () => _error = _copy(
+          'انتظر دقيقة قبل إعادة إرسال الرمز.',
+          'Wait a minute before requesting another code.',
+        ),
+      );
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _notice = null;
+    });
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (_step == _Step.verifyRecovery) {
+        await _recovery!.signInWithOtp(phone: phone, shouldCreateUser: false);
+      } else {
+        final type = _step == _Step.verifyLink
+            ? OtpType.phoneChange
+            : OtpType.sms;
+        await auth.resend(type: type, phone: phone);
+      }
+      _lastSend = DateTime.now();
+      if (mounted) {
+        setState(
+          () => _notice = _copy('تم إرسال رمز جديد.', 'A new code was sent.'),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _error = _copy(
+            'تعذّر إرسال رمز جديد. حاول مرة ثانية.',
+            'Could not send a new code. Try again.',
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   GoTrueClient _isolatedAuth() {
@@ -136,8 +197,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
             registration.dispose();
           }
           if (!mounted) return;
-          _destination = phone;
-          _go(_Step.verifyRegistration);
+          _codeSent(phone, _Step.verifyRegistration);
           return;
         case _Step.recover:
           final recovery = _recovery ??= _isolatedAuth();
@@ -153,8 +213,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
             }
           }
           if (!mounted) return;
-          _destination = phone;
-          _go(_Step.verifyRecovery);
+          _codeSent(phone, _Step.verifyRecovery);
           return;
         case _Step.verifyRegistration:
           final verified = await auth.verifyOTP(
@@ -176,6 +235,28 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
         case _Step.newPassword:
           await _recovery!.updateUser(UserAttributes(password: password));
           await auth.signInWithPassword(phone: phone, password: password);
+        case _Step.linkPhone:
+          final user = auth.currentUser;
+          if (user == null || user.phoneConfirmedAt != null) {
+            throw StateError(
+              'A signed-in account without a verified phone is required',
+            );
+          }
+          await auth.updateUser(UserAttributes(phone: phone));
+          if (!mounted) return;
+          _codeSent(phone, _Step.verifyLink);
+          return;
+        case _Step.verifyLink:
+          final userId = auth.currentUser?.id;
+          if (userId == null) throw StateError('No signed-in account');
+          final verified = await auth.verifyOTP(
+            phone: phone,
+            token: token,
+            type: OtpType.phoneChange,
+          );
+          if (verified.user?.id != userId) throw StateError('Account changed');
+          if (mounted) context.go(AppRoutes.profile);
+          return;
       }
       if (mounted) context.go(widget.returnPath ?? AppRoutes.home);
     } catch (_) {
@@ -186,7 +267,9 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
               'تأكد من رقم الهاتف وكلمة المرور.',
               'Check your phone and password.',
             ),
-            _Step.verifyRegistration || _Step.verifyRecovery => _copy(
+            _Step.verifyRegistration ||
+            _Step.verifyRecovery ||
+            _Step.verifyLink => _copy(
               'تعذّر التحقق من الرمز. تأكد منه وحاول مرة ثانية.',
               'Could not verify the code. Check it and try again.',
             ),
@@ -214,9 +297,12 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
     final needsPhone =
         _step == _Step.signIn ||
         _step == _Step.register ||
-        _step == _Step.recover;
+        _step == _Step.recover ||
+        _step == _Step.linkPhone;
     final needsCode =
-        _step == _Step.verifyRegistration || _step == _Step.verifyRecovery;
+        _step == _Step.verifyRegistration ||
+        _step == _Step.verifyRecovery ||
+        _step == _Step.verifyLink;
     final needsPassword =
         _step == _Step.signIn ||
         _step == _Step.register ||
@@ -225,6 +311,10 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
       _Step.signIn => _copy('الدخول برقم الهاتف', 'Sign in with phone'),
       _Step.register => _copy('إنشاء حساب', 'Create an account'),
       _Step.recover => _copy('استرجاع كلمة المرور', 'Reset password'),
+      _Step.linkPhone => _copy(
+        'ربط رقم الهاتف بحسابك',
+        'Link your phone number',
+      ),
       _Step.newPassword => _copy(
         'تعيين كلمة مرور جديدة',
         'Choose a new password',
@@ -241,6 +331,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
           spacing: 12,
           children: [
             if (_error != null) AuthErrorText(message: _error),
+            if (_notice != null) Text(_notice!),
             if (_step == _Step.register)
               AuthField(
                 fieldKey: const Key('phone-name'),
@@ -323,12 +414,18 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                 _Step.signIn => _copy('دخول', 'Sign in'),
                 _Step.newPassword => _copy('حفظ ودخول', 'Save and sign in'),
                 _Step.verifyRegistration ||
-                _Step.verifyRecovery => _copy('تحقق', 'Verify'),
+                _Step.verifyRecovery ||
+                _Step.verifyLink => _copy('تحقق', 'Verify'),
                 _ => _copy('إرسال الرمز', 'Send code'),
               },
               busy: _busy,
               onPressed: _submit,
             ),
+            if (needsCode)
+              TextButton(
+                onPressed: _busy ? null : _resendCode,
+                child: Text(_copy('إعادة إرسال الرمز', 'Resend code')),
+              ),
             if (_step == _Step.signIn) ...[
               TextButton(
                 onPressed: _busy
@@ -353,7 +450,7 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                 onPressed: _busy ? null : () => _restart(_Step.recover),
                 child: Text(_copy('نسيت كلمة المرور', 'Forgot password')),
               ),
-            ] else
+            ] else if (widget.mode != 'link')
               TextButton(
                 onPressed: _busy ? null : () => _restart(_Step.signIn),
                 child: Text(_copy('الرجوع للدخول', 'Back to sign in')),

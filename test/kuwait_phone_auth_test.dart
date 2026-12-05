@@ -37,4 +37,27 @@ void main() {
     },
     skip: !phoneAuthEnabled,
   );
+
+  testWidgets(
+    'phone registration asks for a password and recovery only asks for a number',
+    (tester) async {
+      await pumpApp(tester, initialLocation: AppRoutes.register);
+      expect(find.byKey(const Key('phone-number')), findsOneWidget);
+      expect(find.byKey(const Key('phone-password')), findsOneWidget);
+      expect(find.byType(CheckboxListTile), findsOneWidget);
+      final back = find.text('Back to sign in');
+      await tester.ensureVisible(back);
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      final forgot = find.text('Forgot password');
+      await tester.ensureVisible(forgot);
+      await tester.tap(forgot);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('phone-number')), findsOneWidget);
+      expect(find.byKey(const Key('phone-password')), findsNothing);
+      expect(find.byKey(const Key('phone-code')), findsNothing);
+      expect(find.text('Send code'), findsOneWidget);
+    },
+    skip: !phoneAuthEnabled,
+  );
 }

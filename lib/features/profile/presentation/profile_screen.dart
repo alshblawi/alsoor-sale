@@ -28,6 +28,7 @@ import '../../car_businesses/data/car_business_repository.dart';
 import '../../car_businesses/domain/car_business.dart';
 import '../../account/presentation/delete_account_dialog.dart';
 import '../../auth/presentation/auth_messages.dart';
+import '../../auth/presentation/phone_auth_screen.dart' show phoneAuthEnabled;
 import '../../stories/data/official_story_repository.dart';
 import '../../stories/presentation/official_follower_count.dart';
 import 'verify_account_button.dart';
@@ -734,6 +735,13 @@ class _AccountCardState extends State<_AccountCard> {
               style: theme.textTheme.bodyMedium?.copyWith(color: palette.error),
             ),
           ],
+          if (phoneAuthEnabled && account != null && !account.phoneConfirmed)
+            TextButton(
+              onPressed: () => context.push('${AppRoutes.phoneAuth}?mode=link'),
+              child: Text(Localizations.localeOf(context).languageCode == 'ar'
+                  ? 'ربط رقم الهاتف'
+                  : 'Link a phone number'),
+            ),
           if (profile != null) ...[
             const SizedBox(height: AppSpacing.md),
             GlassProfileButton(

@@ -44,6 +44,9 @@ export default async function SettingsPage({
       <h1 className="text-3xl font-extrabold">{copy.settings}</h1>
       {error ? <p role="alert" className="text-sm text-[var(--danger)]">{errorText(locale, error)}</p> : null}
       {saved === "preferences" || saved === "privacy" || saved === "notifications" ? <p className="text-sm font-semibold text-[var(--ok)]">{copy.settingsSaved}</p> : null}
+      {saved === "phone" && user?.phone_confirmed_at ? (
+        <p role="status" className="text-sm font-semibold text-[var(--ok)]">{locale === "ar" ? "تم ربط رقم الهاتف بحسابك." : "Your phone number is linked."}</p>
+      ) : null}
       <form key={`${locale}-${theme}`} action={saveWebsiteSettings} className="panel space-y-5 p-5">
         <fieldset className="space-y-2">
           <legend className="text-sm font-bold">{copy.sidebarLanguage}</legend>
@@ -79,7 +82,10 @@ export default async function SettingsPage({
       {user ? (
         <section className="panel space-y-3 p-5">
           <h2 className="text-lg font-extrabold">{copy.account}</h2>
-          <p className="text-sm text-muted" dir="ltr">{user.email}</p>
+          <p className="text-sm text-muted" dir="ltr">{user.email || user.phone}</p>
+          {process.env.NEXT_PUBLIC_KUWAIT_PHONE_AUTH === "true" && !user.phone_confirmed_at && (
+            <Link href="/auth/phone?mode=link" className="btn btn-line">{locale === "ar" ? "ربط رقم الهاتف" : "Link a phone number"}</Link>
+          )}
           <Link href="/account" className="btn btn-line">{copy.account}</Link>
         </section>
       ) : (

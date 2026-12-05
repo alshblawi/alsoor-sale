@@ -8,6 +8,7 @@ class AuthAccount {
     required this.id,
     required this.email,
     required this.emailConfirmed,
+    this.phoneConfirmed = false,
     required this.displayName,
     this.countryId,
   });
@@ -21,6 +22,7 @@ class AuthAccount {
   /// `auth.users.email_confirmed_at`, set by Supabase when the email link
   /// is confirmed. Distinct from `profiles.is_verified`.
   final bool emailConfirmed;
+  final bool phoneConfirmed;
 
   /// Name stored in user metadata for the profile trigger. May be null
   /// until that metadata is present.
@@ -36,6 +38,7 @@ class AuthAccount {
       id: user.id,
       email: user.email,
       emailConfirmed: user.emailConfirmedAt != null,
+      phoneConfirmed: user.phoneConfirmedAt != null,
       displayName: name.isEmpty ? null : name,
       countryId: country.isEmpty ? null : country,
     );
@@ -47,13 +50,20 @@ class AuthAccount {
         other.id == id &&
         other.email == email &&
         other.emailConfirmed == emailConfirmed &&
+        other.phoneConfirmed == phoneConfirmed &&
         other.displayName == displayName &&
         other.countryId == countryId;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, email, emailConfirmed, displayName, countryId);
+  int get hashCode => Object.hash(
+    id,
+    email,
+    emailConfirmed,
+    phoneConfirmed,
+    displayName,
+    countryId,
+  );
 }
 
 class AuthSnapshot {

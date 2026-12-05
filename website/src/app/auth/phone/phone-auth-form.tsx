@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { phoneAuthAction } from "./actions";
 
-type Mode = "sign-in" | "register" | "recover";
+type Mode = "sign-in" | "register" | "recover" | "link";
 
 export function PhoneAuthForm({ locale, next, initialMode }: { locale: "ar" | "en"; next?: string; initialMode: Mode }) {
   const [mode, setMode] = useState(initialMode);
@@ -21,7 +21,7 @@ function Form({ mode, locale, next, choose }: {
   const [state, action, pending] = useActionState(phoneAuthAction, {});
   const stage = state.stage ?? mode;
   const text = (ar: string, en: string) => locale === "ar" ? ar : en;
-  const verify = stage === "verify-registration" || stage === "verify-recovery";
+  const verify = stage === "verify-registration" || stage === "verify-recovery" || stage === "verify-link";
   const reset = stage === "new-password";
   const register = stage === "register";
   const titles = {
@@ -31,6 +31,8 @@ function Form({ mode, locale, next, choose }: {
     "verify-registration": text("أدخل رمز التحقق", "Enter verification code"),
     "verify-recovery": text("أدخل رمز التحقق", "Enter verification code"),
     "new-password": text("تعيين كلمة مرور جديدة", "Choose a new password"),
+    link: text("ربط رقم الهاتف بحسابك", "Link your phone number"),
+    "verify-link": text("أدخل رمز التحقق", "Enter verification code"),
   };
   return (
     <form action={action} className="space-y-4" key={stage}>
@@ -57,16 +59,21 @@ function Form({ mode, locale, next, choose }: {
         <span>{text("أوافق على ", "I accept the ")}<Link href="/terms" target="_blank">{text("الشروط", "terms")}</Link>{text(" و", " and ")}<Link href="/privacy" target="_blank">{text("سياسة الخصوصية", "privacy policy")}</Link></span>
       </label>}
       {state.error && <p role="alert" className="text-sm text-red-600">{text("تعذّر إكمال الطلب. تأكد من البيانات وحاول مرة ثانية.", "Could not complete the request. Check the details and try again.")}</p>}
+      {state.resent && <p role="status" className="text-sm">{text("تم إرسال رمز جديد.", "A new code was sent.")}</p>}
       <button type="submit" disabled={pending} className="btn btn-primary w-full">
         {pending ? "…" : verify ? text("تحقق", "Verify") : reset ? text("حفظ ودخول", "Save and sign in")
           : stage === "sign-in" ? text("دخول", "Sign in") : text("إرسال الرمز", "Send code")}
       </button>
+      {verify && <button type="submit" formNoValidate name="intent" value="resend" disabled={pending} className="btn btn-line w-full">
+        {text("إعادة إرسال الرمز", "Resend code")}
+      </button>}
       <div className="flex flex-wrap gap-3 text-sm font-semibold">
         {stage === "sign-in" ? <>
           <Link href={`/auth/sign-in?method=email&next=${encodeURIComponent(next ?? "")}`}>{text("الدخول بالإيميل", "Sign in with email")}</Link>
           <button type="button" disabled={pending} onClick={() => choose("register")}>{text("إنشاء حساب", "Create an account")}</button>
           <button type="button" disabled={pending} onClick={() => choose("recover")}>{text("نسيت كلمة المرور", "Forgot password")}</button>
-        </> : <button type="button" disabled={pending} onClick={() => choose("sign-in")}>{text("الرجوع للدخول", "Back to sign in")}</button>}
+        </> : mode === "link" ? <Link href="/settings">{text("الرجوع للإعدادات", "Back to settings")}</Link>
+          : <button type="button" disabled={pending} onClick={() => choose("sign-in")}>{text("الرجوع للدخول", "Back to sign in")}</button>}
       </div>
     </form>
   );
