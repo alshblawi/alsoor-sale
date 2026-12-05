@@ -52,7 +52,8 @@ function Form({ mode, locale, next, choose }: {
         <input required name="token" inputMode="numeric" autoComplete="one-time-code" maxLength={6} dir="ltr" className="field" />
       </label>}
       {(register || reset || stage === "sign-in") && <label className="grid gap-1">{text("كلمة المرور", "Password")}
-        <input required name="password" type="password" autoComplete={stage === "sign-in" ? "current-password" : "new-password"} minLength={stage === "sign-in" ? 1 : 8} className="field" />
+        <input required name="password" type="password" autoComplete={stage === "sign-in" ? "current-password" : "new-password"} inputMode={register || reset ? "numeric" : undefined} pattern={register || reset ? "[0-9]{8}" : undefined} className="field" />
+        {(register || reset) && <span className="text-sm">{text("٨ أرقام فقط (0–9)", "Exactly 8 digits (0–9)")}</span>}
       </label>}
       {register && <label className="flex items-start gap-2">
         <input required type="checkbox" name="legal" className="mt-1" />

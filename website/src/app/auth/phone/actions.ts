@@ -23,7 +23,8 @@ export async function phoneAuthAction(_previous: State, form: FormData): Promise
   const resend = form.get("intent") === "resend";
   const fail = { stage, phone, error: true };
   if (process.env.NEXT_PUBLIC_KUWAIT_PHONE_AUTH !== "true" || !phone) return fail;
-  if ((stage === "register" || stage === "new-password") && password.length < 8) return fail;
+  if ((stage === "register" || stage === "new-password") &&
+      (password.length !== 8 || !/^[0-9]{8}$/.test(password))) return fail;
   if (!resend && (stage === "verify-registration" || stage === "verify-recovery" || stage === "verify-link") && !/^\d{6}$/.test(token)) return fail;
 
   const supabase = await createClient();

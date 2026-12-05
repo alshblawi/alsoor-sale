@@ -364,10 +364,24 @@ class _PhoneAuthScreenState extends State<PhoneAuthScreen> {
                 controller: _password,
                 label: _copy('كلمة المرور', 'Password'),
                 obscureText: true,
-                validator: (value) =>
-                    (value?.length ?? 0) < (_step == _Step.signIn ? 1 : 8)
-                    ? _copy('أدخل كلمة مرور صالحة', 'Enter a valid password')
-                    : null,
+                keyboardType: _step == _Step.signIn
+                    ? TextInputType.text
+                    : TextInputType.number,
+                validator: (value) {
+                  final password = value ?? '';
+                  if (_step == _Step.signIn) {
+                    return password.isEmpty
+                        ? _copy('أدخل كلمة المرور', 'Enter your password')
+                        : null;
+                  }
+                  return password.length == 8 &&
+                          RegExp(r'^[0-9]{8}$').hasMatch(password)
+                      ? null
+                      : _copy(
+                          'أدخل ٨ أرقام فقط (0–9)',
+                          'Enter exactly 8 digits (0–9)',
+                        );
+                },
               ),
             if (needsCode)
               AuthField(

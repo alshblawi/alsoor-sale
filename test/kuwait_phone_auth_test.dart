@@ -43,7 +43,13 @@ void main() {
     (tester) async {
       await pumpApp(tester, initialLocation: AppRoutes.register);
       expect(find.byKey(const Key('phone-number')), findsOneWidget);
-      expect(find.byKey(const Key('phone-password')), findsOneWidget);
+      final password = tester.widget<TextFormField>(
+        find.byKey(const Key('phone-password')),
+      );
+      expect(password.validator!('01234567'), isNull);
+      for (final invalid in ['1234567', '123456789', '1234567a', '1234567!']) {
+        expect(password.validator!(invalid), isNotNull);
+      }
       expect(find.byType(CheckboxListTile), findsOneWidget);
       final back = find.text('Back to sign in');
       await tester.ensureVisible(back);
