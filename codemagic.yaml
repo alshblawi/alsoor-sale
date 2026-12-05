@@ -49,7 +49,8 @@ workflows:
         script: |
           set -euo pipefail
           flutter build ios --config-only --simulator --debug --no-codesign \
-            --dart-define-from-file=config/supabase.json
+            --dart-define-from-file=config/supabase.json \
+            --dart-define=KUWAIT_PHONE_AUTH=true
           xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner \
             -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
