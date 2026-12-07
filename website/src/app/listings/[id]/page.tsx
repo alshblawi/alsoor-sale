@@ -120,16 +120,30 @@ export default async function ListingPage({
     new: ["New", "جديد"], used: ["Used", "مستعمل"], scrap: ["Scrap", "سكراب"],
     like_new: ["Like new", "كالجديد"], refurbished: ["Refurbished", "مجددة"], for_parts: ["For parts", "للقطع"],
   };
-  const overview = vehicle ? [
-    [ar ? "الحالة" : "Condition", conditions[listing.condition ?? ""]?.[ar ? 1 : 0]],
-    [ar ? "الشركة المصنعة" : "Make", make && (brandChoices(listing.categorySlug, make).find((choice) => choice.value === make)?.[locale] ?? make)],
-    [ar ? "الطراز" : "Model", model && (modelChoices(listing.categorySlug, make, model).find((choice) => choice.value === model)?.[locale] ?? model)],
-    [ar ? "سنة الصنع" : "Model year", listing.modelYear],
-    [ar ? "عداد المسافات" : "Mileage", listing.mileageText?.replace(/ mi$/, ar ? " ميل" : " mi").replace(/ km$/, ar ? " كم" : " km")],
-    [ar ? "بلد المنشأ" : "Country of origin", origin],
-  ].filter(([, value]) => value) : [];
-  const overviewKeys = new Set(["condition", "make", "model", "year", "mileage_km", "mileage_value", "mileage_unit", "origin", "manufacturer_origin"]);
-  const specs = Object.entries(listing.attributes).filter(([key, value]) => value.trim() && (!vehicle || !overviewKeys.has(key)));
+  const attributes: Record<string, string | null | undefined> = { ...listing.attributes };
+  if (vehicle) {
+    Object.assign(attributes, {
+      condition: conditions[listing.condition ?? ""]?.[ar ? 1 : 0] ?? listing.condition ?? attributes.condition,
+      make: make && (brandChoices(listing.categorySlug, make).find((choice) => choice.value === make)?.[locale] ?? make),
+      model: model && (modelChoices(listing.categorySlug, make, model).find((choice) => choice.value === model)?.[locale] ?? model),
+      year: listing.modelYear ?? attributes.year,
+      mileage_value: listing.mileageText?.replace(/ mi$/, ar ? " ميل" : " mi").replace(/ km$/, ar ? " كم" : " km") ?? attributes.mileage_value ?? attributes.mileage_km,
+      origin: origin || attributes.manufacturer_origin || attributes.origin,
+    });
+    delete attributes.mileage_km;
+    delete attributes.mileage_unit;
+    delete attributes.manufacturer_origin;
+  }
+  const specKeys = Object.keys(attributes);
+  const orderedKeys = vehicle
+    ? [...Object.keys(vehicleSpecIcons), ...specKeys.filter((key) => !Object.hasOwn(vehicleSpecIcons, key))]
+    : specKeys;
+  const specs = orderedKeys.flatMap((key) => {
+    const value = attributes[key]?.trim();
+    if (!value) return [];
+    const spec = vehicle && Object.hasOwn(vehicleSpecIcons, key) ? vehicleSpecIcons[key] : undefined;
+    return [{ key, value, label: spec ? spec[locale] : key.replaceAll("_", " "), icon: spec?.path ?? tagPath }];
+  });
   let allowChat = true;
   let profilePhone: string | null = null;
   let profileWhatsapp: string | null = null;
@@ -239,22 +253,21 @@ export default async function ListingPage({
         {listing.description.trim() ? (
           <p className="whitespace-pre-wrap text-base leading-8">{listing.description}</p>
         ) : null}
-        {[
-          { title: ar ? "نظرة عامة" : "Overview", entries: overview, grid: "grid-cols-2" },
-          { title: copy.specs, entries: specs, grid: "sm:grid-cols-2" },
-        ].filter(({ entries }) => entries.length).map(({ title, entries, grid }) => (
-          <section key={title} className="panel p-5">
-            <h2 className="text-lg font-extrabold">{title}</h2>
-            <dl className={`mt-3 grid gap-3 ${grid}`}>
-              {entries.map(([key, value]) => (
-                <div key={key} className="min-w-0 break-words rounded-2xl bg-[var(--media)] px-3 py-2">
-                  <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{key}</dt>
-                  <dd className="mt-1 font-semibold">{value}</dd>
+        {specs.length ? (
+          <dl aria-label={copy.specs} className="grid grid-cols-2 gap-x-3 gap-y-4 px-2 py-3 sm:grid-cols-3">
+            {specs.map(({ key, label, value, icon }) => (
+              <div key={key} className="flex min-w-0 items-center gap-2">
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={icon} />
+                </svg>
+                <div className="min-w-0 break-words">
+                  <dt className="text-xs text-muted">{label}</dt>
+                  <dd className="font-semibold">{value}</dd>
                 </div>
-              ))}
-            </dl>
-          </section>
-        ))}
+              </div>
+            ))}
+          </dl>
+        ) : null}
       </div>
       <aside className="panel h-fit space-y-4 p-5 lg:sticky lg:top-28">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{copy.seller}</p>
@@ -334,6 +347,26 @@ function FactIcon({ name }: { name: string }) {
   }
   return <svg {...common}><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3.5v3M16 3.5v3M4 10h16" /></svg>;
 }
+
+const tagPath = "M4 12V5h7l9 9-7 7z M8 8h1";
+
+const vehicleSpecIcons: Record<string, { ar: string; en: string; path: string }> = {
+  interior_color: { ar: "اللون الداخلي", en: "Interior color", path: "M12 3c-5 0-9 4-9 9s4 9 9 9h1a2 2 0 0 0 1-4c-1-.5-.5-2 1-2h3a3 3 0 0 0 3-3c0-5-4-9-9-9Z M7 11h.1 M10 7h.1 M15 7h.1" },
+  mileage_value: { ar: "عداد المسافات", en: "Mileage", path: "M4 17a9 9 0 1 1 16 0H4z M12 14l4-5 M7 12h1 M16 12h1" },
+  exterior_color: { ar: "اللون الخارجي", en: "Exterior color", path: "M4 4h13v6H4z M17 7h3v6h-8v3 M10 16h4v5h-4z" },
+  year: { ar: "سنة الصنع", en: "Model year", path: "M4 5h16v15H4z M8 3v4 M16 3v4 M4 10h16" },
+  transmission: { ar: "ناقل الحركة", en: "Transmission", path: "M6 5v14 M12 5v14 M18 5v7H6" },
+  cylinders: { ar: "عدد السلندرات", en: "Cylinders", path: "M4 6h4v12H4z M10 6h4v12h-4z M16 6h4v12h-4z" },
+  sunroof: { ar: "فتحة السقف", en: "Sunroof", path: "M4 19v-5l4-6h8l4 6v5 M4 15h16 M9 4h6" },
+  fuel_type: { ar: "نوع الوقود", en: "Fuel", path: "M5 21V4h9v17 M3 21h13 M7 8h5 M14 14h2v3a2 2 0 0 0 4 0V9l-2-2" },
+  seat_material: { ar: "خامة المقاعد", en: "Seat material", path: "M7 4h3l2 9h6a2 2 0 0 1 0 4H9L7 4z M8 20h11" },
+  body_style: { ar: "شكل الهيكل", en: "Body style", path: "M4 17v-4l3-6h10l3 6v4H4z M4 13h16 M6 17v3 M18 17v3" },
+  origin: { ar: "بلد المنشأ", en: "Country of origin", path: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M3 12h18 M12 3c-4 5-4 13 0 18m0-18c4 5 4 13 0 18" },
+  body_condition: { ar: "حالة الهيكل", en: "Body condition", path: "M5 4h14v16H5z M8 12l3 3 5-6" },
+  condition: { ar: "الحالة", en: "Condition", path: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z M8 12l3 3 5-6" },
+  make: { ar: "الشركة المصنعة", en: "Make", path: "M4 20V8l5 3V8l5 3V5h6v15H4z M8 16h1 M12 16h1 M16 16h1" },
+  model: { ar: "الطراز", en: "Model", path: tagPath },
+};
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (

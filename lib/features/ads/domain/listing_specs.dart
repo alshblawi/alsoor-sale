@@ -6,6 +6,7 @@ import '../../listings/domain/vehicle_listing.dart';
 /// One filled specification row for a public listing.
 class ListingSpec {
   const ListingSpec({
+    this.key = '',
     required this.labelEn,
     required this.labelAr,
     required this.valueEn,
@@ -14,6 +15,7 @@ class ListingSpec {
     required this.group,
   });
 
+  final String key;
   final String labelEn;
   final String labelAr;
   final String valueEn;
@@ -106,6 +108,7 @@ List<ListingSpec> buildListingSpecs({
   if (conditionLabels != null) {
     specs.add(
       ListingSpec(
+        key: 'condition',
         labelEn: 'Condition',
         labelAr: 'الحالة',
         valueEn: conditionLabels.$1,
@@ -158,6 +161,7 @@ List<ListingSpec> buildListingSpecs({
     final sort = definition?['sort_order'];
     specs.add(
       ListingSpec(
+        key: key,
         labelEn: labels.$1,
         labelAr: labels.$2,
         valueEn: display.$1,
