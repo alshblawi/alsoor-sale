@@ -1,8 +1,8 @@
 export const SITE_URL = "https://alsoor.shop";
 export const CONFIRM_URL = `${SITE_URL}/auth/confirm`;
-export const SITE_NAME = "السور | ALSOOR";
+export const SITE_NAME = "ALSOOR SALE";
 export const HEADER_WORDMARK = "ALSOOR | السور";
-export const HOME_TITLE = "السور | ALSOOR";
+export const HOME_TITLE = "ALSOOR SALE";
 export const HOME_DESCRIPTION = "مع السور، إعلانك أسهل. تصفّح الأقسام وانشر إعلانك على ALSOOR.";
 
 export const PRIVATE_PATHS = [

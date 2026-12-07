@@ -135,7 +135,7 @@ class _FourSaleAppState extends State<FourSaleApp> with WidgetsBindingObserver {
             builder: (context, _) => MaterialApp.router(
               debugShowCheckedModeBanner: false,
               onGenerateTitle: (context) =>
-                  kIsWeb ? 'السور | ALSOOR' : context.l10n.appTitle,
+                  kIsWeb ? 'ALSOOR SALE' : context.l10n.appTitle,
               theme: AppTheme.light(
                 localeController.locale ?? const Locale('ar'),
               ),

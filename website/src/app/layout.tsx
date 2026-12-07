@@ -31,9 +31,12 @@ const tajawal = Tajawal({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: HOME_TITLE, template: "%s | ALSOOR" },
+  title: { default: HOME_TITLE, template: "%s | ALSOOR SALE" },
   description: HOME_DESCRIPTION,
   applicationName: SITE_NAME,
+  appleWebApp: {
+    title: "ALSOOR SALE",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },
