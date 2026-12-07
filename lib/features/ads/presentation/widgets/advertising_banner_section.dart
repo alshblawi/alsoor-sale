@@ -17,12 +17,17 @@ import '../../data/public_image_store.dart';
 import '../../../home/data/home_snapshot.dart';
 import '../cached_public_image.dart';
 
-/// Home advertising carousel. Hidden when no banner is active.
+/// Advertising carousel. Hidden when no banner is active.
 class AdvertisingBannerSection extends StatefulWidget {
-  const AdvertisingBannerSection({super.key, this.autoSlideInterval});
+  const AdvertisingBannerSection({
+    super.key,
+    this.autoSlideInterval,
+    this.onCategories = false,
+  });
 
   /// When null, banners advance every 5 seconds outside widget tests.
   final Duration? autoSlideInterval;
+  final bool onCategories;
 
   static const slideEvery = Duration(seconds: 5);
   static const maxSlides = 10;
@@ -148,7 +153,7 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
   }
 
   void _syncVisibility() {
-    final visible = _homeVisible;
+    final visible = _pageVisible;
     if (visible == _visible) return;
     _visible = visible;
     if (!visible) {
@@ -182,12 +187,16 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
     }
   }
 
-  bool get _homeVisible {
+  bool get _pageVisible {
     if (!_resumed || !_inView) return false;
-    final branch = ActiveBranch.maybeOf(context);
-    if (branch != null && branch != 0) return false;
     final path = _router?.currentConfiguration.uri.path;
+    if (widget.onCategories && path == '/overlay${AppRoutes.categories}') {
+      return true;
+    }
+    final branch = ActiveBranch.maybeOf(context);
+    if (branch != null && branch != (widget.onCategories ? 1 : 0)) return false;
     if (path == null) return true;
+    if (widget.onCategories) return path == AppRoutes.categories;
     return path == AppRoutes.home || path == '/';
   }
 
@@ -225,7 +234,7 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
 
   void _arm(List<HomeBanner> banners) {
     _slideCount = banners.length;
-    if (_hold || banners.length < 2 || !_homeVisible) {
+    if (_hold || banners.length < 2 || !_pageVisible) {
       if (!_hold) _stop();
       return;
     }
@@ -236,7 +245,7 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
   /// Starts a fresh 5-second wait after a swipe or when the slider returns.
   void _restart() {
     _stop();
-    if (_hold || _slideCount < 2 || !_homeVisible) return;
+    if (_hold || _slideCount < 2 || !_pageVisible) return;
     _schedule();
   }
 
@@ -251,7 +260,7 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
         widget.autoSlideInterval ?? AdvertisingBannerSection.slideEvery;
     _timer = Timer.periodic(interval, (_) {
       if (_hold ||
-          !_homeVisible ||
+          !_pageVisible ||
           !mounted ||
           _page == null ||
           !_page!.hasClients) {

@@ -56,7 +56,7 @@ void main() {
       await tester.tap(navItem('Categories'));
       await tester.pumpAndSettle();
       final categories = tester.element(find.byType(CategoriesScreen));
-      expect(visibleBack(), findsOneWidget);
+      expect(visibleBack(), findsNothing);
 
       await tester.tap(find.text('Vehicles').hitTestable());
       await tester.pumpAndSettle();
@@ -69,7 +69,8 @@ void main() {
       expect(find.byType(CategoryHubScreen), findsNothing);
       expect(tester.element(find.byType(CategoriesScreen)), same(categories));
 
-      await tester.tap(visibleBack());
+      expect(visibleBack(), findsNothing);
+      await tester.tap(navItem('Home'));
       await tester.pumpAndSettle();
       expect(find.text('Vehicles').hitTestable(), findsOneWidget);
       expect(visibleBack(), findsNothing);
@@ -114,6 +115,9 @@ void main() {
   ) async {
     await pumpApp(tester, preferences: const {'app.locale': 'ar'});
     await tester.tap(navItem('الأقسام'));
+    await tester.pumpAndSettle();
+    expect(visibleBack(), findsNothing);
+    await tester.tap(find.byKey(const Key('category-vehicles')));
     await tester.pumpAndSettle();
 
     final button = tester.element(visibleBack());

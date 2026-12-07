@@ -44,6 +44,26 @@ void main() {
       ),
     ];
 
+  testWidgets(
+    'categories show the banner above the grid without a back button',
+    (tester) async {
+      await pumpApp(
+        tester,
+        size: phone,
+        initialLocation: AppRoutes.categories,
+        bannerRepository: const _LayoutBanner(),
+      );
+      final banner = find.byKey(const Key('advertising-frame'));
+      final firstCategory = find.byKey(const Key('category-vehicles'));
+      expect(banner, findsOneWidget);
+      expect(
+        tester.getBottomLeft(banner).dy,
+        lessThan(tester.getTopLeft(firstCategory).dy),
+      );
+      expect(find.byType(AppBar), findsNothing);
+    },
+  );
+
   testWidgets('iPad portrait lays out every category without overflow', (
     tester,
   ) async {

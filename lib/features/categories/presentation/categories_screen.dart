@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/app_scope.dart';
-import '../../../core/localization/l10n.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../routing/app_routes.dart';
 import '../../../shared/layout/page_scroll.dart';
-import '../../../shared/layout/website_chrome.dart';
+import '../../ads/presentation/widgets/advertising_banner_section.dart';
 import '../data/category_image_catalog.dart';
-import '../../../shared/widgets/app_back_button.dart';
 import '../../home/data/remote_config.dart';
-import '../domain/ad_category.dart';
 import 'widgets/category_tile.dart';
 
 class CategoriesScreen extends StatefulWidget {
@@ -61,52 +58,24 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final hidden = _remote?.config.hiddenCategorySlugs ?? const <String>{};
-    final visibleCount = AdCategory.values
-        .where((category) => !hidden.contains(category.slug))
-        .length;
     final theme = Theme.of(context);
     final padding = context.contentPadding;
 
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: WebsiteChrome.isEnabled(context)
-            ? null
-            : const AppBackButton(),
-      ),
       body: RefreshIndicator(
         onRefresh: _refresh,
         color: theme.colorScheme.onSurface,
         backgroundColor: theme.colorScheme.surface,
         child: SafeArea(
-          top: false,
           bottom: false,
           child: CustomScrollView(
             physics: pageRefreshPhysics,
             slivers: [
               SliverPadding(
                 padding: padding.copyWith(top: AppSpacing.lg),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        l10n.categoriesTitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineMedium,
-                      ),
-                      const SizedBox(height: AppSpacing.xxs),
-                      Text(
-                        l10n.categoriesSubtitle(visibleCount),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
+                sliver: const SliverToBoxAdapter(
+                  child: AdvertisingBannerSection(onCategories: true),
                 ),
               ),
               SliverPadding(
