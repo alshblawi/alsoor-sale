@@ -39,7 +39,7 @@ type Entry = {
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ section?: string; q?: string; result?: string; page?: string }>;
+  searchParams: Promise<{ section?: string; q?: string; result?: string; page?: string; bannerView?: string }>;
 }) {
   const { client, user } = await requireAdmin();
   const { locale } = await requestPreferences();
@@ -58,7 +58,9 @@ export default async function AdminPage({
   let paymentCount: number | undefined;
   let totalUsers: number | undefined;
   let matchedUsers: number | undefined;
-  let bannerGroups: { title: string; entries: Entry[]; uploadPlacement?: string }[] = [];
+  const bannerView = params.bannerView === "ended" ? "ended" : "active";
+  let activeBanners = 0;
+  let endedBanners = 0;
   let failed = false;
   let metrics: { title: string; value: number | string }[] = [];
 
@@ -111,11 +113,6 @@ export default async function AdminPage({
       });
     }
   } else if (section === "banners") {
-    const groups = [
-      { title: text("مساحات الرئيسية", "Home placements"), placements: ["home_top", "home_inline"], uploadPlacement: "home_inline" },
-      { title: text("مساحات الأقسام", "Category placements"), placements: ["categories_top", "category_top"], uploadPlacement: "categories_top" },
-      { title: text("مساحات أخرى", "Other placements"), placements: ["listing_detail", "search_results"] },
-    ];
     const placementNames: Record<string, string> = {
       home_top: text("أعلى الرئيسية", "Top of home"),
       home_inline: text("ضمن الرئيسية", "In home feed"),
@@ -127,15 +124,22 @@ export default async function AdminPage({
     const { data, error } = await client.from("banners")
       .select("id,title,placement,is_active,starts_at,ends_at").order("sort_order").order("id");
     failed = Boolean(error);
-    bannerGroups = groups.map(({ title, placements, uploadPlacement }) => ({
-      title, uploadPlacement,
-      entries: (data ?? []).filter((row) => placements.includes(row.placement)).map((row) => ({
-        id: row.id, title: row.title, detail: placementNames[row.placement] + " · " + text("الانتهاء", "Ends") + " " + adminDate(row.ends_at),
-        status: Date.parse(row.ends_at) <= Date.now() ? "expired" : !row.is_active ? "hidden" : Date.parse(row.starts_at) > Date.now() ? "scheduled" : "active",
-        operation: Date.parse(row.ends_at) <= Date.now() ? undefined : row.is_active ? "deactivate" : "activate",
+    const now = Date.now();
+    for (const row of data ?? []) {
+      const expired = Date.parse(row.ends_at) <= now;
+      const status = expired ? "expired" : !row.is_active ? "hidden" : Date.parse(row.starts_at) > now ? "scheduled" : "active";
+      const active = status === "active" || status === "scheduled";
+      if (active) activeBanners++;
+      else endedBanners++;
+      if (active !== (bannerView === "active")) continue;
+      entries.push({
+        id: row.id, title: row.title,
+        detail: placementNames[row.placement] + " · " + text("الانتهاء", "Ends") + " " + adminDate(row.ends_at),
+        status,
+        operation: expired ? undefined : row.is_active ? "deactivate" : "activate",
         action: row.is_active ? text("إيقاف", "Deactivate") : text("تفعيل", "Activate"),
-      })),
-    })).filter((group, index) => index < 2 || group.entries.length > 0);
+      });
+    }
   } else if (section === "payments") {
     const { data, error } = await client.rpc("admin_web_payments");
     failed = Boolean(error);
@@ -248,20 +252,38 @@ export default async function AdminPage({
           </>
         ) : (
           <>
-            {(section === "banners" ? bannerGroups : [{ title: "", entries, uploadPlacement: undefined }]).map((group) => (
-              <div key={group.title} className="space-y-2">
-                {group.title ? <h2 className="text-lg font-bold">{group.title}</h2> : null}
-                {group.uploadPlacement ? (
-                  <form action={createAdminBanner} className="grid gap-2 rounded-2xl border border-line bg-surface p-4">
-                    <input type="hidden" name="placement" value={group.uploadPlacement} />
-                    <label className="grid gap-1">{text("اسم البنر", "Banner name")}<input name="title" required maxLength={120} className="field" /></label>
-                    <label className="grid gap-1">{text("صورة البنر (حتى 5 ميغابايت)", "Banner image (up to 5 MB)")}<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required /></label>
-                    <label className="grid gap-1">{text("مدة العرض بالأيام", "Display days")}<input name="days" type="number" min={1} max={365} defaultValue={7} required className="field" /></label>
-                    <button type="submit" className="btn btn-primary">{text("رفع ونشر البنر", "Upload and publish banner")}</button>
-                  </form>
-                ) : null}
-                {group.entries.length > 0 ? <ul className="divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-line bg-surface">
-              {group.entries.map((entry) => (
+            {section === "banners" ? (
+              <div className="space-y-4">
+                <form action={createAdminBanner} className="grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-2">
+                  <h2 className="text-lg font-bold sm:col-span-2">{text("رفع بنر جديد", "Upload a new banner")}</h2>
+                  <label className="grid gap-1">{text("مكان العرض", "Placement")}
+                    <select name="placement" required defaultValue="" className="field">
+                      <option value="" disabled>{text("اختر مكان العرض", "Choose a placement")}</option>
+                      <option value="home_inline">{text("الرئيسية", "Home")}</option>
+                      <option value="categories_top">{text("الأقسام", "Categories")}</option>
+                    </select>
+                  </label>
+                  <label className="grid gap-1">{text("اسم البنر", "Banner name")}<input name="title" required maxLength={120} className="field" /></label>
+                  <label className="grid gap-1">{text("صورة البنر (حتى 5 ميغابايت)", "Banner image (up to 5 MB)")}<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required className="min-w-0" /></label>
+                  <label className="grid gap-1">{text("مدة العرض بالأيام", "Display days")}<input name="days" type="number" min={1} max={365} defaultValue={7} required className="field" /></label>
+                  <button type="submit" className="btn btn-primary sm:justify-self-start">{text("رفع ونشر البنر", "Upload and publish banner")}</button>
+                </form>
+                <nav aria-label={text("حالة البنرات", "Banner status")} className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1">
+                  {([
+                    { id: "active", label: text("نشطة", "Active"), count: activeBanners },
+                    { id: "ended", label: text("منتهية", "Ended"), count: endedBanners },
+                  ] as const).map(({ id, label, count }) => (
+                    <Link key={id} href={"/admin?section=banners&bannerView=" + id}
+                      aria-current={bannerView === id ? "page" : undefined}
+                      className={"rounded-lg px-3 py-2 text-center font-bold " + (bannerView === id ? "bg-foreground text-background" : "text-muted")}>
+                      {label} <span className="tabular-nums">({count})</span>
+                    </Link>
+                  ))}
+                </nav>
+              </div>
+            ) : null}
+            {entries.length > 0 ? <ul className="divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-line bg-surface">
+              {entries.map((entry) => (
                 <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1 basis-40">
                     <p dir="auto" className="break-words text-start font-bold">
@@ -274,6 +296,7 @@ export default async function AdminPage({
                     <input type="hidden" name="id" value={entry.id} />
                     <input type="hidden" name="operation" value={entry.operation} />
                     <input type="hidden" name="q" value={q} />
+                    {section === "banners" ? <input type="hidden" name="bannerView" value={bannerView} /> : null}
                     {entry.needsReason ? <input name="reason" required maxLength={1000} className="field min-w-0 flex-1" aria-label={text("السبب", "Reason")} placeholder={text("السبب", "Reason")} /> : null}
                     <button type="submit" className="btn btn-line">{entry.action}</button>
                   </form> : null}
@@ -292,6 +315,7 @@ export default async function AdminPage({
                           <input type="hidden" name="section" value="banners" />
                           <input type="hidden" name="id" value={entry.id} />
                           <input type="hidden" name="operation" value="delete" />
+                          <input type="hidden" name="bannerView" value={bannerView} />
                           <button name="confirm" value="yes" className="btn btn-line" type="submit">{text("تأكيد حذف البنر", "Confirm banner deletion")}</button>
                         </form>
                       </details>
@@ -300,8 +324,6 @@ export default async function AdminPage({
                 </li>
               ))}
             </ul> : !failed ? <p className="text-sm text-muted">{text("لا توجد نتائج.", "No results.")}</p> : null}
-              </div>
-            ))}
             {section === "listings" && (page > 1 || more) ? <nav className="flex gap-2" aria-label={text("الصفحات", "Pages")}>
               {page > 1 ? <Link href={hrefForPage(page - 1)} className="btn btn-line">{text("السابق", "Previous")}</Link> : null}
               {more ? <Link href={hrefForPage(page + 1)} className="btn btn-line">{text("التالي", "Next")}</Link> : null}

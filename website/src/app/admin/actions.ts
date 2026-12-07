@@ -11,6 +11,7 @@ export async function updateAdminRecord(form: FormData) {
   const reason = String(form.get("reason") ?? "").trim().slice(0, 1000);
   const query = String(form.get("q") ?? "").trim().slice(0, 100);
   const destination = new URLSearchParams({ section, q: query });
+  if (section === "banners" && form.get("bannerView") === "ended" && operation !== "activate") destination.set("bannerView", "ended");
   const finish = (status: "saved" | "error"): never => {
     destination.set("result", status);
     redirect(`/admin?${destination}`);
