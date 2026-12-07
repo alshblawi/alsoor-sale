@@ -8,10 +8,14 @@ export async function signInToAdmin(formData: FormData) {
 
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const email = process.env.ALSOOR_ADMIN_LOGIN_EMAIL?.trim();
+  const email = username === "admin"
+    ? process.env.ALSOOR_SECOND_ADMIN_LOGIN_EMAIL?.trim()
+    : username === process.env.ALSOOR_ADMIN_USERNAME
+      ? process.env.ALSOOR_ADMIN_LOGIN_EMAIL?.trim()
+      : undefined;
   const failure = "/auth/sign-in?error=credentials";
 
-  if (!email || username !== process.env.ALSOOR_ADMIN_USERNAME || !password || password.length > 1024) {
+  if (!email || !password || password.length > 1024) {
     redirect(failure);
   }
 
