@@ -90,7 +90,9 @@ void main() {
     final photo = tester.getRect(
       find.byKey(const Key('listing-card-photo-clip')),
     );
-    expect(title.top - photo.bottom, inInclusiveRange(0, 10));
+    final meta = tester.getRect(find.byKey(const Key('listing-card-meta')));
+    expect(title.top - photo.bottom, inInclusiveRange(8, 12));
+    expect(meta.top - title.bottom, greaterThanOrEqualTo(8));
     expect(find.byKey(const Key('pinned-listing')), findsOneWidget);
     expect(find.byKey(const Key('listing-card-price')), findsNothing);
     await pumpCard(

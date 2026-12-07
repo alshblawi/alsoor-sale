@@ -39,6 +39,8 @@ const double listingCardPremiumImageAspect = 1.62;
 
 const double _frameWidth = 1;
 const double _photoInset = 3;
+const double _homeTitleInset = 6;
+const double _homePlaceGap = 9;
 
 class AdCard extends StatelessWidget {
   const AdCard({
@@ -122,9 +124,9 @@ class AdCard extends StatelessWidget {
             builder: (context, cardConstraints) {
               final footer = Padding(
                 padding: premium
-                    ? const EdgeInsets.fromLTRB(12, 4, 12, 12)
+                    ? const EdgeInsets.fromLTRB(12, _homeTitleInset, 12, 12)
                     : compact
-                    ? const EdgeInsets.fromLTRB(8, 3, 8, 6)
+                    ? const EdgeInsets.fromLTRB(8, _homeTitleInset, 8, 6)
                     : const EdgeInsets.all(AppSpacing.xs),
                 child: _cardDetails(
                   context,
@@ -438,7 +440,7 @@ Widget _cardTop(
         ),
       ],
       if (!vehicle) ...[
-        SizedBox(height: gap),
+        SizedBox(height: compact ? _homePlaceGap : gap),
         _ListingPlaceAndTime(
           city: ad.cityFor(language).trim(),
           publishedAt: ad.createdAt,
@@ -782,7 +784,7 @@ double compactHomeCardHeight(
   final scaler = MediaQuery.textScalerOf(context);
   final language = Localizations.localeOf(context).languageCode;
   final gap = premium ? 6.0 : 2.0;
-  final padTop = premium ? 4.0 : 3.0;
+  const padTop = _homeTitleInset;
   final padBottom = premium ? 12.0 : 6.0;
   const border = 2.0;
   final textWidth = math.max(1.0, cardWidth - border - (premium ? 24 : 16));
@@ -840,7 +842,7 @@ double compactHomeCardHeight(
         : _paintedLine(price, priceStyle, textWidth, 1, direction, scaler);
     footer += math.max(priceHeight, placeWidth);
   } else {
-    footer += gap;
+    footer += _homePlaceGap;
     footer += placeWidth;
     if (price.isNotEmpty) {
       footer += _paintedLine(
