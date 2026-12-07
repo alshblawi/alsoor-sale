@@ -61,3 +61,4 @@ workflows:
           ditto -c -k --keepParent build/ios-simulator/Build/Products/Debug-iphonesimulator/Runner.app build/ios-simulator/alsoor-ios-simulator.zip
     artifacts:
       - build/ios-simulator/alsoor-ios-simulator.zip
+      - build/ios-simulator/Build/Products/Debug-iphonesimulator/Runner.app
