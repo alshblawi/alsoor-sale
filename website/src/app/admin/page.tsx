@@ -273,7 +273,7 @@ export default async function AdminPage({
                     { id: "active", label: text("نشطة", "Active"), count: activeBanners },
                     { id: "ended", label: text("منتهية", "Ended"), count: endedBanners },
                   ] as const).map(({ id, label, count }) => (
-                    <Link key={id} href={"/admin?section=banners&bannerView=" + id}
+                    <Link key={id} href={"/admin?section=banners&bannerView=" + id} scroll={false}
                       aria-current={bannerView === id ? "page" : undefined}
                       className={"rounded-lg px-3 py-2 text-center font-bold " + (bannerView === id ? "bg-foreground text-background" : "text-muted")}>
                       {label} <span className="tabular-nums">({count})</span>
