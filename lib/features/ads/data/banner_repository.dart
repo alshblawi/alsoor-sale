@@ -26,7 +26,11 @@ class HomeBanner {
 }
 
 abstract class BannerRepository {
-  Future<List<HomeBanner>> fetchHome({String? languageCode, String? countryId});
+  Future<List<HomeBanner>> fetchHome({
+    String? languageCode,
+    String? countryId,
+    bool onCategories = false,
+  });
 
   /// Emits after a public banner is saved, replaced, reordered, disabled, or
   /// deleted, and again when the realtime connection comes back.
@@ -75,6 +79,7 @@ class EmptyBannerRepository implements BannerRepository {
   Future<List<HomeBanner>> fetchHome({
     String? languageCode,
     String? countryId,
+    bool onCategories = false,
   }) async => const [];
 
   @override
@@ -95,26 +100,40 @@ class SupabaseBannerRepository implements BannerRepository {
   Future<List<HomeBanner>> fetchHome({
     String? languageCode,
     String? countryId,
+    bool onCategories = false,
   }) {
+    final placement = onCategories ? 'categories_top' : 'home_inline';
+    if (onCategories) {
+      return _fetchHome(
+        languageCode: languageCode,
+        countryId: countryId,
+        placement: placement,
+      );
+    }
     final key = '${languageCode ?? ''}|${countryId ?? ''}';
     if (_homeKey != key) {
       _home.forget();
       _homeKey = key;
     }
     return _home.remember(
-      () => _fetchHome(languageCode: languageCode, countryId: countryId),
+      () => _fetchHome(
+        languageCode: languageCode,
+        countryId: countryId,
+        placement: placement,
+      ),
     );
   }
 
   Future<List<HomeBanner>> _fetchHome({
     String? languageCode,
     String? countryId,
+    required String placement,
   }) async {
     final country = _uuidOrNull(countryId);
     final raw = await _client.rpc(
       'get_banners',
       params: {
-        'p_placement': 'home_inline',
+        'p_placement': placement,
         'p_country_id': country,
         'p_category_id': null,
         'p_language': languageCode,

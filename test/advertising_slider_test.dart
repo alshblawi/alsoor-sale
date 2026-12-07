@@ -340,6 +340,7 @@ class _MutableBanners implements BannerRepository {
   Future<List<HomeBanner>> fetchHome({
     String? languageCode,
     String? countryId,
+    bool onCategories = false,
   }) async {
     if (fail) throw Exception('banner query failed');
     return banners;
@@ -361,6 +362,7 @@ class _Banners implements BannerRepository {
   Future<List<HomeBanner>> fetchHome({
     String? languageCode,
     String? countryId,
+    bool onCategories = false,
   }) async => banners;
 
   @override

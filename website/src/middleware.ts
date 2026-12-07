@@ -14,7 +14,8 @@ export async function middleware(request: NextRequest) {
       "/account/store/admin",
       "/account/car-business/admin",
     ];
-    if (!allowed.includes(pathname)) {
+    const detail = /^\/admin\/(?:users|payments)\/[0-9a-f-]{36}$/i.test(pathname);
+    if (!allowed.includes(pathname) && !detail) {
       return new NextResponse(null, { status: 404 });
     }
     const requestHeaders = new Headers(request.headers);

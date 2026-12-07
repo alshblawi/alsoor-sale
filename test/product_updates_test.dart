@@ -537,6 +537,7 @@ class _OneBanner implements BannerRepository {
   Future<List<HomeBanner>> fetchHome({
     String? languageCode,
     String? countryId,
+    bool onCategories = false,
   }) async => const [
     HomeBanner(
       id: 'banner-1',

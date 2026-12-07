@@ -37,6 +37,7 @@ const supabaseHost = (() => {
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   serverExternalPackages: ["heic-convert", "heic-decode"],
   turbopack: {
     root: path.join(process.cwd()),

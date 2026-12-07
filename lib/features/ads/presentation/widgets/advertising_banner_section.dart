@@ -50,11 +50,12 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
   StreamSubscription<void>? _updates;
   GoRouterDelegate? _router;
   Listenable? _refresh;
-  List<HomeBanner>? _banners = HomeSnapshot.banners.isEmpty
+  late List<HomeBanner>? _banners =
+      widget.onCategories || HomeSnapshot.banners.isEmpty
       ? null
       : List<HomeBanner>.of(HomeSnapshot.banners);
   Object? _error;
-  var _loading = HomeSnapshot.banners.isEmpty;
+  late var _loading = widget.onCategories || HomeSnapshot.banners.isEmpty;
   var _visible = false;
   var _request = 0;
   var _hold = false;
@@ -170,7 +171,8 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
       final banners = await _load();
       if (!mounted || request != _request) return;
       _dropCachedImages(banners);
-      unawaited(HomeSnapshot.rememberBanners(banners));
+      if (!widget.onCategories)
+        unawaited(HomeSnapshot.rememberBanners(banners));
       setState(() {
         _banners = banners;
         _error = null;
@@ -224,6 +226,7 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
     return scope.bannerRepository.fetchHome(
       languageCode: Localizations.localeOf(context).languageCode,
       countryId: scope.browseCountry?.countryId,
+      onCategories: widget.onCategories,
     );
   }
 

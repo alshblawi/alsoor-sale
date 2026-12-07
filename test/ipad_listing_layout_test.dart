@@ -273,6 +273,7 @@ class _LayoutBanner implements BannerRepository {
   Future<List<HomeBanner>> fetchHome({
     String? languageCode,
     String? countryId,
+    bool onCategories = false,
   }) async => [
     for (var i = 0; i < count; i++)
       HomeBanner(
