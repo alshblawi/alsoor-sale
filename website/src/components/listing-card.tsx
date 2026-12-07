@@ -48,13 +48,13 @@ export function ListingCardLink({
   return (
     <article className="listing-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow)]">
     <Link href={`/listings/${listing.id}`} className={`flex h-full ${horizontal ? "items-center pe-9" : "flex-col"}`}>
-      <span className={`relative block aspect-[1.15] overflow-hidden bg-[var(--media)] ${horizontal ? "w-[38%] max-w-[190px] shrink-0 rounded-[17px] m-1" : ""}`}>
+      <span className={`relative block overflow-hidden bg-[var(--media)] ${horizontal ? "aspect-[1.5] w-[48%] max-w-[240px] shrink-0 self-stretch rounded-s-[20px] rounded-e-lg m-px" : "aspect-[1.15]"}`}>
         <ListingImage
           src={listing.imageUrl}
           alt=""
           sizes={sizes}
           priority={priority}
-          fit="contain"
+          fit={horizontal ? "cover" : "contain"}
           emptyLabel={copy.noPhoto}
           errorLabel={copy.photoError}
         />
@@ -153,7 +153,7 @@ export function ListingStack({
     <ul className="space-y-3">
       {listings.map((listing, index) => (
         <li key={listing.id} className="min-w-0">
-          <ListingCardLink listing={listing} locale={locale} horizontal priority={index < priorityCount} sizes="(max-width: 500px) 35vw, 190px" />
+          <ListingCardLink listing={listing} locale={locale} horizontal priority={index < priorityCount} sizes="(max-width: 560px) 44vw, 240px" />
         </li>
       ))}
     </ul>

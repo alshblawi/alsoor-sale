@@ -130,6 +130,9 @@ void main() {
     );
     expect(row.width, greaterThan(phone.width * .85));
     expect(photo.width, lessThan(row.width / 2));
+    expect(photo.width, greaterThan(row.width * .4));
+    expect(photo.top - row.top, closeTo(2, 0.5));
+    expect(row.bottom - photo.bottom, closeTo(2, 0.5));
     await tester.tap(find.byKey(const Key('listing-view-toggle')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('phone-listing-grid')), findsOneWidget);
