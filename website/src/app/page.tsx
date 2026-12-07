@@ -13,6 +13,7 @@ import type { ListingCard } from "@/lib/listings";
 import { homeMetadata } from "@/lib/metadata";
 import { homeSloganVisible } from "@/lib/home-slogan";
 import { requestPreferences } from "@/lib/preferences";
+import { HEADER_WORDMARK } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/server";
 
 export const metadata = homeMetadata;
@@ -121,8 +122,8 @@ export default async function HomePage({
       {notice === "verified" ? <p className="rounded-xl bg-[var(--media)] px-4 py-3 text-sm font-semibold text-[var(--ok)]">{copy.otpVerified}</p> : null}
       <section className="home-fortress overflow-hidden rounded-[28px] px-4 pb-5 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
         <div className="relative text-[clamp(1.5rem,7.5vw,3rem)] leading-none">
-          <p dir="ltr" className="absolute left-1/2 top-0 w-screen -translate-x-1/2 whitespace-nowrap text-center text-[clamp(1.5rem,7.5vw,3rem)] font-black leading-none tracking-tight text-foreground">السور | ALSOOR</p>
-          <span className="invisible block text-center font-black leading-none" aria-hidden="true">السور | ALSOOR</span>
+          <p dir="ltr" className="absolute left-1/2 top-0 w-screen -translate-x-1/2 whitespace-nowrap text-center text-[clamp(1.5rem,7.5vw,3rem)] font-black leading-none tracking-tight text-foreground">{HEADER_WORDMARK}</p>
+          <span dir="ltr" className="invisible block text-center font-black leading-none" aria-hidden="true">{HEADER_WORDMARK}</span>
         </div>
         <HomeStoryRow stories={stories} />
         {showSlogan ? (

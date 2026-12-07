@@ -32,7 +32,8 @@ void main() {
         matching: find.byType(Text),
       ),
     );
-    expect(title.data, 'السور | ALSOOR');
+    expect(title.data, 'ALSOOR | السور');
+    expect(title.textDirection, TextDirection.ltr);
     expect(title.maxLines, 1);
     expect(title.softWrap, isFalse);
     expect(title.style?.fontSize, 34);
@@ -59,6 +60,8 @@ void main() {
     expect(mark.left, greaterThan(theme.right - 1));
     expect(mark.right, lessThan(menu.left + 1));
     expect(mark.width, lessThanOrEqualTo(320));
+    final title = tester.widget<Text>(find.text('ALSOOR | السور'));
+    expect(title.textDirection, TextDirection.ltr);
   });
 
   testWidgets('dark mode keeps the title light', (tester) async {
@@ -69,7 +72,7 @@ void main() {
         matching: find.byType(Text),
       ),
     );
-    expect(title.data, 'السور | ALSOOR');
+    expect(title.data, 'ALSOOR | السور');
     expect(title.style?.color, const Color(0xFFFFFFFF));
     expect(
       Theme.of(tester.element(find.byType(BrandWordmark))).brightness,

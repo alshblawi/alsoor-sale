@@ -11,6 +11,7 @@ import { registrationPages } from "@/lib/business-registration";
 import { t, type Locale } from "@/lib/i18n";
 import type { ThemeName } from "@/lib/preferences";
 import { isCurrent } from "@/lib/nav";
+import { HEADER_WORDMARK } from "@/lib/site";
 import { NavIcon } from "./nav-icons";
 
 export function SiteHeader({
@@ -84,7 +85,7 @@ export function SiteHeader({
       <div className="header-bar mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex min-w-0 items-center gap-2.5">
           <Image src="/alsoor-icon.png" alt="" width={44} height={44} priority className="h-10 w-10 shrink-0" />
-          <span className="header-brand-name truncate text-lg font-extrabold tracking-tight sm:text-xl">{copy.brandShort}</span>
+          <span dir="ltr" className="header-brand-name truncate text-lg font-extrabold tracking-tight sm:text-xl">{HEADER_WORDMARK}</span>
         </Link>
         <nav className="ms-4 hidden items-center gap-1 lg:flex" aria-label={copy.menuBrowse}>
           {links.map((link) => {

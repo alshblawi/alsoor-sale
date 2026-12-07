@@ -8,7 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_palette.dart';
 import '../../core/theme/app_theme.dart';
 
-/// Visible product name. Arabic and Latin stay in that order.
+/// Visible product name with a fixed order in the home header.
 class BrandWordmark extends StatelessWidget {
   const BrandWordmark({
     super.key,
@@ -51,7 +51,7 @@ class BrandWordmark extends StatelessWidget {
         fit: BoxFit.scaleDown,
         child: prominent
             ? _GlyphLine(
-                text: 'السور | ALSOOR',
+                text: 'ALSOOR | السور',
                 style: arabic.copyWith(
                   fontSize: 34,
                   height: 1,
