@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -484,26 +485,39 @@ companies(is_verified)
         attributeRanges: ranges.isEmpty ? null : ranges,
         sort: sort,
       );
-      final raw = await _client.rpc('search_listings', params: arguments);
-      if (raw is! List || raw.isEmpty) return const AdPage([], hasMore: false);
-      final ids = <String>[
-        for (final item in raw)
-          if (item is Map && item['id'] is String) item['id'] as String,
-      ];
-      if (ids.isEmpty) return const AdPage([], hasMore: false);
-      final rows = await _client
-          .from('listings')
-          .select(_cardColumns)
-          .inFilter('id', ids);
-      final byId = {for (final ad in _ads(rows)) ad.id: ad};
-      final ads = [
-        for (final id in ids)
-          if (byId[id] != null) byId[id]!,
-      ];
-      return AdPage(
-        ads,
-        hasMore: raw.length >= listingPageSize && offset < 200,
-      );
+      try {
+        final raw = await _client.rpc('search_listings', params: arguments);
+        if (raw is! List || raw.isEmpty) return const AdPage([], hasMore: false);
+        final ids = <String>[
+          for (final item in raw)
+            if (item is Map && item['id'] is String) item['id'] as String,
+        ];
+        if (ids.isEmpty) return const AdPage([], hasMore: false);
+        final rows = await _client
+            .from('listings')
+            .select(_cardColumns)
+            .inFilter('id', ids);
+        final byId = {for (final ad in _ads(rows)) ad.id: ad};
+        final ads = [
+          for (final id in ids)
+            if (byId[id] != null) byId[id]!,
+        ];
+        return AdPage(
+          ads,
+          hasMore: raw.length >= listingPageSize && offset < 200,
+        );
+      } on PostgrestException catch (error, stack) {
+        // DB-level sorting is required for these options. Do not fall back to
+        // PostgREST attribute text ordering (wrong for year/mileage/oldest).
+        final text = '${error.code} ${error.message}'.toLowerCase();
+        if (text.contains('invalid_sort') || text.contains('22023')) {
+          debugPrint(
+            'search_listings rejected sort=$sort; '
+            'refusing PostgREST fallback.\n$error\n$stack',
+          );
+        }
+        rethrow;
+      }
     }
     if (legacyCondition != null && searchText.trim().isEmpty) {
       try {
@@ -621,6 +635,8 @@ companies(is_verified)
         ascending: false,
         nullsFirst: false,
       ),
+      // Text JSON order is a degraded fallback until the numeric RPC migration
+      // is applied. Missing values still trail via nullsFirst: false.
       'year_asc' => query.order(
         'attributes->>year',
         ascending: true,
@@ -727,6 +743,16 @@ companies(is_verified)
       ),
       'year_desc' => ordered.order(
         'attributes->>year',
+        ascending: false,
+        nullsFirst: false,
+      ),
+      'mileage_asc' => ordered.order(
+        'attributes->>mileage_km',
+        ascending: true,
+        nullsFirst: false,
+      ),
+      'mileage_desc' => ordered.order(
+        'attributes->>mileage_km',
         ascending: false,
         nullsFirst: false,
       ),

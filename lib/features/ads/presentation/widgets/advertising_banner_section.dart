@@ -31,7 +31,22 @@ class AdvertisingBannerSection extends StatefulWidget {
 
   static const slideEvery = Duration(seconds: 5);
   static const maxSlides = 10;
-  static const aspectRatio = 1152 / 418;
+
+  /// Standard / high-res banner frame: 1200×400 and 2400×800 (exactly 3:1).
+  static const aspectRatio = 3.0;
+
+  /// PageView fraction when multiple banners are active.
+  ///
+  /// Derivation for ~25% neighbor peeks when stationary:
+  /// let W = viewport width, f = viewportFraction, slide width w = f·W.
+  /// Peek each side = ((1 − f) / 2)·W. Require peek = 0.25·w:
+  /// ((1 − f) / 2)·W = 0.25·f·W ⇒ 1 − f = 0.5·f ⇒ f = 2/3.
+  /// Gap [bannerGap] is applied as horizontal padding inside each page slot.
+  /// Banner content width b = w − gap; height = b / [aspectRatio].
+  static const multiViewportFraction = 2 / 3;
+
+  /// Logical pixels between adjacent banner cards (10–12 range).
+  static const bannerGap = 11.0;
 
   /// Widget tests replace the device browser. Production leaves this null.
   static Future<bool> Function(Uri uri)? debugLaunch;
@@ -344,11 +359,18 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
 
   Widget _carousel(List<HomeBanner> banners) {
     _arm(banners);
-    final fraction = banners.length < 2 ? 1.0 : 0.94;
-    if (_page == null) {
-      final initial = banners.length < 2 ? 0 : banners.length * 500;
+    final many = banners.length >= 2;
+    final fraction = many
+        ? AdvertisingBannerSection.multiViewportFraction
+        : 1.0;
+    final gap = many ? AdvertisingBannerSection.bannerGap : 0.0;
+    if (_page == null || _page!.viewportFraction != fraction) {
+      final previous = _page;
+      final initial = many ? banners.length * 500 : 0;
       _page = PageController(initialPage: initial, viewportFraction: fraction);
-      _index = initial % banners.length;
+      _index = many ? initial % banners.length : 0;
+      // Dispose after the new controller is assigned so builders never see null.
+      WidgetsBinding.instance.addPostFrameCallback((_) => previous?.dispose());
     }
     final logical = _index % banners.length;
     return Padding(
@@ -359,15 +381,17 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
-              final maxWidth = constraints.maxWidth;
-              final wide = maxWidth.isFinite && maxWidth >= Breakpoints.medium;
-              final track = wide
-                  ? (maxWidth * fraction)
-                        .clamp(0, _BannerFrame.tabletMaxWidth)
-                        .toDouble()
-                  : maxWidth * fraction;
-              final height = track / AdvertisingBannerSection.aspectRatio;
-              final viewport = fraction == 0 ? maxWidth : track / fraction;
+              final maxWidth = constraints.maxWidth.isFinite
+                  ? constraints.maxWidth
+                  : MediaQuery.sizeOf(context).width;
+              // Full-bleed viewport so 25% peeks are not clipped by a narrower box.
+              final viewport = maxWidth;
+              final slot = viewport * fraction;
+              final contentWidth = (slot - gap).clamp(1.0, slot);
+              final height =
+                  contentWidth / AdvertisingBannerSection.aspectRatio;
+              // Extra vertical room so soft shadows are not clipped.
+              const shadowPad = 12.0;
               final slider = Listener(
                 onPointerDown: (_) {
                   _hold = true;
@@ -383,34 +407,44 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
                 },
                 child: SizedBox(
                   width: viewport,
-                  height: height,
-                  child: PageView.builder(
-                    key: const Key('advertising-slider'),
-                    controller: _page,
-                    clipBehavior: Clip.none,
-                    padEnds: true,
-                    itemCount: banners.length < 2 ? banners.length : 1000000,
-                    onPageChanged: (index) {
-                      final next = index % banners.length;
-                      if (next == _index % banners.length) return;
-                      setState(() => _index = index);
-                    },
-                    itemBuilder: (context, index) {
-                      return _CoverSlide(
-                        page: _page!,
-                        index: index,
-                        child: _BannerSlide(
-                          key: index % banners.length == logical
-                              ? const Key('advertising-frame')
-                              : null,
-                          banner: banners[index % banners.length],
-                          onTap:
-                              bannerAcceptsTap(banners[index % banners.length])
-                              ? () => _open(banners[index % banners.length])
-                              : null,
-                        ),
-                      );
-                    },
+                  height: height + shadowPad * 2,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: shadowPad),
+                    child: PageView.builder(
+                      key: const Key('advertising-slider'),
+                      controller: _page,
+                      clipBehavior: Clip.none,
+                      padEnds: true,
+                      allowImplicitScrolling: true,
+                      itemCount: many ? 1000000 : banners.length,
+                      onPageChanged: (index) {
+                        final next = index % banners.length;
+                        if (next == _index % banners.length) return;
+                        setState(() => _index = index);
+                      },
+                      itemBuilder: (context, index) {
+                        return Padding(
+                          padding: EdgeInsets.symmetric(horizontal: gap / 2),
+                          child: _CoverSlide(
+                            page: _page!,
+                            index: index,
+                            child: _BannerSlide(
+                              key: index % banners.length == logical
+                                  ? const Key('advertising-frame')
+                                  : null,
+                              banner: banners[index % banners.length],
+                              onTap: bannerAcceptsTap(
+                                    banners[index % banners.length],
+                                  )
+                                  ? () => _open(
+                                      banners[index % banners.length],
+                                    )
+                                  : null,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               );
@@ -458,6 +492,7 @@ class _BannerFrame extends StatelessWidget {
           aspectRatio: AdvertisingBannerSection.aspectRatio,
           child: child,
         );
+        // Original peaking carousel: soft shadow only — no border plate or gap.
         final plate = DecoratedBox(
           decoration: const BoxDecoration(
             borderRadius: AppRadii.lgAll,
@@ -469,13 +504,7 @@ class _BannerFrame extends StatelessWidget {
               ),
             ],
           ),
-          child: Container(
-            foregroundDecoration: BoxDecoration(
-              borderRadius: AppRadii.lgAll,
-              border: Border.all(color: const Color(0xFFE6E6E6)),
-            ),
-            child: framed,
-          ),
+          child: ClipRRect(borderRadius: AppRadii.lgAll, child: framed),
         );
         if (!maxWidth.isFinite || maxWidth < Breakpoints.medium) {
           return KeyedSubtree(
@@ -518,21 +547,24 @@ class _CoverSlide extends StatelessWidget {
           delta = (page.page ?? page.initialPage.toDouble()) - index;
         }
         final distance = delta.abs().clamp(0.0, 1.0);
-        final scale = 1 - distance * 0.22;
+        // Keep neighbors nearly full size when stationary so ~25% peeks stay
+        // visible in light and dark. Heavy scale/rotate previously hid peeks
+        // against the light page background while dark mode still showed them.
+        final scale = 1 - distance * 0.04;
         return Transform(
           alignment: Alignment.center,
           transform: Matrix4.identity()
-            ..setEntry(3, 2, 0.0014)
-            ..rotateY(delta.clamp(-1.0, 1.0) * 0.42)
+            ..setEntry(3, 2, 0.0008)
             ..scaleByDouble(scale, scale, 1, 1),
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
-                  color: Color.fromRGBO(0, 0, 0, 0.08 + (1 - distance) * 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
+                  // Theme-independent shadow so light mode does not wash peeks out.
+                  color: const Color(0x29000000),
+                  blurRadius: 14,
+                  offset: Offset(0, 6 + distance * 2),
                 ),
               ],
             ),
@@ -553,6 +585,7 @@ class _BannerSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Letterbox uses the theme media tone so contain never flashes a white gap.
     return Material(
       color: context.palette.silver50,
       borderRadius: BorderRadius.circular(22),
@@ -560,11 +593,14 @@ class _BannerSlide extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: SizedBox.expand(
-          child: CachedPublicImage(
-            key: ValueKey(banner.imageUrl),
-            url: banner.imageUrl,
-            fit: BoxFit.cover,
-            fallback: const _BannerSurface(),
+          child: ColoredBox(
+            color: context.palette.silver50,
+            child: CachedPublicImage(
+              key: ValueKey(banner.imageUrl),
+              url: banner.imageUrl,
+              fit: BoxFit.contain,
+              fallback: const _BannerSurface(),
+            ),
           ),
         ),
       ),

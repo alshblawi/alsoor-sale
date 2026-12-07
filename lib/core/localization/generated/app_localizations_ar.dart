@@ -2335,7 +2335,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adminBannerSize =>
-      'استخدم صورة 1200 × 400 بكسل. تُقص كل شريحة بنسبة 3:1.';
+      'استخدم صورة 1200 × 400 بكسل (قياسي) أو 2400 × 800 بكسل (عالي الدقة). حافظ على نسبة 3:1. النسب الأخرى تُعرض بالكامل داخل الإطار دون قص أو تمديد.';
 
   @override
   String get adminBannerLinkHelp => 'الصق رابط http أو https، أو معرّف إعلان.';

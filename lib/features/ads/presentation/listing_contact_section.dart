@@ -11,7 +11,6 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../routing/app_routes.dart';
 import '../../../shared/widgets/content_text.dart';
 import '../../auth/application/auth_controller.dart';
-import '../../chats/domain/chat_models.dart';
 import '../domain/ad.dart';
 import '../domain/listing_share.dart';
 import 'listing_share_actions.dart';
@@ -55,22 +54,8 @@ class _ListingContactSectionState extends State<ListingContactSection> {
     }
     setState(() => _startingChat = true);
     try {
-      final chat = AppScope.of(context).chatRepository;
-      final id = await chat.startListingChat(widget.ad.id);
-      if (!mounted) return;
-      context.push(AppRoutes.conversationPath(id));
-    } catch (error) {
-      if (!mounted) return;
-      final failure = error is ChatFailure ? error : ChatFailure('$error');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            failure.unavailable
-                ? context.l10n.listingChatUnavailable
-                : context.l10n.listingChatFailed,
-          ),
-        ),
-      );
+      // Navigate first; the conversation screen opens or reuses the thread.
+      await context.push(AppRoutes.listingConversationPath(widget.ad.id));
     } finally {
       if (mounted) setState(() => _startingChat = false);
     }

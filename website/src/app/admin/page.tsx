@@ -307,6 +307,7 @@ export default async function AdminPage({
                   </label>
                   <label className="grid gap-1">{text("اسم البنر", "Banner name")}<input name="title" required maxLength={120} className="field" /></label>
                   <label className="grid gap-1">{text("صورة البنر (حتى 5 ميغابايت)", "Banner image (up to 5 MB)")}<input name="image" type="file" accept="image/jpeg,image/png,image/webp" required className="min-w-0" /></label>
+                  <p className="text-sm text-muted sm:col-span-2">{text("استخدم صورة 1200 × 400 بكسل (قياسي) أو 2400 × 800 بكسل (عالي الدقة). حافظ على نسبة 3:1. النسب الأخرى تُعرض بالكامل داخل الإطار دون قص أو تمديد.", "Use a 1200 × 400 px image (standard) or 2400 × 800 px (high-res). Keep a 3:1 aspect ratio. Other ratios are letterboxed with contain — they are never cropped or stretched.")}</p>
                   <label className="grid gap-1">{text("مدة العرض بالأيام", "Display days")}<input name="days" type="number" min={1} max={365} defaultValue={7} required className="field" /></label>
                   <button type="submit" className="btn btn-primary sm:justify-self-start">{text("رفع ونشر البنر", "Upload and publish banner")}</button>
                 </form>

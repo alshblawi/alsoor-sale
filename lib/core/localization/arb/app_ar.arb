@@ -806,7 +806,7 @@
   "adminBannerLink": "رابط الوجهة",
   "adminBannerOrder": "الترتيب",
   "adminBannerImage": "صورة الإعلان",
-  "adminBannerSize": "استخدم صورة 1200 × 400 بكسل. تُقص كل شريحة بنسبة 3:1.",
+  "adminBannerSize": "استخدم صورة 1200 × 400 بكسل (قياسي) أو 2400 × 800 بكسل (عالي الدقة). حافظ على نسبة 3:1. النسب الأخرى تُعرض بالكامل داخل الإطار دون قص أو تمديد.",
   "adminBannerLinkHelp": "الصق رابط http أو https، أو معرّف إعلان.",
   "bannerLinkFailed": "تعذر فتح هذا الرابط.",
   "adminBannerAdd": "إضافة إعلان",

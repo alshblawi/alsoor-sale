@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/json-ld";
 import { ListingGallery } from "@/components/listing-gallery";
 import { ListingShareActions } from "@/components/listing-share-actions";
 import { ListingImage } from "@/components/listing-image";
+import { ListingSpecs } from "@/components/listing-specs";
 import { categoryLabel } from "@/lib/categories";
 import { isImageOnlyListingSlug } from "@/lib/image-only-listings";
 import { toEnglishDigits } from "@/lib/digits";
@@ -263,21 +264,7 @@ export default async function ListingPage({
         {listing.description.trim() ? (
           <p dir="auto" className="whitespace-pre-wrap text-start text-base leading-8">{listing.description}</p>
         ) : null}
-        {specs.length ? (
-          <dl aria-label={copy.specs} className="grid grid-cols-2 gap-x-3 gap-y-4 px-2 py-3 sm:grid-cols-3">
-            {specs.map(({ key, label, value, icon }) => (
-              <div key={key} className="flex min-w-0 items-center gap-2">
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={icon} />
-                </svg>
-                <div className="min-w-0 break-words">
-                  <dt className="text-xs text-muted">{label}</dt>
-                  <dd dir="auto" className="text-start font-semibold">{value}</dd>
-                </div>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+        {specs.length ? <ListingSpecs specs={specs} label={copy.specs} /> : null}
       </div>
       <aside className="panel h-fit space-y-4 p-5 lg:sticky lg:top-28">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{copy.seller}</p>

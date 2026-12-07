@@ -27,6 +27,7 @@ import 'listing_price_label.dart';
 import '../../account/presentation/appeal_sheet.dart';
 import 'compare_screen.dart';
 import 'listing_contact_section.dart';
+import 'listing_description_card.dart';
 import 'listing_media_slider.dart';
 import 'listing_share_actions.dart';
 import '../../../shared/widgets/content_text.dart';
@@ -34,6 +35,7 @@ import 'listing_specs_section.dart';
 import 'price_history_section.dart';
 import 'similar_listings_section.dart';
 import 'listing_reactions.dart';
+import 'relative_publication_time.dart';
 import 'widgets/ad_card.dart';
 
 class ListingDetailScreen extends StatefulWidget {
@@ -207,7 +209,7 @@ class _Detail extends StatelessWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          _PhotoFallback(emoji: ad.category.emoji),
+                          ColoredBox(color: context.palette.silver50),
                           if (ad.sold) const SoldRibbon(),
                         ],
                       ),
@@ -218,7 +220,6 @@ class _Detail extends StatelessWidget {
                         ListingMediaSlider(
                           imageUrls: ad.imageUrls,
                           videoUrl: ad.videoUrl,
-                          fallbackEmoji: ad.category.emoji,
                         ),
                         if (ad.sold) const SoldRibbon(),
                       ],
@@ -303,10 +304,7 @@ class _Detail extends StatelessWidget {
                   ],
                   if (ad.description.trim().isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.lg),
-                    ContentText(
-                      ad.description,
-                      key: const Key('listing-description'),
-                    ),
+                    ListingDescriptionCard(text: ad.description),
                   ],
                   const SizedBox(height: AppSpacing.lg),
                   PriceHistorySection(listingId: ad.id),
@@ -410,26 +408,6 @@ class _BackBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(automaticallyImplyLeading: false, leading: AppBackButton());
-  }
-}
-
-class _PhotoFallback extends StatelessWidget {
-  const _PhotoFallback({required this.emoji});
-
-  final String emoji;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(gradient: context.palette.heroGradient),
-      child: Center(
-        child: Text(
-          emoji,
-          textAlign: TextAlign.center,
-          style: const TextStyle(inherit: false, fontSize: 48, height: 1),
-        ),
-      ),
-    );
   }
 }
 
@@ -581,6 +559,17 @@ class _ListingFacts extends StatelessWidget {
     );
     final kuwait = kuwaitWallClock(publishedAt);
     final pieces = <Widget>[
+      Padding(
+        padding: const EdgeInsetsDirectional.only(end: 10),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.schedule_outlined, size: 14, color: color),
+            const SizedBox(width: 4),
+            RelativePublicationTime(publishedAt: publishedAt, style: style),
+          ],
+        ),
+      ),
       _piece(
         const Key('listing-published'),
         Icons.calendar_today_outlined,
@@ -590,7 +579,7 @@ class _ListingFacts extends StatelessWidget {
       ),
       _piece(
         const Key('listing-published-time'),
-        Icons.schedule_outlined,
+        Icons.access_time_outlined,
         kuwaitListingTime(publishedAt, arabic: language == 'ar'),
         style,
         color,
@@ -612,29 +601,23 @@ class _ListingFacts extends StatelessWidget {
           color,
         ),
     ];
-    return FittedBox(
+    return Wrap(
       key: const Key('listing-overview'),
-      fit: BoxFit.scaleDown,
-      alignment: AlignmentDirectional.centerStart,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var index = 0; index < pieces.length; index++) ...[
-            if (index > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: Container(
-                  width: 1,
-                  height: 12,
-                  color: color.withValues(alpha: 0.35),
-                ),
-              ),
-            pieces[index],
-          ],
-          const SizedBox(width: 4),
-          reaction,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (var index = 0; index < pieces.length; index++) ...[
+          if (index > 0)
+            Container(
+              width: 1,
+              height: 12,
+              color: color.withValues(alpha: 0.35),
+            ),
+          pieces[index],
         ],
-      ),
+        reaction,
+      ],
     );
   }
 

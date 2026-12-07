@@ -79,8 +79,12 @@ class ScriptedChatRepository implements ChatRepository {
     ];
   }
 
+  Duration startListingDelay = Duration.zero;
+
   @override
   Future<String> startListingChat(String listingId) async {
+    final delay = startListingDelay;
+    if (delay > Duration.zero) await Future<void>.delayed(delay);
     startedListings.add(listingId);
     return _open('listing-$listingId', 'Listing', listingId: listingId);
   }

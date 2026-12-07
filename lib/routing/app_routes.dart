@@ -168,6 +168,10 @@ abstract final class AppRoutes {
 
   static String conversationPath(String id) => '$conversation/$id';
 
+  /// Opens a listing thread. The conversation screen starts the RPC itself.
+  static String listingConversationPath(String listingId) =>
+      '$conversation/listing/$listingId';
+
   static String officialStoryPath(String id) => '$officialStory/$id';
 
   /// Route stored on a notification, when the app can open it.

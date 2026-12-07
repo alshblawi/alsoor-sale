@@ -15,6 +15,7 @@ import '../../application/listings_refresh.dart';
 import '../../data/listing_quota.dart';
 import '../../domain/ad.dart';
 import '../../domain/ad_page.dart';
+import '../listing_media_slider.dart';
 import 'ad_card.dart';
 import 'listing_grid.dart';
 
@@ -381,8 +382,10 @@ class HomeCompactCards extends StatelessWidget {
                   width: tileWidth,
                   compact: true,
                   frameColor: frame,
-                  onTap: () =>
-                      context.push(AppRoutes.listingPath(ads[index].id)),
+                  onTap: () {
+                    warmListingCover(context, ads[index].imageUrls);
+                    context.push(AppRoutes.listingPath(ads[index].id));
+                  },
                 ),
               ),
             ),
@@ -407,7 +410,10 @@ class HomeCompactCards extends StatelessWidget {
               width: tileWidth,
               compact: true,
               frameColor: frame,
-              onTap: () => context.push(AppRoutes.listingPath(ads[index].id)),
+              onTap: () {
+                warmListingCover(context, ads[index].imageUrls);
+                context.push(AppRoutes.listingPath(ads[index].id));
+              },
             ),
           ),
         );

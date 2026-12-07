@@ -432,6 +432,13 @@ GoRouter createAppRouter({
         ),
       ),
       GoRoute(
+        path: '${AppRoutes.conversation}/listing/:${AppRoutes.listingIdParam}',
+        parentNavigatorKey: rootNavigatorKey,
+        builder: (context, state) => ConversationScreen.forListing(
+          listingId: state.pathParameters[AppRoutes.listingIdParam] ?? '',
+        ),
+      ),
+      GoRoute(
         path: '${AppRoutes.conversation}/:${AppRoutes.listingIdParam}',
         parentNavigatorKey: rootNavigatorKey,
         builder: (context, state) => ConversationScreen(

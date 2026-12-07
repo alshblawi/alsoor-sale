@@ -11,7 +11,6 @@ import { registrationPages } from "@/lib/business-registration";
 import { t, type Locale } from "@/lib/i18n";
 import type { ThemeName } from "@/lib/preferences";
 import { isCurrent } from "@/lib/nav";
-import { HEADER_WORDMARK } from "@/lib/site";
 import { NavIcon } from "./nav-icons";
 
 export function SiteHeader({
@@ -84,9 +83,16 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-30 border-b border-line/80 bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-xl">
       <div className="header-bar mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" aria-label={copy.brandShort} className="flex min-w-0 items-center gap-2.5">
-          <Image src="/alsoor-icon.png" alt="" width={44} height={44} priority className="h-10 w-10 shrink-0" />
-          {!home ? <span dir="ltr" className="header-brand-name truncate text-lg font-extrabold tracking-tight sm:text-xl">{HEADER_WORDMARK}</span> : null}
+        <Link href="/" aria-label={copy.brand} className="flex min-w-0 items-center gap-2.5">
+          <Image src="/alsoor-sale-icon.png" alt="" width={44} height={44} priority className="h-10 w-10 shrink-0" />
+          {!home ? (
+            <span
+              dir={locale === "ar" ? "rtl" : "ltr"}
+              className="header-brand-name truncate text-lg font-extrabold tracking-tight sm:text-xl"
+            >
+              {copy.brand}
+            </span>
+          ) : null}
         </Link>
         <nav className="ms-4 hidden items-center gap-1 lg:flex" aria-label={copy.menuBrowse}>
           {links.map((link) => {
@@ -133,7 +139,9 @@ export function SiteHeader({
           <button type="button" className="fixed inset-0 z-40 bg-black/45" aria-label={copy.close} onClick={() => setOpen(false)} />
           <nav id={menuId} className="drawer-panel fixed inset-y-0 end-0 z-50 flex w-[min(100%,22rem)] flex-col overflow-y-auto bg-surface px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 shadow-2xl" aria-label={copy.menu}>
             <div className="mb-2 flex items-center justify-between px-2">
-              <p className="text-base font-extrabold tracking-tight">{copy.brandShort}</p>
+              <p dir={locale === "ar" ? "rtl" : "ltr"} className="text-base font-extrabold tracking-tight">
+                {copy.brand}
+              </p>
               <button type="button" className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line" aria-label={copy.close} onClick={() => setOpen(false)}>
                 <MenuIcon open />
               </button>

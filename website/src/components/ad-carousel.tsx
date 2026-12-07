@@ -5,8 +5,15 @@ import { bannerSlideMs, type HomeBanner } from "@/lib/banner-types";
 import type { Locale } from "@/lib/i18n";
 import { ListingImage } from "./listing-image";
 
-const peek = 0.94;
-const bannerRatio = 1152 / 418;
+/** Exact 3:1 frame (1200×400 / 2400×800). */
+const bannerRatio = 3;
+/**
+ * Same derivation as Flutter AdvertisingBannerSection.multiViewportFraction:
+ * peek each side = 0.25 · slideWidth ⇒ viewportFraction = 2/3.
+ */
+const viewportFraction = 2 / 3;
+/** Logical gap between banner cards (10–12 px range). */
+const bannerGapPx = 11;
 
 export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale: Locale }) {
   const root = useRef<HTMLDivElement>(null);
@@ -55,6 +62,7 @@ export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale:
   }
 
   const offsets = count < 2 ? [0] : [-1, 0, 1];
+  const slidePercent = count < 2 ? 100 : viewportFraction * 100;
 
   return (
     <div
@@ -84,24 +92,40 @@ export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale:
         setOrigin(null);
       }}
     >
+      {/*
+        Overflow stays visible so light and dark both show ~25% neighbor peeks.
+        Previous overflow-hidden + heavy scale clipped peeks in light mode.
+      */}
       <div
-        className="relative mx-auto w-full max-w-5xl overflow-hidden [perspective:1400px]"
-        style={{ aspectRatio: count < 2 ? bannerRatio : bannerRatio / peek }}
+        className="relative mx-auto w-full max-w-5xl overflow-visible py-3"
+        style={{
+          // Content height from banner width: (viewportFraction * W - gap) / 3.
+          aspectRatio:
+            count < 2
+              ? bannerRatio
+              : bannerRatio / viewportFraction,
+        }}
       >
         {offsets.map((offset) => {
           const item = banners[((current + offset) % count + count) % count];
           const active = offset === 0;
           const direction = rtl ? -1 : 1;
-          const shift = offset * direction * 88;
-          const scale = active ? 1 : 0.78;
-          const tilt = active ? 0 : offset * direction * -14;
+          // Neighbor centers are one slide slot (+ gap) away from the active center.
+          const shift =
+            offset === 0
+              ? "0px"
+              : `calc(${offset * direction} * (${viewportFraction} * 100% + ${bannerGapPx}px))`;
+          const scale = active ? 1 : 0.96;
           const frame = (
-            <div style={{ aspectRatio: bannerRatio }} className="relative w-full overflow-hidden rounded-[22px] bg-[var(--media)] shadow-[0_12px_28px_rgba(0,0,0,0.12)]">
+            <div
+              style={{ aspectRatio: bannerRatio }}
+              className="relative w-full overflow-hidden rounded-[22px] bg-[var(--media)] shadow-[0_10px_24px_rgba(0,0,0,0.16)]"
+            >
               <ListingImage
                 src={item.imageUrl}
                 alt={item.alt || item.title}
                 sizes="(min-width: 1024px) 900px, 80vw"
-                fit="cover"
+                fit="contain"
                 priority={active && current === 0}
                 emptyLabel={locale === "ar" ? "لا توجد صورة" : "No photo"}
                 errorLabel={locale === "ar" ? "تعذر عرض الصورة" : "Photo unavailable"}
@@ -114,8 +138,10 @@ export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale:
               className="absolute top-1/2 left-1/2"
               style={{
                 zIndex: active ? 2 : 1,
-                transform: `translate(-50%, -50%) translateX(${shift}%) scale(${scale}) rotateY(${tilt}deg)`,
-                width: count < 2 ? "100%" : `${peek * 100}%`,
+                width: `${slidePercent}%`,
+                paddingInline: count < 2 ? 0 : bannerGapPx / 2,
+                transform: `translate(-50%, -50%) translateX(${shift}) scale(${scale})`,
+                boxSizing: "border-box",
               }}
             >
               {active && item.href ? (

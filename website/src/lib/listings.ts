@@ -544,7 +544,17 @@ export async function recommendedListings(countryCode: string) {
   return { ...loaded, listings: loaded.listings.filter((listing) => !listing.simulated) };
 }
 
-const sorts = new Set(["newest", "price_asc", "price_desc", "relevance", "year_desc", "mileage_asc"]);
+const sorts = new Set([
+  "newest",
+  "oldest",
+  "price_asc",
+  "price_desc",
+  "relevance",
+  "year_asc",
+  "year_desc",
+  "mileage_asc",
+  "mileage_desc",
+]);
 
 export async function searchListings(input: {
   query: string;
@@ -672,13 +682,86 @@ export async function categoryListings(
     if (descendants.error) return { listings: [] as ListingCard[], error: descendants.error };
     categoryIds = descendants.ids;
   }
-  const sort = options?.sort === "price_asc" || options?.sort === "price_desc" ? options.sort : "newest";
+  const requested = options?.sort ?? "newest";
+  const advanced =
+    requested === "oldest" ||
+    requested === "year_asc" ||
+    requested === "year_desc" ||
+    requested === "mileage_asc" ||
+    requested === "mileage_desc";
+  if (advanced && categoryIds && categoryIds.length > 0) {
+    // Prefer numeric RPC sorts when the migration is applied; fall back below.
+    const sort = sorts.has(requested) ? requested : "newest";
+    const { data: rpcRows, error: rpcError } = await supabase.rpc("search_listings", {
+      p_query: options?.query?.trim() ? options.query : null,
+      p_sort: sort,
+      p_limit: 48,
+      p_cursor_value: "0",
+      p_country_id: countryId,
+      p_category_id: categoryIds[0],
+      p_min_price: options?.minPrice ?? null,
+      p_max_price: options?.maxPrice ?? null,
+    });
+    if (!rpcError) {
+      const ids = (Array.isArray(rpcRows) ? rpcRows : [])
+        .map((row) => {
+          const id = (row as { id?: string }).id;
+          return typeof id === "string" ? id : "";
+        })
+        .filter(Boolean);
+      if (ids.length > 0) {
+        let rowsResult = asRows(
+          await supabase.from("listings").select(`${cardColumns}, pinned_at`).in("id", ids),
+        );
+        if (originMissing(rowsResult.error)) {
+          rowsResult = asRows(
+            await supabase
+              .from("listings")
+              .select(`${withoutSampleColumns(cardColumns)}, pinned_at`)
+              .in("id", ids),
+          );
+        }
+        const { data: rows, error: rowError } = rowsResult;
+        if (!rowError) {
+          const byId = new Map(
+            (rows ?? [])
+              .map((row) => mapCard(row as Record<string, unknown>))
+              .filter((row): row is ListingCard => row !== null)
+              .map((row) => [row.id, row] as const),
+          );
+          return {
+            listings: orderPinnedFirst(
+              ids.map((id) => byId.get(id)).filter((row): row is ListingCard => Boolean(row)),
+              sort,
+            ),
+            error: null,
+          };
+        }
+      }
+    }
+  }
+  // Text JSON year/mileage order is the graceful fallback until the numeric RPC
+  // migration is applied. Missing values still trail via nullsFirst: false.
+  const sortColumn =
+    requested === "price_asc" || requested === "price_desc"
+      ? "price_kwd"
+      : requested === "year_asc" || requested === "year_desc"
+        ? "attributes->>year"
+        : requested === "mileage_asc" || requested === "mileage_desc"
+          ? "attributes->>mileage_km"
+          : "created_at";
+  const ascending =
+    requested === "oldest" ||
+    requested === "price_asc" ||
+    requested === "year_asc" ||
+    requested === "mileage_asc";
   let query = supabase
     .from("listings")
     .select(`${cardColumns}, pinned_at`)
     .or(publicFilter())
     .order("pinned_at", { ascending: false, nullsFirst: false })
-    .order(sort === "newest" ? "created_at" : "price_kwd", { ascending: sort === "price_asc", nullsFirst: false })
+    .order(sortColumn, { ascending, nullsFirst: false })
+    .order("id", { ascending })
     .limit(48);
   if (categoryIds) query = query.in("category_id", categoryIds);
   if (countryId) query = query.or(`country_id.eq.${countryId},country_id.is.null`);
@@ -709,7 +792,8 @@ export async function categoryListings(
       .select(`${withoutSampleColumns(cardColumns)}, pinned_at`)
       .or(publicFilter())
       .order("pinned_at", { ascending: false, nullsFirst: false })
-      .order(sort === "newest" ? "created_at" : "price_kwd", { ascending: sort === "price_asc", nullsFirst: false })
+      .order(sortColumn, { ascending, nullsFirst: false })
+      .order("id", { ascending })
       .limit(48);
     if (categoryIds) fallback = fallback.in("category_id", categoryIds);
     if (countryId) fallback = fallback.or(`country_id.eq.${countryId},country_id.is.null`);
@@ -730,7 +814,7 @@ export async function categoryListings(
       (data ?? [])
         .map((row) => mapCard(row as Record<string, unknown>))
         .filter((row): row is ListingCard => row !== null),
-      sort,
+      requested,
     ),
     error: null,
   };

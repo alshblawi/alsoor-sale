@@ -56,9 +56,31 @@ class _CachedPublicImageState extends State<CachedPublicImage> {
   Widget build(BuildContext context) {
     final file = _file;
     if (file != null) {
-      return Image.file(
-        file,
+      return SizedBox.expand(
+        child: Image.file(
+          file,
+          fit: widget.fit,
+          width: double.infinity,
+          height: double.infinity,
+          cacheWidth: widget.cacheWidth,
+          filterQuality: widget.filterQuality,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => widget.fallback,
+          frameBuilder: (context, child, frame, loaded) {
+            if (loaded || frame != null) return child;
+            if (widget.deferFallback) return const SizedBox.expand();
+            return widget.fallback;
+          },
+        ),
+      );
+    }
+    if (PublicImageStore.cacheable(widget.url)) return widget.fallback;
+    return SizedBox.expand(
+      child: Image.network(
+        widget.url,
         fit: widget.fit,
+        width: double.infinity,
+        height: double.infinity,
         cacheWidth: widget.cacheWidth,
         filterQuality: widget.filterQuality,
         gaplessPlayback: true,
@@ -68,21 +90,7 @@ class _CachedPublicImageState extends State<CachedPublicImage> {
           if (widget.deferFallback) return const SizedBox.expand();
           return widget.fallback;
         },
-      );
-    }
-    if (PublicImageStore.cacheable(widget.url)) return widget.fallback;
-    return Image.network(
-      widget.url,
-      fit: widget.fit,
-      cacheWidth: widget.cacheWidth,
-      filterQuality: widget.filterQuality,
-      gaplessPlayback: true,
-      errorBuilder: (_, _, _) => widget.fallback,
-      frameBuilder: (context, child, frame, loaded) {
-        if (loaded || frame != null) return child;
-        if (widget.deferFallback) return const SizedBox.expand();
-        return widget.fallback;
-      },
+      ),
     );
   }
 }

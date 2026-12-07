@@ -86,7 +86,7 @@ flutter:
   generate: true
 
   assets:
-    - assets/icons/alsoor_icon.png
+    - assets/icons/alsoor_sale_icon.png
     - assets/splash/splash_background.jpg
     - assets/splash/alsoor_wordmark.png
     - assets/splash/alsoor_wordmark_ar.png

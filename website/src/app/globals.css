@@ -59,6 +59,7 @@
 html {
   background: var(--background);
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -66,6 +67,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-manrope), var(--font-tajawal), sans-serif;
   overflow-x: clip;
+  max-width: 100%;
 }
 
 html[dir="rtl"] body {
@@ -694,5 +696,8 @@ html[dir="rtl"] .kicker {
   .btn {
     animation: none;
     transition: none;
+  }
+  .listing-gallery-parallax {
+    transform: none !important;
   }
 }

@@ -46,7 +46,16 @@ export function ListingCardLink({
   const badge = listing.status === "sold" || listing.status === "reserved"
     ? labelFrom(copy.listingStatus as Record<string, string>, listing.status)
     : "";
-  const place = [city, age].filter(Boolean).join(" | ");
+  const placeMeta = (
+    <span
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] leading-4 text-[#8e8e93]"
+    >
+      {city ? <span className="whitespace-nowrap">{city}</span> : null}
+      {city && age ? <span aria-hidden="true">|</span> : null}
+      {age ? <span className="whitespace-nowrap">{age}</span> : null}
+    </span>
+  );
   return (
     <article className={`listing-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface ${home ? "listing-card-home" : "shadow-[var(--shadow)]"}`}>
     <Link href={`/listings/${listing.id}`} className={`flex h-full ${horizontal ? "min-h-[132px] items-center pe-9" : "flex-col"}`}>
@@ -56,7 +65,8 @@ export function ListingCardLink({
           alt=""
           sizes={sizes}
           priority={priority}
-          fit={horizontal ? "cover" : "contain"}
+          fit="cover"
+          watermark
           emptyLabel={copy.noPhoto}
           errorLabel={copy.photoError}
         />
@@ -88,8 +98,8 @@ export function ListingCardLink({
               {photoOnly ? <span /> : (
                 <span className="min-w-0 truncate text-[22px] font-extrabold leading-none text-foreground">{priceLabel}</span>
               )}
-              {place ? (
-                <span dir={locale === "ar" ? "rtl" : "ltr"} className="min-w-0 truncate text-end text-[12px] text-[#8e8e93]">{place}</span>
+              {city || age ? (
+                <span className="min-w-0 text-end">{placeMeta}</span>
               ) : null}
             </span>
           </span>
@@ -100,7 +110,11 @@ export function ListingCardLink({
             <span className="text-[11px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
           ) : null}
           <span dir="auto" className="line-clamp-2 break-words text-start text-base font-semibold leading-5 text-foreground">{listing.title}</span>
-          <span className={`truncate text-[12px] text-[#8e8e93] ${home ? "mt-1" : ""}`}>{home ? place : [category, city].filter(Boolean).join(" · ")}</span>
+          <span className={`${home ? "mt-1" : ""}`}>
+            {home ? placeMeta : (
+              <span className="truncate text-[12px] text-[#8e8e93]">{[category, city].filter(Boolean).join(" · ")}</span>
+            )}
+          </span>
           {photoOnly || (home && listing.price === null) ? null : (
             <span dir="ltr" className="mt-auto block pt-1 text-start text-[22px] font-extrabold leading-none text-foreground">{priceLabel}</span>
           )}
@@ -204,10 +218,13 @@ export function ListingStrip({
     <ul
       ref={ref}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className="flex snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain scroll-smooth pb-1 [-webkit-overflow-scrolling:touch]"
+      className="flex w-full min-w-0 max-w-full snap-x snap-proximity gap-3 overflow-x-auto overscroll-x-contain scroll-smooth pb-1 [-webkit-overflow-scrolling:touch]"
     >
       {listings.map((listing) => (
-        <li key={listing.id} className="w-[calc((100%-0.75rem)/2)] max-w-[220px] shrink-0 snap-start">
+        <li
+          key={listing.id}
+          className="max-w-[220px] shrink-0 basis-[calc(50%-0.375rem)] snap-start"
+        >
           <ListingCardLink
             listing={listing}
             locale={locale}

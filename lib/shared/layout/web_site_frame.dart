@@ -14,6 +14,7 @@ import '../../core/theme/theme_controller.dart';
 import '../../core/utils/responsive.dart';
 import '../../routing/app_routes.dart';
 import '../widgets/app_search_field.dart';
+import '../widgets/brand_wordmark.dart';
 
 const _headerIconStyle = ButtonStyle(
   fixedSize: WidgetStatePropertyAll(Size(40, 40)),
@@ -23,7 +24,7 @@ const _headerIconStyle = ButtonStyle(
   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
 );
 
-const _logoAsset = 'assets/icons/alsoor_icon.png';
+const _logoAsset = 'assets/icons/alsoor_sale_icon.png';
 
 /// Desktop, tablet, and mobile-browser frame. It is not used on iOS or Android.
 class WebSiteFrame extends StatefulWidget {
@@ -595,7 +596,13 @@ class _WebsiteDrawer extends StatelessWidget {
                                 onTap: () =>
                                     onOpen(AppRoutes.home, replace: true),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: AppSpacing.sm),
+                              const Expanded(
+                                child: BrandWordmark(
+                                  fontSize: 22,
+                                  prominent: true,
+                                ),
+                              ),
                               IconButton(
                                 key: const Key('website-drawer-close'),
                                 tooltip: l10n.menuClose,

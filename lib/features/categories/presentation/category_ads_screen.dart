@@ -15,6 +15,7 @@ import '../../ads/data/listing_quota.dart';
 import '../../ads/data/supabase_ads_repository.dart';
 import '../../ads/domain/ad.dart';
 import '../../ads/domain/category_listing_order.dart';
+import '../../ads/presentation/listing_media_slider.dart';
 import '../../ads/presentation/widgets/ad_card.dart';
 import '../../ads/presentation/widgets/listing_grid.dart';
 import '../../listings/domain/catalog_fields.dart';
@@ -213,16 +214,16 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
     final cars = slug == 'vehicles-used-cars' || slug == 'vehicles-new-cars';
     final options = <(String, String)>[
       ('newest', l10n.sortNewest),
-      if (cars) ('oldest', l10n.sortOldest),
+      ('oldest', l10n.sortOldest),
       ('price_asc', l10n.sortPriceLow),
       ('price_desc', l10n.sortPriceHigh),
       if (cars || keys.contains('year')) ...[
         ('year_desc', l10n.sortYear),
-        if (cars) ('year_asc', l10n.sortYearOldest),
+        ('year_asc', l10n.sortYearOldest),
       ],
       if (cars || keys.contains('mileage_km')) ...[
         ('mileage_asc', l10n.sortMileage),
-        if (cars) ('mileage_desc', l10n.sortMileageHigh),
+        ('mileage_desc', l10n.sortMileageHigh),
       ],
     ];
     final selected = options.any((option) => option.$1 == _sort)
@@ -514,8 +515,10 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
                       ad: ads[index],
                       width: double.infinity,
                       horizontal: _list,
-                      onTap: () =>
-                          context.push(AppRoutes.listingPath(ads[index].id)),
+                      onTap: () {
+                        warmListingCover(context, ads[index].imageUrls);
+                        context.push(AppRoutes.listingPath(ads[index].id));
+                      },
                     ),
                   ),
                 );

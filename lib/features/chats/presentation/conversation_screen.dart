@@ -64,9 +64,14 @@ Future<bool> _confirmBlock(BuildContext context) async {
 }
 
 class ConversationScreen extends StatefulWidget {
-  const ConversationScreen({super.key, required this.id});
+  const ConversationScreen({super.key, required this.id}) : listingId = null;
+
+  /// Opens (or reuses) the listing thread after this screen is already visible.
+  const ConversationScreen.forListing({super.key, required this.listingId})
+    : id = '';
 
   final String id;
+  final String? listingId;
 
   @override
   State<ConversationScreen> createState() => _ConversationScreenState();
@@ -85,6 +90,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   StreamSubscription<bool>? _typing;
   Timer? _typingIdle;
   Timer? _typingClear;
+  late String _conversationId = widget.id;
   String _title = '';
   String? _listingId;
   Ad? _listingPreview;
@@ -134,7 +140,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   @override
   void dispose() {
-    _inbox?.conversationClosed(widget.id);
+    if (_conversationId.isNotEmpty) {
+      _inbox?.conversationClosed(_conversationId);
+    }
     _typingIdle?.cancel();
     _typingClear?.cancel();
     _controller.removeListener(_onDraft);
@@ -179,15 +187,40 @@ class _ConversationScreenState extends State<ConversationScreen> {
       return;
     }
     final chat = AppScope.of(context).chatRepository;
+    final listingId = widget.listingId?.trim() ?? '';
+    if (_conversationId.isEmpty && listingId.isNotEmpty) {
+      try {
+        _conversationId = await chat.startListingChat(listingId);
+      } catch (error) {
+        if (!mounted) return;
+        final failure = error is ChatFailure ? error : ChatFailure('$error');
+        setState(() {
+          _loading = false;
+          _error = failure.unavailable
+              ? context.l10n.listingChatUnavailable
+              : context.l10n.listingChatFailed;
+        });
+        return;
+      }
+      if (!mounted) return;
+    }
+    if (_conversationId.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = context.l10n.listingChatFailed;
+      });
+      return;
+    }
     _subscription ??= chat
-        .watchMessages(widget.id)
+        .watchMessages(_conversationId)
         .listen(_add, onError: (_) {});
-    _receipts ??= chat.watchReceipts(widget.id).listen((receipt) {
+    _receipts ??= chat.watchReceipts(_conversationId).listen((receipt) {
       _receiptLive = true;
       if (mounted) setState(() => _receipt = receipt);
     }, onError: (_) {});
     _typing ??= chat
-        .watchTyping(widget.id)
+        .watchTyping(_conversationId)
         .listen(
           _showTyping,
           onError: (_) {
@@ -198,13 +231,23 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _loadPresence();
     }, onError: (_) {});
     try {
-      final summary = await chat.fetchConversation(widget.id);
-      var messages = await chat.fetchMessages(widget.id);
-      final receipt = await chat.fetchReceipts(widget.id);
-      String? supportId;
-      try {
-        supportId = await chat.supportRecipientId();
-      } catch (_) {}
+      final supportIdFuture = () async {
+        try {
+          return await chat.supportRecipientId();
+        } catch (_) {
+          return null;
+        }
+      }();
+      final opened = await Future.wait<Object?>([
+        chat.fetchConversation(_conversationId),
+        chat.fetchMessages(_conversationId),
+        chat.fetchReceipts(_conversationId),
+        supportIdFuture,
+      ]);
+      final summary = opened[0]! as ChatSummary;
+      var messages = opened[1]! as List<ChatMessage>;
+      final receipt = opened[2]! as ChatReceipt;
+      final supportId = opened[3] as String?;
       final live = isLiveSupportConversation(summary, supportId);
       final agent = isSupportAgentThread(summary, auth.account?.id, supportId);
       var hasMore = messages.length >= 40;
@@ -217,7 +260,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           summary.supportResolved ||
           messages.any((message) => message.body == liveSupportResolvedNotice);
       if (!mounted) return;
-      _inbox?.conversationOpened(widget.id);
+      _inbox?.conversationOpened(_conversationId);
       setState(() {
         _title = summary.title;
         _listingId = summary.listingId;
@@ -238,10 +281,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _loading = false;
         _error = null;
       });
-      await _markNoticesRead();
-      await _loadListing(summary.listingId);
-      await _loadPresence();
-      await _loadBlock();
+      await Future.wait([
+        _markNoticesRead(),
+        _loadListing(summary.listingId),
+        _loadPresence(),
+        _loadBlock(),
+      ]);
       _watchPeer();
     } catch (error) {
       if (!mounted) return;
@@ -278,7 +323,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       guard++;
       final oldest = messages.first;
       final older = await chat.fetchMessages(
-        widget.id,
+        _conversationId,
         before: oldest.createdAt,
         beforeId: oldest.id,
       );
@@ -298,7 +343,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final oldest = _messages.first;
     try {
       final older = await AppScope.of(context).chatRepository.fetchMessages(
-        widget.id,
+        _conversationId,
         before: oldest.createdAt,
         beforeId: oldest.id,
       );
@@ -316,7 +361,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     try {
       await AppScope.of(context).accountRepository.markNotificationsForEntity(
         entityType: 'conversation',
-        entityId: widget.id,
+        entityId: _conversationId,
       );
       if (mounted) await UnreadScope.of(context).refresh();
     } catch (_) {}
@@ -404,16 +449,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final chat = _chat;
     if (chat == null) return;
     final typing = _controller.text.trim().isNotEmpty;
-    chat.setTyping(conversationId: widget.id, typing: typing);
+    chat.setTyping(conversationId: _conversationId, typing: typing);
     _typingIdle?.cancel();
     if (!typing) return;
     _typingIdle = Timer(const Duration(seconds: 2), () {
-      chat.setTyping(conversationId: widget.id, typing: false);
+      chat.setTyping(conversationId: _conversationId, typing: false);
     });
   }
 
   void _stopTyping() {
-    _chat?.setTyping(conversationId: widget.id, typing: false);
+    _chat?.setTyping(conversationId: _conversationId, typing: false);
   }
 
   void _add(ChatMessage message) {
@@ -463,7 +508,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _messagingClosed = true;
       }
     });
-    if (!message.mine) _inbox?.conversationOpened(widget.id);
+    if (!message.mine) _inbox?.conversationOpened(_conversationId);
     if (!awayFromLatest) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_history.hasClients) return;
@@ -495,7 +540,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       body: text,
       createdAt: DateTime.now(),
       mine: true,
-      conversationId: widget.id,
+      conversationId: _conversationId,
       clientMessageId: clientId,
       status: ChatSendStatus.pending,
     );
@@ -503,7 +548,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     _stopTyping();
     _add(pending);
     _inbox?.noteOutgoing(
-      conversationId: widget.id,
+      conversationId: _conversationId,
       preview: text,
       at: pending.createdAt,
       title: _title,
@@ -523,7 +568,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     setState(() => _sending = true);
     try {
       final message = await AppScope.of(context).chatRepository.sendText(
-        conversationId: widget.id,
+        conversationId: _conversationId,
         body: body,
         clientMessageId: clientId,
       );
@@ -537,7 +582,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         ),
       );
       _inbox?.noteOutgoing(
-        conversationId: widget.id,
+        conversationId: _conversationId,
         preview: message.body,
         at: message.createdAt,
         title: _title,
@@ -569,7 +614,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     setState(() => _sending = true);
     try {
       final message = await AppScope.of(context).chatRepository.sendText(
-        conversationId: widget.id,
+        conversationId: _conversationId,
         body: pending.body,
         clientMessageId: pending.clientMessageId,
       );
@@ -581,7 +626,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         ),
       );
       _inbox?.noteOutgoing(
-        conversationId: widget.id,
+        conversationId: _conversationId,
         preview: message.body,
         at: message.createdAt,
         title: _title,
@@ -618,7 +663,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if (!confirmed || !mounted) return;
     final inbox = _inbox;
     if (inbox == null) return;
-    final removed = await inbox.deleteConversation(widget.id);
+    final removed = await inbox.deleteConversation(_conversationId);
     if (!mounted) return;
     if (!removed) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -693,7 +738,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     try {
       final message = await AppScope.of(
         context,
-      ).chatRepository.closeSupportConversation(widget.id);
+      ).chatRepository.closeSupportConversation(_conversationId);
       if (!mounted) return;
       setState(() {
         _supportResolved = true;

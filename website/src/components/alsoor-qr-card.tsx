@@ -48,7 +48,7 @@ export function AlsoorQrCard({
       context.drawImage(icon, x, y, badge, badge);
       context.restore();
     };
-    icon.src = "/alsoor-icon.png";
+    icon.src = "/alsoor-sale-icon.png";
     context.fillStyle = "#004F9F";
     context.font = "600 28px sans-serif";
     context.textAlign = "center";

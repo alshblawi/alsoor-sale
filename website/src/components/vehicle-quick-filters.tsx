@@ -114,8 +114,13 @@ export function VehicleListingSort({
           onChange={(event) => event.currentTarget.form?.requestSubmit()}
         >
           <option value="newest">{copy.sortNewest}</option>
+          <option value="oldest">{copy.sortOldest}</option>
           <option value="price_asc">{copy.sortPriceAsc}</option>
           <option value="price_desc">{copy.sortPriceDesc}</option>
+          <option value="year_desc">{copy.sortYearNewest}</option>
+          <option value="year_asc">{copy.sortYearOldest}</option>
+          <option value="mileage_asc">{copy.sortMileageLow}</option>
+          <option value="mileage_desc">{copy.sortMileageHigh}</option>
         </select>
       </label>
     </form>

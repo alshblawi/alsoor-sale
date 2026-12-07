@@ -69,9 +69,14 @@ export function SearchFilters({
         <span>{copy.sort}</span>
         <select name="sort" defaultValue={sort || (query ? "relevance" : "newest")} className="field">
           <option value="newest">{copy.sortNewest}</option>
+          <option value="oldest">{copy.sortOldest}</option>
           <option value="relevance">{copy.sortRelevance}</option>
           <option value="price_asc">{copy.sortPriceAsc}</option>
           <option value="price_desc">{copy.sortPriceDesc}</option>
+          <option value="year_desc">{copy.sortYearNewest}</option>
+          <option value="year_asc">{copy.sortYearOldest}</option>
+          <option value="mileage_asc">{copy.sortMileageLow}</option>
+          <option value="mileage_desc">{copy.sortMileageHigh}</option>
         </select>
       </label>
       )}

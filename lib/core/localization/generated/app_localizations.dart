@@ -4535,7 +4535,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminBannerSize.
   ///
   /// In en, this message translates to:
-  /// **'Use a 1200 × 400 px image. Every slide is cropped to 3:1.'**
+  /// **'Use a 1200 × 400 px image (standard) or 2400 × 800 px (high-res). Keep a 3:1 aspect ratio. Other ratios are letterboxed with contain — they are never cropped or stretched.'**
   String get adminBannerSize;
 
   /// No description provided for @adminBannerLinkHelp.

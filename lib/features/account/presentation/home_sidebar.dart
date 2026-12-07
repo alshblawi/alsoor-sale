@@ -127,7 +127,9 @@ class _SidebarPanel extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Expanded(child: BrandWordmark(fontSize: 24)),
+                            const Expanded(
+                              child: BrandWordmark(fontSize: 24, prominent: true),
+                            ),
                             IconButton(
                               key: const Key('menu-close'),
                               tooltip: l10n.menuClose,

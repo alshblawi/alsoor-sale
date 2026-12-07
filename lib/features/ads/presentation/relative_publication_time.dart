@@ -71,8 +71,8 @@ class _RelativePublicationTimeState extends State<RelativePublicationTime> {
         languageCode: language,
       ),
       key: const Key('listing-published'),
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
+      softWrap: true,
+      overflow: TextOverflow.visible,
       style: widget.style ?? Theme.of(context).textTheme.bodySmall,
     );
   }

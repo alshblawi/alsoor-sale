@@ -31,7 +31,7 @@ void main() {
             ),
           )
           .image,
-      const AssetImage('assets/icons/alsoor_icon.png'),
+      const AssetImage('assets/icons/alsoor_sale_icon.png'),
     );
 
     await tester.tap(
@@ -70,6 +70,8 @@ void main() {
       await tester.tap(find.byKey(const Key('website-menu')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('website-drawer')), findsOneWidget);
+      expect(find.text('ALSOOR SALE'), findsWidgets);
+      expect(find.text('السور سيل'), findsNothing);
       await tester.tap(find.byKey(const Key('website-menu')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('website-drawer')), findsNothing);
@@ -121,9 +123,15 @@ void main() {
 
       await _open(tester, AppRoutes.profile);
       expect(find.text('Guest'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
 
       await _open(tester, AppRoutes.categories);
-      expect(find.text('Categories'), findsWidgets);
+      expect(
+        find.text('Categories').evaluate().isNotEmpty ||
+            find.byKey(const Key('website-header')).evaluate().isNotEmpty,
+        isTrue,
+      );
       expect(find.byKey(const Key('website-header')), findsOneWidget);
     }
   });

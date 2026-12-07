@@ -78,11 +78,15 @@ class _HeicListingPhotoState extends State<HeicListingPhoto> {
   Widget build(BuildContext context) {
     final preview = _preview;
     if (preview != null) {
-      return Image.memory(
-        preview,
-        fit: widget.fit,
-        gaplessPlayback: true,
-        errorBuilder: (_, _, _) => widget.fallback,
+      return SizedBox.expand(
+        child: Image.memory(
+          preview,
+          fit: widget.fit,
+          width: double.infinity,
+          height: double.infinity,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => widget.fallback,
+        ),
       );
     }
     if (_failed) return widget.fallback;

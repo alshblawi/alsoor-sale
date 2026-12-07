@@ -28,7 +28,7 @@ void main() {
     preferences = await SharedPreferences.getInstance();
   });
 
-  testWidgets('a slide keeps a 2.76:1 frame and the phone line is gone', (
+  testWidgets('a slide keeps a 3:1 frame and the phone line is gone', (
     tester,
   ) async {
     await _pump(tester, preferences: preferences, banners: [_banner('one')]);
@@ -36,7 +36,33 @@ void main() {
     expect(find.text('69663320'), findsNothing);
     expect(find.byKey(const Key('advertising-space')), findsNothing);
     final frame = tester.getSize(find.byKey(const Key('advertising-frame')));
-    expect(frame.width / frame.height, closeTo(2.76, 0.08));
+    expect(frame.width / frame.height, closeTo(3.0, 0.08));
+  });
+
+  testWidgets('multi-banner peeks use 2/3 viewport and stay equal in light/dark', (
+    tester,
+  ) async {
+    Future<Rect> pumpTheme(ThemeData theme) async {
+      await _pump(
+        tester,
+        preferences: preferences,
+        banners: [_banner('one'), _banner('two'), _banner('three')],
+        theme: theme,
+      );
+      await tester.pumpAndSettle();
+      final pageView = tester.widget<PageView>(
+        find.byKey(const Key('advertising-slider')),
+      );
+      expect(pageView.controller?.viewportFraction, closeTo(2 / 3, 0.001));
+      return tester.getRect(find.byKey(const Key('advertising-frame')));
+    }
+
+    final light = await pumpTheme(AppTheme.light(const Locale('en')));
+    final dark = await pumpTheme(AppTheme.dark(const Locale('en')));
+    expect(dark.width, closeTo(light.width, 0.5));
+    expect(dark.height, closeTo(light.height, 0.5));
+    expect(dark.left, closeTo(light.left, 0.5));
+    expect(light.width / light.height, closeTo(3.0, 0.08));
   });
 
   testWidgets('no active banners hides the carousel', (tester) async {
@@ -301,12 +327,13 @@ Future<void> _pump(
   Duration? interval,
   ListingsRefresh? refresh,
   BannerRepository? repository,
+  ThemeData? theme,
 }) async {
   final auth = AuthController(const UnconfiguredAuthRepository());
   addTearDown(auth.dispose);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light(const Locale('en')),
+      theme: theme ?? AppTheme.light(const Locale('en')),
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

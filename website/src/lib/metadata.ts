@@ -75,7 +75,7 @@ function previewImage(input: {
     };
   }
   if (input.listing) return null;
-  return { url: "/alsoor-share.png", width: 1254, height: 1254, alt: SITE_NAME };
+  return { url: "/alsoor-sale-icon.png", width: 1254, height: 1254, alt: SITE_NAME };
 }
 
 export const homeMetadata = publicMetadata({

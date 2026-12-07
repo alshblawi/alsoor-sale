@@ -332,15 +332,23 @@ Widget _cardDetails(
       Expanded(
         child: LayoutBuilder(
           builder: (context, constraints) {
+            // Scale title + footer together so a wrapping place/time
+            // line never overflows the fixed home-card footer height.
             return FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.topStart,
-              child: SizedBox(width: constraints.maxWidth, child: top),
+              child: SizedBox(
+                width: constraints.maxWidth,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [top, bottom],
+                ),
+              ),
             );
           },
         ),
       ),
-      bottom,
     ],
   );
 }
@@ -696,7 +704,7 @@ class SoldRibbon extends StatelessWidget {
 class _ListingLogoFallback extends StatelessWidget {
   const _ListingLogoFallback();
 
-  static const asset = 'assets/icons/alsoor_icon.png';
+  static const asset = 'assets/icons/alsoor_sale_icon.png';
 
   @override
   Widget build(BuildContext context) {
@@ -735,28 +743,25 @@ class _ListingPlaceAndTime extends StatelessWidget {
       style: style,
     );
     if (city.isEmpty) return time;
-    final separator = Text(
-      '|',
-      key: const Key('listing-card-meta-separator'),
-      style: style,
-    );
-    return Row(
+    // Wrap so a long relative label ("قبل أسبوعين") is never ellipsized;
+    // city and time may sit on separate lines when the card is narrow.
+    return Wrap(
       key: const Key('listing-card-meta'),
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 5,
+      runSpacing: 2,
       children: [
-        Flexible(
-          flex: 2,
-          child: Text(
-            city,
-            key: const Key('listing-card-city'),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: style,
-          ),
+        Text(
+          city,
+          key: const Key('listing-card-city'),
+          style: style,
         ),
-        const SizedBox(width: 5),
-        separator,
-        const SizedBox(width: 5),
-        Flexible(child: time),
+        Text(
+          '|',
+          key: const Key('listing-card-meta-separator'),
+          style: style,
+        ),
+        time,
       ],
     );
   }

@@ -190,7 +190,10 @@ class _BannerEditorState extends State<BannerEditor> {
                 aspectRatio: AdvertisingBannerSection.aspectRatio,
                 child: ClipRRect(
                   borderRadius: AppRadii.lgAll,
-                  child: Image.memory(_bytes!, fit: BoxFit.cover),
+                  child: ColoredBox(
+                    color: context.palette.silver50,
+                    child: Image.memory(_bytes!, fit: BoxFit.contain),
+                  ),
                 ),
               ),
             ],

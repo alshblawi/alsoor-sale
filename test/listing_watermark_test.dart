@@ -90,7 +90,7 @@ void main() {
 
     await pump(
       tester,
-      const ListingMediaSlider(imageUrls: [photo], fallbackEmoji: '🚗'),
+      const ListingMediaSlider(imageUrls: [photo]),
     );
     await tester.pump();
 

@@ -106,7 +106,7 @@ class _WebsiteQrCardState extends State<WebsiteQrCard> {
                                 color: Color(0xFF004F9F),
                               ),
                               embeddedImage: const AssetImage(
-                                'assets/icons/alsoor_icon.png',
+                                'assets/icons/alsoor_sale_icon.png',
                               ),
                               embeddedImageStyle: const QrEmbeddedImageStyle(
                                 size: Size(46, 46),

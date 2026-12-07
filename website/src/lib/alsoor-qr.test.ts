@@ -16,7 +16,7 @@ function decode(png: PNG) {
 }
 
 function stampIcon(png: PNG, rendered: ReturnType<typeof renderAlsoorQr>) {
-  const icon = PNG.sync.read(readFileSync(new URL("../../public/alsoor-icon.png", import.meta.url)));
+  const icon = PNG.sync.read(readFileSync(new URL("../../public/alsoor-sale-icon.png", import.meta.url)));
   const { badge, origin } = alsoorQrBadge(rendered.modules, rendered.cell, rendered.quiet);
   for (let y = 0; y < badge; y += 1) {
     for (let x = 0; x < badge; x += 1) {

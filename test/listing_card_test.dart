@@ -322,7 +322,7 @@ void main() {
       ).where((name) => name.startsWith('assets/categories/')),
       isEmpty,
     );
-    expect(_assetNames(tester), contains('assets/icons/alsoor_icon.png'));
+    expect(_assetNames(tester), contains('assets/icons/alsoor_sale_icon.png'));
   });
 }
 
