@@ -17,12 +17,14 @@ export function ListingCardLink({
   priority = false,
   sizes,
   showFavorite = true,
+  horizontal = false,
 }: {
   listing: ListingCard;
   locale: Locale;
   priority?: boolean;
   sizes: string;
   showFavorite?: boolean;
+  horizontal?: boolean;
 }) {
   const copy = t(locale);
   const vehicle = isVehicleSlug(listing.categorySlug);
@@ -45,8 +47,8 @@ export function ListingCardLink({
   const place = [city, age].filter(Boolean).join(" | ");
   return (
     <article className="listing-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow)]">
-    <Link href={`/listings/${listing.id}`} className="flex h-full flex-col">
-      <span className="relative block aspect-[1.15] overflow-hidden bg-[var(--media)]">
+    <Link href={`/listings/${listing.id}`} className={`flex h-full ${horizontal ? "items-center pe-9" : "flex-col"}`}>
+      <span className={`relative block aspect-[1.15] overflow-hidden bg-[var(--media)] ${horizontal ? "w-[38%] max-w-[190px] shrink-0 rounded-[17px] m-1" : ""}`}>
         <ListingImage
           src={listing.imageUrl}
           alt=""
@@ -80,7 +82,7 @@ export function ListingCardLink({
               </span>
             ) : null}
             <span className="mb-2 block border-t border-line" />
-            <span dir="ltr" className="flex items-end justify-between gap-2">
+            <span dir="ltr" className={`flex gap-1 ${horizontal ? "flex-col items-start sm:flex-row sm:items-end sm:justify-between" : "items-end justify-between gap-2"}`}>
               {photoOnly ? <span /> : (
                 <span className="min-w-0 truncate text-[22px] font-extrabold leading-none text-foreground">{priceLabel}</span>
               )}
@@ -140,15 +142,18 @@ export function ListingGrid({
 export function ListingStack({
   listings,
   locale,
+  priorityCount = 0,
 }: {
   listings: ListingCard[];
   locale: Locale;
+  priorityCount?: number;
 }) {
+  if (listings.length === 0) return <ListingGrid listings={listings} locale={locale} />;
   return (
     <ul className="space-y-3">
-      {listings.map((listing) => (
+      {listings.map((listing, index) => (
         <li key={listing.id} className="min-w-0">
-          <ListingCardLink listing={listing} locale={locale} sizes="(max-width: 768px) 100vw, 720px" />
+          <ListingCardLink listing={listing} locale={locale} horizontal priority={index < priorityCount} sizes="(max-width: 500px) 35vw, 190px" />
         </li>
       ))}
     </ul>

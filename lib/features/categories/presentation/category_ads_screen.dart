@@ -64,7 +64,7 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
   BrowseCriteria _browse = BrowseCriteria.empty;
   String _sort = 'newest';
   late String _query = widget.query.trim();
-  var _list = false;
+  var _list = true;
   var _hasMore = false;
   var _loadingMore = false;
   ListingsRefresh? _refresh;
@@ -202,7 +202,8 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
     if (allowed.isEmpty) return ads;
     return [
       for (final ad in ads)
-        if (allowed.contains(ad.subcategorySlug) || allowed.contains(ad.category.slug))
+        if (allowed.contains(ad.subcategorySlug) ||
+            allowed.contains(ad.category.slug))
           ad,
     ];
   }
@@ -420,9 +421,9 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
                 final shown = snapshot.data ?? _shown;
                 if (shown == null &&
                     snapshot.connectionState != ConnectionState.done) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 48),
-                    child: _CategorySkeleton(),
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 48),
+                    child: _CategorySkeleton(asList: _list),
                   );
                 }
                 if (snapshot.hasError && shown == null) {
@@ -509,6 +510,7 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
                     itemBuilder: (context, index) => AdCard(
                       ad: ads[index],
                       width: double.infinity,
+                      horizontal: _list,
                       onTap: () =>
                           context.push(AppRoutes.listingPath(ads[index].id)),
                     ),
@@ -554,18 +556,24 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
 }
 
 class _CategorySkeleton extends StatelessWidget {
-  const _CategorySkeleton();
+  const _CategorySkeleton({required this.asList});
+
+  final bool asList;
 
   @override
   Widget build(BuildContext context) {
     return AdaptiveListingGrid(
+      asList: asList,
       padding: const EdgeInsets.all(AppSpacing.md),
       preservePhoneGrid: WebsiteChrome.isEnabled(context),
       itemCount: 4,
-      itemBuilder: (context, index) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: AppRadii.lgAll,
+      itemBuilder: (context, index) => SizedBox(
+        height: asList ? 120 : null,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: AppRadii.lgAll,
+          ),
         ),
       ),
     );

@@ -17,7 +17,7 @@ class BrowsePreferences {
 
   String get _scope => 'browse.$accountId';
 
-  bool get listView => _preferences.getBool('$_scope.list') ?? false;
+  bool get listView => _preferences.getBool('$_scope.list') ?? true;
 
   Future<void> setListView(bool value) =>
       _preferences.setBool('$_scope.list', value);

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/json-ld";
 import { CategoryGrid } from "@/components/category-grid";
 import { CategoryIconFrame } from "@/components/category-photo";
-import { ListingGrid } from "@/components/listing-card";
+import { ListingStack } from "@/components/listing-card";
 import { CarBusinessSection } from "@/components/car-business-section";
 import { CategoryNav } from "@/components/site-chrome";
 import { StoreDirectory } from "@/components/digital-store";
@@ -280,7 +280,7 @@ export default async function CategoryPage({
           )}
         </div>
       ) : null}
-      {showCards ? null : error ? <p role="alert" className="text-sm text-[var(--danger)]">{errorText(locale, error)} <a className="font-bold underline" href={`/categories/${slug}`}>{t(locale).retry}</a></p> : <ListingGrid listings={listings} locale={locale} priorityCount={2} />}
+      {showCards ? null : error ? <p role="alert" className="text-sm text-[var(--danger)]">{errorText(locale, error)} <a className="font-bold underline" href={`/categories/${slug}`}>{t(locale).retry}</a></p> : <ListingStack listings={listings} locale={locale} priorityCount={2} />}
     </section>
   );
 }

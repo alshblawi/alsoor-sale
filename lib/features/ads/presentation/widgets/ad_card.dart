@@ -50,6 +50,7 @@ class AdCard extends StatelessWidget {
     this.compact = false,
     this.frameColor,
     this.showFavorite = false,
+    this.horizontal = false,
   });
 
   final Ad ad;
@@ -65,6 +66,7 @@ class AdCard extends StatelessWidget {
 
   /// Heart that saves the listing for the signed-in user.
   final bool showFavorite;
+  final bool horizontal;
 
   @override
   Widget build(BuildContext context) {
@@ -132,69 +134,76 @@ class AdCard extends StatelessWidget {
                   compact: compact,
                   gap: gap,
                   caption: caption,
-                  bounded: cardConstraints.maxHeight.isFinite,
+                  bounded: !horizontal && cardConstraints.maxHeight.isFinite,
                 ),
               );
+              final photo = AspectRatio(
+                aspectRatio: premium
+                    ? listingCardPremiumImageAspect
+                    : compact
+                    ? listingCardCompactImageAspect
+                    : listingCardImageAspect,
+                child: Padding(
+                  padding: const EdgeInsets.all(_photoInset),
+                  child: ClipRRect(
+                    key: const Key('listing-card-photo-clip'),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(
+                        AppRadii.lg - _frameWidth - _photoInset,
+                      ),
+                      bottom: Radius.circular(AppSpacing.xs),
+                    ),
+                    clipBehavior: Clip.antiAliasWithSaveLayer,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final laidOut = constraints.maxWidth;
+                        final logical = laidOut.isFinite && laidOut > 0
+                            ? laidOut
+                            : width;
+                        final image = ad.imageUrl;
+                        const fallback = _ListingLogoFallback();
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (image == null)
+                              fallback
+                            else
+                              NetworkListingImage(
+                                url: image,
+                                cacheWidth: listingCacheWidth(context, logical),
+                                filterQuality: FilterQuality.low,
+                                fallback: fallback,
+                                deferFallback: true,
+                              ),
+                            if (ad.sold) const SoldRibbon(),
+                            if (showFavorite)
+                              PositionedDirectional(
+                                bottom: 8,
+                                end: 8,
+                                child: ListingFavoriteButton(listingId: ad.id),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+              if (horizontal) {
+                return Row(
+                  children: [
+                    SizedBox(
+                      width: (cardConstraints.maxWidth * .36).clamp(0.0, 190.0),
+                      child: photo,
+                    ),
+                    Expanded(child: footer),
+                  ],
+                );
+              }
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  AspectRatio(
-                    aspectRatio: premium
-                        ? listingCardPremiumImageAspect
-                        : compact
-                        ? listingCardCompactImageAspect
-                        : listingCardImageAspect,
-                    child: Padding(
-                      padding: const EdgeInsets.all(_photoInset),
-                      child: ClipRRect(
-                        key: const Key('listing-card-photo-clip'),
-                        borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(
-                            AppRadii.lg - _frameWidth - _photoInset,
-                          ),
-                          bottom: Radius.circular(AppSpacing.xs),
-                        ),
-                        clipBehavior: Clip.antiAliasWithSaveLayer,
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            final laidOut = constraints.maxWidth;
-                            final logical = laidOut.isFinite && laidOut > 0
-                                ? laidOut
-                                : width;
-                            final image = ad.imageUrl;
-                            const fallback = _ListingLogoFallback();
-                            return Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                if (image == null)
-                                  fallback
-                                else
-                                  NetworkListingImage(
-                                    url: image,
-                                    cacheWidth: listingCacheWidth(
-                                      context,
-                                      logical,
-                                    ),
-                                    filterQuality: FilterQuality.low,
-                                    fallback: fallback,
-                                    deferFallback: true,
-                                  ),
-                                if (ad.sold) const SoldRibbon(),
-                                if (showFavorite)
-                                  PositionedDirectional(
-                                    bottom: 8,
-                                    end: 8,
-                                    child: ListingFavoriteButton(
-                                      listingId: ad.id,
-                                    ),
-                                  ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
+                  photo,
                   if (cardConstraints.maxHeight.isFinite)
                     Expanded(child: footer)
                   else

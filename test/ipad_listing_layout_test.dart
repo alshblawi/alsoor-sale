@@ -55,33 +55,31 @@ void main() {
         initialLocation: AppRoutes.categoryFeed(category.slug),
       );
       expect(find.byType(CategoryAdsScreen), findsOneWidget);
-      expect(find.byKey(const Key('tablet-listing-grid')), findsOneWidget);
+      expect(find.byKey(const Key('listing-list-view')), findsOneWidget);
       expect(find.byKey(const Key('sold-ribbon')), findsWidgets);
       expect(tester.takeException(), isNull);
 
       final card = tester.getSize(find.byType(AdCard).first);
-      expect(card.width, inInclusiveRange(180, 320));
-      expect(card.height, greaterThan(card.width * 3 / 4));
-      expect(card.height, lessThan(card.width * 3 / 4 + 160));
+      expect(card.width, greaterThan(portrait.width * .85));
+      expect(card.height, lessThan(card.width / 2));
     }
   });
 
-  testWidgets('iPad landscape category cards fit side by side', (
-    tester,
-  ) async {
+  testWidgets('iPad landscape category cards stack vertically', (tester) async {
     await pumpApp(
       tester,
       size: landscape,
       adsRepository: ads,
       initialLocation: AppRoutes.categoryFeed(AdCategory.realEstate.slug),
     );
-    expect(find.byKey(const Key('tablet-listing-grid')), findsOneWidget);
+    expect(find.byKey(const Key('listing-list-view')), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     final first = tester.getRect(find.byType(AdCard).at(0));
     final second = tester.getRect(find.byType(AdCard).at(1));
     expect(first.height, closeTo(second.height, 1));
-    expect((first.top - second.top).abs(), lessThan(1));
+    expect(first.left, closeTo(second.left, 1));
+    expect(second.top, greaterThan(first.bottom));
   });
 
   testWidgets('iPad home centers a compact banner and a fitted grid', (
@@ -116,7 +114,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a phone keeps the existing card height and banner width', (
+  testWidgets('a phone defaults to rows and can switch to the grid', (
     tester,
   ) async {
     await pumpApp(
@@ -125,6 +123,15 @@ void main() {
       adsRepository: ads,
       initialLocation: AppRoutes.vehicleFeed(),
     );
+    expect(find.byKey(const Key('listing-list-view')), findsOneWidget);
+    final row = tester.getRect(find.byType(AdCard).first);
+    final photo = tester.getRect(
+      find.byKey(const Key('listing-card-photo-clip')).first,
+    );
+    expect(row.width, greaterThan(phone.width * .85));
+    expect(photo.width, lessThan(row.width / 2));
+    await tester.tap(find.byKey(const Key('listing-view-toggle')));
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('phone-listing-grid')), findsOneWidget);
     expect(find.byKey(const Key('tablet-listing-grid')), findsNothing);
     expect(
