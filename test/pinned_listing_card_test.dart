@@ -36,6 +36,7 @@ void main() {
     required ThemeData theme,
     required Locale locale,
     Size size = const Size(390, 844),
+    bool horizontal = false,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -48,15 +49,47 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: AdaptiveListingGrid(
+            asList: horizontal,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             itemCount: 1,
             itemBuilder: (context, index) =>
-                AdCard(ad: ad, width: double.infinity),
+                AdCard(ad: ad, width: double.infinity, horizontal: horizontal),
           ),
         ),
       ),
     );
   }
+
+  testWidgets('category row keeps the title fixed and pins at top left', (
+    tester,
+  ) async {
+    final title = find.byKey(const Key('listing-card-title'));
+    final pin = find.byKey(const Key('pinned-listing'));
+    for (final locale in const [Locale('ar'), Locale('en')]) {
+      await pumpCard(
+        tester,
+        ad: plain,
+        theme: AppTheme.light(),
+        locale: locale,
+        horizontal: true,
+      );
+      final plainTitle = tester.getRect(title);
+      expect(pin, findsNothing);
+
+      await pumpCard(
+        tester,
+        ad: pinned,
+        theme: AppTheme.light(),
+        locale: locale,
+        horizontal: true,
+      );
+      final card = tester.getRect(find.byType(AdCard));
+      expect(tester.getRect(title), plainTitle);
+      expect(plainTitle.top - card.top, lessThan(16));
+      expect(tester.getRect(pin).left - card.left, lessThan(16));
+      expect(tester.getRect(pin).top - card.top, lessThan(16));
+    }
+  });
 
   testWidgets('a pinned card is red and an ordinary card is unchanged', (
     tester,

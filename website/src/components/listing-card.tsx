@@ -69,16 +69,16 @@ export function ListingCardLink({
         ) : null}
       </span>
       {vehicle ? (
-        <span className="flex min-w-0 flex-1 flex-col px-3 py-2.5 text-start">
-          {listing.pinned ? (
+        <span className={`flex min-w-0 flex-1 flex-col px-3 py-2.5 text-start ${horizontal ? "self-stretch" : ""}`}>
+          {listing.pinned && !horizontal ? (
             <span className="mb-1 text-[12px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
           ) : null}
           <span className="line-clamp-2 break-words text-lg font-extrabold leading-6 text-foreground">{listing.title}</span>
           <span className="mt-auto pt-2">
             {year || mileage ? (
-              <span className="mb-0.5 flex items-center gap-2 whitespace-nowrap text-sm font-bold text-foreground">
-                {year ? <span className="inline-flex shrink-0 items-center gap-1"><CalendarIcon />{year}</span> : null}
-                {mileage ? <span className="inline-flex min-w-0 items-center gap-1"><SpeedIcon /><span className="truncate">{mileage}</span></span> : null}
+              <span className="mb-0.5 flex items-center gap-2 whitespace-nowrap text-sm font-bold leading-5 text-foreground">
+                {year ? <span className="inline-flex h-5 shrink-0 items-center gap-1"><CalendarIcon /><span>{year}</span></span> : null}
+                {mileage ? <span className="inline-flex h-5 min-w-0 items-center gap-1"><SpeedIcon /><span className="truncate">{mileage}</span></span> : null}
               </span>
             ) : null}
             <span className="mb-2 block border-t border-line" />
@@ -93,8 +93,8 @@ export function ListingCardLink({
           </span>
         </span>
       ) : (
-        <span className="flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5 text-start">
-          {listing.pinned ? (
+        <span className={`flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5 text-start ${horizontal ? "self-stretch" : ""}`}>
+          {listing.pinned && !horizontal ? (
             <span className="text-[11px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
           ) : null}
           <span className="line-clamp-2 break-words text-base font-semibold leading-5 text-foreground">{listing.title}</span>
@@ -105,6 +105,14 @@ export function ListingCardLink({
         </span>
       )}
     </Link>
+    {horizontal && listing.pinned ? (
+      <span className="pointer-events-none absolute left-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-surface text-[#D32F2F]" title={copy.pinnedBadge}>
+        <span className="sr-only">{copy.pinnedBadge}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="currentColor">
+          <path d="M9 3h6l-.7 6 2.7 3v2h-4v6l-1 2-1-2v-6H7v-2l2.7-3L9 3z" />
+        </svg>
+      </span>
+    ) : null}
     {showFavorite ? <FavoriteButton listingId={listing.id} label={copy.favorites} /> : null}
     </article>
   );
@@ -222,8 +230,8 @@ function CalendarIcon() {
 function SpeedIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-4 w-4 shrink-0">
-      <path d="M5 16a7 7 0 1 1 14 0" />
-      <path d="M12 16l4-4" />
+      <path d="M4 18a8 8 0 1 1 16 0H4Z" />
+      <path d="M12 15l4-4" />
     </svg>
   );
 }

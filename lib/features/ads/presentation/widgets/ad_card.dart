@@ -135,6 +135,7 @@ class AdCard extends StatelessWidget {
                   gap: gap,
                   caption: caption,
                   bounded: !horizontal && cardConstraints.maxHeight.isFinite,
+                  showInlinePin: !horizontal,
                 ),
               );
               final photo = Padding(
@@ -201,11 +202,16 @@ class AdCard extends StatelessWidget {
                 return Stack(
                   children: [
                     Padding(
-                      padding: EdgeInsetsDirectional.only(start: photoWidth),
+                      padding: EdgeInsetsDirectional.only(
+                        start: photoWidth,
+                        end: Directionality.of(context) == TextDirection.rtl
+                            ? AppSpacing.lg
+                            : 0,
+                      ),
                       child: ConstrainedBox(
                         constraints: BoxConstraints(minHeight: 132),
                         child: Align(
-                          alignment: AlignmentDirectional.centerStart,
+                          alignment: AlignmentDirectional.topStart,
                           child: footer,
                         ),
                       ),
@@ -217,6 +223,27 @@ class AdCard extends StatelessWidget {
                       width: photoWidth,
                       child: photo,
                     ),
+                    if (ad.pinned)
+                      Positioned(
+                        left: 6,
+                        top: 6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: context.palette.surface,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Padding(
+                            padding: EdgeInsets.all(3),
+                            child: Icon(
+                              Icons.push_pin,
+                              key: Key('pinned-listing'),
+                              semanticLabel: 'مثبت',
+                              color: pinnedListingRed,
+                              size: 14,
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
                 );
               }
@@ -256,6 +283,7 @@ Widget _cardDetails(
   required double gap,
   required String? caption,
   required bool bounded,
+  required bool showInlinePin,
 }) {
   final vehicle = ad.category == AdCategory.vehicles;
   final top = _cardTop(
@@ -277,17 +305,20 @@ Widget _cardDetails(
     price: price,
     vehicle: vehicle,
   );
-  final pin = _pinSlot(ad, compact: compact);
   if (!bounded) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [pin, top, bottom],
+      children: [
+        if (showInlinePin) _pinSlot(ad, compact: compact),
+        top,
+        bottom,
+      ],
     );
   }
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      pin,
+      if (showInlinePin) _pinSlot(ad, compact: compact),
       Expanded(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -513,6 +544,7 @@ class _VehicleFacts extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (year.isNotEmpty)
             _Fact(
@@ -552,10 +584,17 @@ class _Fact extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Icon(icon, size: 16, color: color),
         const SizedBox(width: 4),
-        Text(label, maxLines: 1, softWrap: false, style: style),
+        Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          style: style,
+          strutStyle: StrutStyle.fromTextStyle(style, forceStrutHeight: true),
+        ),
       ],
     );
   }
