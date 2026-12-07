@@ -4,6 +4,7 @@ import Link from "next/link";
 import { signOut } from "@/app/actions";
 import { requestPreferences } from "@/lib/preferences";
 import { toEnglishDigits } from "@/lib/digits";
+import { BannerTabs } from "./banner-tabs";
 import { adminDate } from "./history";
 import { requireAdmin } from "./access";
 import { createAdminBanner, sendAdminAnnouncement, updateAdminRecord } from "./actions";
@@ -59,8 +60,7 @@ export default async function AdminPage({
   let totalUsers: number | undefined;
   let matchedUsers: number | undefined;
   const bannerView = params.bannerView === "ended" ? "ended" : "active";
-  let activeBanners = 0;
-  let endedBanners = 0;
+  const bannerEntries: Record<"active" | "ended", Entry[]> = { active: [], ended: [] };
   let failed = false;
   let metrics: { title: string; value: number | string }[] = [];
 
@@ -129,10 +129,7 @@ export default async function AdminPage({
       const expired = Date.parse(row.ends_at) <= now;
       const status = expired ? "expired" : !row.is_active ? "hidden" : Date.parse(row.starts_at) > now ? "scheduled" : "active";
       const active = status === "active" || status === "scheduled";
-      if (active) activeBanners++;
-      else endedBanners++;
-      if (active !== (bannerView === "active")) continue;
-      entries.push({
+      bannerEntries[active ? "active" : "ended"].push({
         id: row.id, title: row.title,
         detail: placementNames[row.placement] + " · " + text("الانتهاء", "Ends") + " " + adminDate(row.ends_at),
         status,
@@ -183,6 +180,51 @@ export default async function AdminPage({
 
   const hrefForPage = (next: number) =>
     `/admin?${new URLSearchParams({ section, q, page: String(next) })}`;
+
+  const renderEntries = (records: Entry[], bannerView?: "active" | "ended") => (
+    records.length > 0 ? <ul className="divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-line bg-surface">
+              {records.map((entry) => (
+                <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0 flex-1 basis-40">
+                    <p dir="auto" className="break-words text-start font-bold">
+                      {entry.href ? <a className="hover:underline" href={entry.href}>{entry.title}</a> : entry.title}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">{[entry.detail, statusLabels[entry.status] ?? entry.status].filter(Boolean).join(" · ")}</p>
+                  </div>
+                  {entry.operation ? <form action={updateAdminRecord} className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                    <input type="hidden" name="section" value={section} />
+                    <input type="hidden" name="id" value={entry.id} />
+                    <input type="hidden" name="operation" value={entry.operation} />
+                    <input type="hidden" name="q" value={q} />
+                    {section === "banners" ? <input type="hidden" name="bannerView" value={bannerView} /> : null}
+                    {entry.needsReason ? <input name="reason" required maxLength={1000} className="field min-w-0 flex-1" aria-label={text("السبب", "Reason")} placeholder={text("السبب", "Reason")} /> : null}
+                    <button type="submit" className="btn btn-line">{entry.action}</button>
+                  </form> : null}
+                  {section === "banners" ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <form action={updateAdminRecord} className="flex items-center gap-2">
+                        <input type="hidden" name="section" value="banners" />
+                        <input type="hidden" name="id" value={entry.id} />
+                        <input type="hidden" name="operation" value="renew" />
+                        <input name="days" type="number" min={1} max={365} defaultValue={7} required className="field w-20" aria-label={text("أيام التجديد", "Renewal days")} />
+                        <button className="btn btn-line" type="submit">{text("تجديد", "Renew")}</button>
+                      </form>
+                      <details>
+                        <summary className="cursor-pointer">{text("حذف", "Delete")}</summary>
+                        <form action={updateAdminRecord} className="mt-1">
+                          <input type="hidden" name="section" value="banners" />
+                          <input type="hidden" name="id" value={entry.id} />
+                          <input type="hidden" name="operation" value="delete" />
+                          <input type="hidden" name="bannerView" value={bannerView} />
+                          <button name="confirm" value="yes" className="btn btn-line" type="submit">{text("تأكيد حذف البنر", "Confirm banner deletion")}</button>
+                        </form>
+                      </details>
+                    </div>
+                  ) : null}
+                </li>
+              ))}
+            </ul> : !failed ? <p className="text-sm text-muted">{text("لا توجد نتائج.", "No results.")}</p> : null
+  );
 
   return (
     <div className="mx-auto grid min-h-screen w-full max-w-7xl lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -268,62 +310,15 @@ export default async function AdminPage({
                   <label className="grid gap-1">{text("مدة العرض بالأيام", "Display days")}<input name="days" type="number" min={1} max={365} defaultValue={7} required className="field" /></label>
                   <button type="submit" className="btn btn-primary sm:justify-self-start">{text("رفع ونشر البنر", "Upload and publish banner")}</button>
                 </form>
-                <nav aria-label={text("حالة البنرات", "Banner status")} className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1">
-                  {([
-                    { id: "active", label: text("نشطة", "Active"), count: activeBanners },
-                    { id: "ended", label: text("منتهية", "Ended"), count: endedBanners },
-                  ] as const).map(({ id, label, count }) => (
-                    <Link key={id} href={"/admin?section=banners&bannerView=" + id} scroll={false}
-                      aria-current={bannerView === id ? "page" : undefined}
-                      className={"rounded-lg px-3 py-2 text-center font-bold " + (bannerView === id ? "bg-foreground text-background" : "text-muted")}>
-                      {label} <span className="tabular-nums">({count})</span>
-                    </Link>
-                  ))}
-                </nav>
+
               </div>
             ) : null}
-            {entries.length > 0 ? <ul className="divide-y divide-[var(--line)] overflow-hidden rounded-2xl border border-line bg-surface">
-              {entries.map((entry) => (
-                <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1 basis-40">
-                    <p dir="auto" className="break-words text-start font-bold">
-                      {entry.href ? <a className="hover:underline" href={entry.href}>{entry.title}</a> : entry.title}
-                    </p>
-                    <p className="mt-1 text-sm text-muted">{[entry.detail, statusLabels[entry.status] ?? entry.status].filter(Boolean).join(" · ")}</p>
-                  </div>
-                  {entry.operation ? <form action={updateAdminRecord} className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-                    <input type="hidden" name="section" value={section} />
-                    <input type="hidden" name="id" value={entry.id} />
-                    <input type="hidden" name="operation" value={entry.operation} />
-                    <input type="hidden" name="q" value={q} />
-                    {section === "banners" ? <input type="hidden" name="bannerView" value={bannerView} /> : null}
-                    {entry.needsReason ? <input name="reason" required maxLength={1000} className="field min-w-0 flex-1" aria-label={text("السبب", "Reason")} placeholder={text("السبب", "Reason")} /> : null}
-                    <button type="submit" className="btn btn-line">{entry.action}</button>
-                  </form> : null}
-                  {section === "banners" ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <form action={updateAdminRecord} className="flex items-center gap-2">
-                        <input type="hidden" name="section" value="banners" />
-                        <input type="hidden" name="id" value={entry.id} />
-                        <input type="hidden" name="operation" value="renew" />
-                        <input name="days" type="number" min={1} max={365} defaultValue={7} required className="field w-20" aria-label={text("أيام التجديد", "Renewal days")} />
-                        <button className="btn btn-line" type="submit">{text("تجديد", "Renew")}</button>
-                      </form>
-                      <details>
-                        <summary className="cursor-pointer">{text("حذف", "Delete")}</summary>
-                        <form action={updateAdminRecord} className="mt-1">
-                          <input type="hidden" name="section" value="banners" />
-                          <input type="hidden" name="id" value={entry.id} />
-                          <input type="hidden" name="operation" value="delete" />
-                          <input type="hidden" name="bannerView" value={bannerView} />
-                          <button name="confirm" value="yes" className="btn btn-line" type="submit">{text("تأكيد حذف البنر", "Confirm banner deletion")}</button>
-                        </form>
-                      </details>
-                    </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul> : !failed ? <p className="text-sm text-muted">{text("لا توجد نتائج.", "No results.")}</p> : null}
+            {section === "banners" ? (
+              <BannerTabs key={bannerView + ":" + (params.result ?? "")} initialView={bannerView} label={text("حالة البنرات", "Banner status")} tabs={[
+                { id: "active", label: text("نشطة", "Active"), count: bannerEntries.active.length, panel: renderEntries(bannerEntries.active, "active") },
+                { id: "ended", label: text("منتهية", "Ended"), count: bannerEntries.ended.length, panel: renderEntries(bannerEntries.ended, "ended") },
+              ]} />
+            ) : renderEntries(entries)}
             {section === "listings" && (page > 1 || more) ? <nav className="flex gap-2" aria-label={text("الصفحات", "Pages")}>
               {page > 1 ? <Link href={hrefForPage(page - 1)} className="btn btn-line">{text("السابق", "Previous")}</Link> : null}
               {more ? <Link href={hrefForPage(page + 1)} className="btn btn-line">{text("التالي", "Next")}</Link> : null}
