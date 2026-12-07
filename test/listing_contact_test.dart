@@ -39,11 +39,20 @@ void main() {
     );
   }
 
-  testWidgets('seller actions fit in two rows on a narrow phone', (
+  testWidgets('contact actions share a fixed row on a narrow phone', (
     tester,
   ) async {
     await openListing(tester, size: const Size(320, 700));
-    _expectActionRows(tester, const Size(320, 700));
+    _expectContactBar(tester, const Size(320, 700));
+    final bar = find.byKey(const Key('listing-contact-bar'));
+    final position = tester.getRect(bar);
+    await tester.fling(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -500),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(tester.getRect(bar), position);
     expect(_label(tester, 'Call').didExceedMaxLines, isFalse);
     expect(find.text('View seller profile'), findsNothing);
     expect(
@@ -52,11 +61,11 @@ void main() {
     );
   });
 
-  testWidgets('seller actions stay in two rows on a wide phone', (
+  testWidgets('contact actions share a fixed row on a wide phone', (
     tester,
   ) async {
     await openListing(tester, size: const Size(430, 932));
-    _expectActionRows(tester, const Size(430, 932));
+    _expectContactBar(tester, const Size(430, 932));
   });
 
   testWidgets('Arabic seller actions stay full labels and start on the right', (
@@ -68,7 +77,7 @@ void main() {
       preferences: const {'app.locale': 'ar'},
     );
 
-    _expectActionRows(tester, const Size(320, 700));
+    _expectContactBar(tester, const Size(320, 700));
     expect(_label(tester, 'اتصال').didExceedMaxLines, isFalse);
     expect(_label(tester, 'واتساب').didExceedMaxLines, isFalse);
     expect(_label(tester, 'محادثة').didExceedMaxLines, isFalse);
@@ -84,23 +93,21 @@ void main() {
   });
 }
 
-void _expectActionRows(WidgetTester tester, Size size) {
+void _expectContactBar(WidgetTester tester, Size size) {
   const keys = [
     Key('listing-call'),
     Key('listing-whatsapp'),
     Key('listing-chat'),
-    Key('listing-share'),
   ];
-  final column = tester.getSize(
-    find.byKey(const Key('listing-seller-actions')),
-  );
-  expect(column.width, greaterThan(size.width * 0.7));
+  final bar = tester.getRect(find.byKey(const Key('listing-contact-bar')));
+  expect(bar.width, greaterThan(size.width * 0.7));
+  expect(bar.bottom, closeTo(size.height - AppSpacing.sm, 0.5));
 
   final rects = <Rect>[];
   for (final key in keys) {
     final rect = tester.getRect(find.byKey(key));
     rects.add(rect);
-    expect(rect.width, closeTo((column.width - AppSpacing.sm) / 2, 0.5));
+    expect(rect.width, closeTo((bar.width - AppSpacing.sm * 2) / 3, 0.5));
     expect(rect.height, 50);
     final button = tester.widget<ButtonStyleButton>(
       find.descendant(
@@ -115,13 +122,16 @@ void _expectActionRows(WidgetTester tester, Size size) {
     expect(shape, isA<RoundedRectangleBorder>());
     expect((shape! as RoundedRectangleBorder).borderRadius, AppRadii.mdAll);
     expect(button.onPressed, isNotNull);
+    if (key == const Key('listing-call')) {
+      expect(
+        button.style?.backgroundColor?.resolve({}),
+        const Color(0xFF175CD3),
+      );
+    }
   }
-  final [call, whatsapp, chat, share] = rects;
+  final [call, whatsapp, chat] = rects;
   expect(call.top, whatsapp.top);
-  expect(chat.top, share.top);
-  expect(chat.top, closeTo(call.bottom + AppSpacing.sm, 0.5));
-  expect(call.left, chat.left);
-  expect(whatsapp.left, share.left);
+  expect(call.top, chat.top);
 
   expect(find.byIcon(Icons.call_outlined), findsOneWidget);
   expect(find.byKey(const Key('listing-request-delivery')), findsNothing);

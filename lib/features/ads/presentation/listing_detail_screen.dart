@@ -137,7 +137,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
               message: l10n.listingNotFoundMessage,
             );
           }
-          return _Detail(ad: ad, onMarkedSold: _reload);
+          return Scaffold(
+            body: _Detail(ad: ad, onMarkedSold: _reload),
+            bottomNavigationBar: ListingContactSection.bottomBar(ad: ad),
+          );
         },
       ),
     );
@@ -347,7 +350,7 @@ class _Detail extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.lg),
-                  ListingContactSection(ad: ad),
+                  ListingContactSection(ad: ad, showContactActions: false),
                   if (ad.latitude != null && ad.longitude != null) ...[
                     const SizedBox(height: AppSpacing.xl),
                     ListingMapSection(

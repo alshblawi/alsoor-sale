@@ -16,9 +16,19 @@ import '../domain/listing_share.dart';
 import 'listing_share_actions.dart';
 
 class ListingContactSection extends StatefulWidget {
-  const ListingContactSection({super.key, required this.ad});
+  const ListingContactSection({
+    super.key,
+    required this.ad,
+    this.showContactActions = true,
+  }) : _bottomBar = false;
+
+  const ListingContactSection.bottomBar({super.key, required this.ad})
+    : showContactActions = true,
+      _bottomBar = true;
 
   final Ad ad;
+  final bool showContactActions;
+  final bool _bottomBar;
 
   @override
   State<ListingContactSection> createState() => _ListingContactSectionState();
@@ -82,7 +92,8 @@ class _ListingContactSectionState extends State<ListingContactSection> {
     final mine = auth.isSignedIn && auth.account?.id == ad.ownerId;
     final showChat = ad.inAppChat && ad.ownerId != null && !mine;
     final sellerId = ad.companyId ?? ad.ownerId;
-    if (ad.sellerName.isEmpty &&
+    if (!widget._bottomBar &&
+        ad.sellerName.isEmpty &&
         phone == null &&
         !showChat &&
         sellerId == null) {
@@ -91,16 +102,16 @@ class _ListingContactSectionState extends State<ListingContactSection> {
     final language = Localizations.localeOf(context).languageCode;
     final company = ad.companyNameFor(language);
     final contactActions = <Widget>[
-      if (phone != null)
+      if (widget.showContactActions && phone != null)
         _SellerAction(
           key: const Key('listing-call'),
           icon: Icons.call_outlined,
           label: l10n.listingCall,
           filled: true,
-          fillColor: const Color(0xFF000000),
+          fillColor: const Color(0xFF175CD3),
           onPressed: () => _launch(Uri.parse('tel:$phone')),
         ),
-      if (phone != null)
+      if (widget.showContactActions && phone != null)
         _SellerAction(
           key: const Key('listing-whatsapp'),
           icon: Icons.chat_outlined,
@@ -114,7 +125,7 @@ class _ListingContactSectionState extends State<ListingContactSection> {
         ),
     ];
     final messagingActions = <Widget>[
-      if (showChat)
+      if (widget.showContactActions && showChat)
         _SellerAction(
           key: const Key('listing-chat'),
           icon: Icons.forum_outlined,
@@ -122,8 +133,28 @@ class _ListingContactSectionState extends State<ListingContactSection> {
           filled: true,
           onPressed: _startingChat ? null : _chat,
         ),
-      ListingShareActions(ad: ad),
+      if (!widget._bottomBar) ListingShareActions(ad: ad),
     ];
+    if (widget._bottomBar) {
+      final actions = [...contactActions, ...messagingActions];
+      if (actions.isEmpty) return const SizedBox.shrink();
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          border: Border(top: BorderSide(color: context.palette.silver100)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: _SellerActionRow(
+              key: const Key('listing-contact-bar'),
+              actions: actions,
+            ),
+          ),
+        ),
+      );
+    }
     return DecoratedBox(
       key: const Key('listing-seller'),
       decoration: BoxDecoration(
@@ -221,7 +252,7 @@ class _ListingContactSectionState extends State<ListingContactSection> {
 }
 
 class _SellerActionRow extends StatelessWidget {
-  const _SellerActionRow({required this.actions});
+  const _SellerActionRow({super.key, required this.actions});
 
   final List<Widget> actions;
 

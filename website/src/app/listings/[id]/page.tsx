@@ -152,10 +152,10 @@ export default async function ListingPage({
     id: listing.id,
   });
   const whatsappHref = whatsapp ? whatsAppHref(whatsapp, shareMessage) : null;
-  const hasPhoneActions = Boolean(phone || whatsappHref);
   const canChat = !mine && allowChat && listing.inAppChat && !listing.simulated;
+  const hasContactActions = Boolean(phone || whatsappHref || canChat);
   return (
-    <article className={`grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_22rem] ${hasPhoneActions ? "pb-16 lg:pb-0" : ""}`}>
+    <article className={`grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_22rem] ${hasContactActions ? "pb-20" : ""}`}>
       <JsonLd
         data={[
           {
@@ -269,30 +269,28 @@ export default async function ListingPage({
         {phone ? (
           <a className="block text-lg font-bold" dir="ltr" href={`tel:${phone}`}>{phone}</a>
         ) : null}
-        <div className={`grid gap-2 ${hasPhoneActions ? "max-lg:fixed max-lg:inset-x-3 max-lg:bottom-[5.6rem] max-lg:z-20" : ""}`}>
-          {hasPhoneActions ? (
-            <div className={`grid gap-2 ${phone && whatsappHref ? "grid-cols-2" : ""}`}>
-              {phone ? <a className="btn btn-primary" href={`tel:${phone}`}>{copy.call}</a> : null}
+        {hasContactActions ? (
+          <div className="fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-20 border-t border-line bg-surface p-2 lg:bottom-0 lg:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+            <div className="mx-auto flex max-w-xl gap-2 [&>*]:min-w-0 [&>*]:flex-1 [&_.btn]:px-1 [&_.btn]:text-sm">
+              {phone ? <a className="btn bg-[#175CD3] text-white" href={`tel:${phone}`}>{copy.call}</a> : null}
               {whatsappHref ? <WhatsAppButton href={whatsappHref} label={copy.whatsapp} /> : null}
+              {canChat ? (
+                <form action={startChat}>
+                  <input type="hidden" name="listing_id" value={listing.id} />
+                  <button className="btn btn-primary w-full" type="submit">{ar ? "محادثة" : "Chat"}</button>
+                </form>
+              ) : null}
             </div>
-          ) : null}
-          <div className={`grid gap-2 ${canChat ? "grid-cols-2" : ""}`}>
-            {canChat ? (
-              <form action={startChat}>
-                <input type="hidden" name="listing_id" value={listing.id} />
-                <button className="btn btn-primary w-full" type="submit">{copy.messageSeller}</button>
-              </form>
-            ) : null}
-            <ListingShareActions
-              id={listing.id}
-              title={listing.title}
-              description={listing.description}
-              price={sharePrice}
-              shareLabel={copy.shareListing}
-              copiedLabel={copy.linkCopied}
-            />
           </div>
-        </div>
+        ) : null}
+        <ListingShareActions
+          id={listing.id}
+          title={listing.title}
+          description={listing.description}
+          price={sharePrice}
+          shareLabel={copy.shareListing}
+          copiedLabel={copy.linkCopied}
+        />
         {listing.ownerId && !mine ? (
           <form action={toggleFollow}>
             <input type="hidden" name="user_id" value={listing.ownerId} />
