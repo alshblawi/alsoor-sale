@@ -501,10 +501,14 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
                   child: AdaptiveListingGrid(
                     key: Key(_list ? 'listing-list' : 'listing-grid'),
                     asList: _list,
-                    padding: context.contentPadding.copyWith(
-                      top: AppSpacing.md,
-                      bottom: AppSpacing.xxxl,
-                    ),
+                    padding:
+                        (_list
+                                ? _categoryListPadding(context)
+                                : context.contentPadding)
+                            .copyWith(
+                              top: _list ? AppSpacing.xs : AppSpacing.md,
+                              bottom: AppSpacing.xxxl,
+                            ),
                     preservePhoneGrid: WebsiteChrome.isEnabled(context),
                     itemCount: ads.length,
                     itemBuilder: (context, index) => AdCard(
@@ -555,6 +559,15 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
   }
 }
 
+EdgeInsets _categoryListPadding(BuildContext context) {
+  if (!context.isCompact) return context.contentPadding;
+  final safe = MediaQuery.paddingOf(context);
+  return EdgeInsets.only(
+    left: safe.left + AppSpacing.xs,
+    right: safe.right + AppSpacing.xs,
+  );
+}
+
 class _CategorySkeleton extends StatelessWidget {
   const _CategorySkeleton({required this.asList});
 
@@ -564,11 +577,13 @@ class _CategorySkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AdaptiveListingGrid(
       asList: asList,
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: asList
+          ? _categoryListPadding(context)
+          : const EdgeInsets.all(AppSpacing.md),
       preservePhoneGrid: WebsiteChrome.isEnabled(context),
       itemCount: 4,
       itemBuilder: (context, index) => SizedBox(
-        height: asList ? 120 : null,
+        height: asList ? 134 : null,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerHighest,

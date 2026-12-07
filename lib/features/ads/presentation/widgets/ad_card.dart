@@ -138,13 +138,17 @@ class AdCard extends StatelessWidget {
                 ),
               );
               final photo = Padding(
-                padding: EdgeInsets.all(horizontal ? 1 : _photoInset),
+                padding: const EdgeInsets.all(_photoInset),
                 child: ClipRRect(
                   key: const Key('listing-card-photo-clip'),
                   borderRadius: horizontal
                       ? const BorderRadiusDirectional.only(
-                          topStart: Radius.circular(AppRadii.lg - 2),
-                          bottomStart: Radius.circular(AppRadii.lg - 2),
+                          topStart: Radius.circular(
+                            AppRadii.lg - _frameWidth - _photoInset,
+                          ),
+                          bottomStart: Radius.circular(
+                            AppRadii.lg - _frameWidth - _photoInset,
+                          ),
                           topEnd: Radius.circular(AppSpacing.xs),
                           bottomEnd: Radius.circular(AppSpacing.xs),
                         ).resolve(Directionality.of(context))
@@ -191,17 +195,15 @@ class AdCard extends StatelessWidget {
               );
               if (horizontal) {
                 final photoWidth = math.min(
-                  cardConstraints.maxWidth * .44,
-                  240.0,
+                  cardConstraints.maxWidth * .37,
+                  190.0,
                 );
                 return Stack(
                   children: [
                     Padding(
                       padding: EdgeInsetsDirectional.only(start: photoWidth),
                       child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: photoWidth / 1.5,
-                        ),
+                        constraints: BoxConstraints(minHeight: 132),
                         child: Align(
                           alignment: AlignmentDirectional.centerStart,
                           child: footer,

@@ -79,7 +79,7 @@ void main() {
     final second = tester.getRect(find.byType(AdCard).at(1));
     expect(first.height, closeTo(second.height, 1));
     expect(first.left, closeTo(second.left, 1));
-    expect(second.top, greaterThan(first.bottom));
+    expect(second.top - first.bottom, closeTo(4, 0.5));
   });
 
   testWidgets('iPad home centers a compact banner and a fitted grid', (
@@ -129,11 +129,12 @@ void main() {
     final photo = tester.getRect(
       find.byKey(const Key('listing-card-photo-clip')).first,
     );
-    expect(row.width, greaterThan(phone.width * .85));
-    expect(photo.width, lessThan(row.width / 2));
-    expect(photo.width, greaterThan(row.width * .4));
-    expect(photo.top - row.top, closeTo(2, 0.5));
-    expect(row.bottom - photo.bottom, closeTo(2, 0.5));
+    expect(row.left, closeTo(8, 0.5));
+    expect(phone.width - row.right, closeTo(8, 0.5));
+    expect(row.height, greaterThanOrEqualTo(134));
+    expect(photo.width, inInclusiveRange(row.width * .33, row.width * .38));
+    expect(photo.top - row.top, closeTo(4, 0.5));
+    expect(row.bottom - photo.bottom, closeTo(4, 0.5));
     await tester.tap(find.byKey(const Key('listing-view-toggle')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('phone-listing-grid')), findsOneWidget);

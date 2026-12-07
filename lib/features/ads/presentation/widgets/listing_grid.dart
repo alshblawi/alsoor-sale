@@ -101,7 +101,7 @@ class AdaptiveListingGrid extends StatelessWidget {
             shrinkWrap: shrinkWrap,
             physics: physics,
             itemCount: itemCount,
-            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xxs),
             itemBuilder: itemBuilder,
           );
         }

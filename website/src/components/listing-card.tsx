@@ -47,8 +47,8 @@ export function ListingCardLink({
   const place = [city, age].filter(Boolean).join(" | ");
   return (
     <article className="listing-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow)]">
-    <Link href={`/listings/${listing.id}`} className={`flex h-full ${horizontal ? "items-center pe-9" : "flex-col"}`}>
-      <span className={`relative block overflow-hidden bg-[var(--media)] ${horizontal ? "aspect-[1.5] w-[48%] max-w-[240px] shrink-0 self-stretch rounded-s-[20px] rounded-e-lg m-px" : "aspect-[1.15]"}`}>
+    <Link href={`/listings/${listing.id}`} className={`flex h-full ${horizontal ? "min-h-[132px] items-center pe-9" : "flex-col"}`}>
+      <span className={`relative block overflow-hidden bg-[var(--media)] ${horizontal ? "w-[41%] max-w-[190px] shrink-0 self-stretch rounded-s-[17px] rounded-e-lg m-[3px]" : "aspect-[1.15]"}`}>
         <ListingImage
           src={listing.imageUrl}
           alt=""
@@ -150,10 +150,10 @@ export function ListingStack({
 }) {
   if (listings.length === 0) return <ListingGrid listings={listings} locale={locale} />;
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-1 max-sm:-mx-2">
       {listings.map((listing, index) => (
         <li key={listing.id} className="min-w-0">
-          <ListingCardLink listing={listing} locale={locale} horizontal priority={index < priorityCount} sizes="(max-width: 560px) 44vw, 240px" />
+          <ListingCardLink listing={listing} locale={locale} horizontal priority={index < priorityCount} sizes="(max-width: 560px) 37vw, 190px" />
         </li>
       ))}
     </ul>
