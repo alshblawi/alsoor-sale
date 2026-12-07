@@ -97,7 +97,9 @@ class _ListingContactSectionState extends State<ListingContactSection> {
         phone == null &&
         !showChat &&
         sellerId == null) {
-      return ListingShareActions(ad: ad);
+      return widget.showContactActions
+          ? ListingShareActions(ad: ad)
+          : const SizedBox.shrink();
     }
     final language = Localizations.localeOf(context).languageCode;
     final company = ad.companyNameFor(language);
@@ -119,9 +121,8 @@ class _ListingContactSectionState extends State<ListingContactSection> {
           label: l10n.listingWhatsApp,
           filled: true,
           fillColor: const Color(0xFF1B8A3E),
-          onPressed: () => _launch(
-            whatsAppListingUri(phone, listingShareMessageFor(ad)),
-          ),
+          onPressed: () =>
+              _launch(whatsAppListingUri(phone, listingShareMessageFor(ad))),
         ),
     ];
     final messagingActions = <Widget>[
@@ -133,7 +134,8 @@ class _ListingContactSectionState extends State<ListingContactSection> {
           filled: true,
           onPressed: _startingChat ? null : _chat,
         ),
-      if (!widget._bottomBar) ListingShareActions(ad: ad),
+      if (!widget._bottomBar && widget.showContactActions)
+        ListingShareActions(ad: ad),
     ];
     if (widget._bottomBar) {
       final actions = [...contactActions, ...messagingActions];
@@ -232,18 +234,20 @@ class _ListingContactSectionState extends State<ListingContactSection> {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            Column(
-              key: const Key('listing-seller-actions'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (contactActions.isNotEmpty) ...[
-                  _SellerActionRow(actions: contactActions),
-                  const SizedBox(height: AppSpacing.sm),
+            if (widget.showContactActions) ...[
+              const SizedBox(height: AppSpacing.md),
+              Column(
+                key: const Key('listing-seller-actions'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (contactActions.isNotEmpty) ...[
+                    _SellerActionRow(actions: contactActions),
+                    const SizedBox(height: AppSpacing.sm),
+                  ],
+                  _SellerActionRow(actions: messagingActions),
                 ],
-                _SellerActionRow(actions: messagingActions),
-              ],
-            ),
+              ),
+            ],
           ],
         ),
       ),
@@ -356,11 +360,7 @@ class _SellerAction extends StatelessWidget {
           : const WidgetStatePropertyAll(Colors.white),
     );
     if (filled) {
-      return FilledButton(
-        style: style,
-        onPressed: onPressed,
-        child: child,
-      );
+      return FilledButton(style: style, onPressed: onPressed, child: child);
     }
     return OutlinedButton(style: style, onPressed: onPressed, child: child);
   }
@@ -446,7 +446,8 @@ Path _svgPath(String source) {
   var command = '';
   double number() => double.parse(tokens[index++]);
   while (index < tokens.length) {
-    if (RegExp(r'^[A-Za-z]$').hasMatch(tokens[index])) command = tokens[index++];
+    if (RegExp(r'^[A-Za-z]$').hasMatch(tokens[index]))
+      command = tokens[index++];
     switch (command) {
       case 'M':
         cx = number();
@@ -563,39 +564,70 @@ void _svgArc(
     ry2 = ry * ry;
   }
   final sign = large == sweep ? -1.0 : 1.0;
-  final coef = sign * math.sqrt(math.max(0, (rx2 * ry2 - rx2 * y1p * y1p - ry2 * x1p * x1p) / (rx2 * y1p * y1p + ry2 * x1p * x1p)));
+  final coef =
+      sign *
+      math.sqrt(
+        math.max(
+          0,
+          (rx2 * ry2 - rx2 * y1p * y1p - ry2 * x1p * x1p) /
+              (rx2 * y1p * y1p + ry2 * x1p * x1p),
+        ),
+      );
   final cxp = coef * rx * y1p / ry;
   final cyp = coef * -ry * x1p / rx;
   final centerX = cos * cxp - sin * cyp + (x1 + x2) / 2;
   final centerY = sin * cxp + cos * cyp + (y1 + y2) / 2;
   double angle(double ux, double uy, double vx, double vy) {
-    final dot = (ux * vx + uy * vy) / (math.sqrt(ux * ux + uy * uy) * math.sqrt(vx * vx + vy * vy));
+    final dot =
+        (ux * vx + uy * vy) /
+        (math.sqrt(ux * ux + uy * uy) * math.sqrt(vx * vx + vy * vy));
     final ang = math.acos(dot.clamp(-1.0, 1.0));
     return ux * vy - uy * vx < 0 ? -ang : ang;
   }
+
   final theta1 = angle(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
-  var delta = angle((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+  var delta = angle(
+    (x1p - cxp) / rx,
+    (y1p - cyp) / ry,
+    (-x1p - cxp) / rx,
+    (-y1p - cyp) / ry,
+  );
   if (!sweep && delta > 0) delta -= math.pi * 2;
   if (sweep && delta < 0) delta += math.pi * 2;
   final segments = math.max(1, (delta.abs() / (math.pi / 2)).ceil());
   final step = delta / segments;
   for (var part = 0; part < segments; part++) {
     final t1 = theta1 + part * step;
-    final alpha = math.sin(step) * (math.sqrt(4 + 3 * math.pow(math.tan(step / 2), 2)) - 1) / 3;
+    final alpha =
+        math.sin(step) *
+        (math.sqrt(4 + 3 * math.pow(math.tan(step / 2), 2)) - 1) /
+        3;
     Offset point(double theta) {
       final unitX = math.cos(theta) * rx;
       final unitY = math.sin(theta) * ry;
-      return Offset(centerX + cos * unitX - sin * unitY, centerY + sin * unitX + cos * unitY);
+      return Offset(
+        centerX + cos * unitX - sin * unitY,
+        centerY + sin * unitX + cos * unitY,
+      );
     }
+
     Offset derivative(double theta) {
       final unitX = -math.sin(theta) * rx;
       final unitY = math.cos(theta) * ry;
       return Offset(cos * unitX - sin * unitY, sin * unitX + cos * unitY);
     }
+
     final p1 = point(t1);
     final p2 = point(t1 + step);
     final d1 = derivative(t1);
     final d2 = derivative(t1 + step);
-    path.cubicTo(p1.dx + d1.dx * alpha, p1.dy + d1.dy * alpha, p2.dx - d2.dx * alpha, p2.dy - d2.dy * alpha, p2.dx, p2.dy);
+    path.cubicTo(
+      p1.dx + d1.dx * alpha,
+      p1.dy + d1.dy * alpha,
+      p2.dx - d2.dx * alpha,
+      p2.dy - d2.dy * alpha,
+      p2.dx,
+      p2.dy,
+    );
   }
 }

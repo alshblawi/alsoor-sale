@@ -7,21 +7,41 @@ import '../domain/ad.dart';
 import '../domain/listing_share.dart';
 
 class ListingShareActions extends StatelessWidget {
-  const ListingShareActions({super.key, required this.ad});
+  const ListingShareActions({
+    super.key,
+    required this.ad,
+    this.iconOnly = false,
+  });
 
   final Ad ad;
+  final bool iconOnly;
 
-  Future<void> _share() async {
+  Future<void> _share(BuildContext context) async {
+    final box = context.findRenderObject();
     await SharePlus.instance.share(
-      ShareParams(title: ad.title, text: listingShareMessageFor(ad)),
+      ShareParams(
+        title: ad.title,
+        text: listingShareMessageFor(ad),
+        sharePositionOrigin: box is RenderBox && box.hasSize
+            ? box.localToGlobal(Offset.zero) & box.size
+            : null,
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (iconOnly) {
+      return IconButton(
+        key: const Key('listing-share'),
+        tooltip: context.l10n.listingShare,
+        onPressed: () => _share(context),
+        icon: const Icon(Icons.ios_share_rounded),
+      );
+    }
     return OutlinedButton(
       key: const Key('listing-share'),
-      onPressed: _share,
+      onPressed: () => _share(context),
       style: OutlinedButton.styleFrom(
         visualDensity: VisualDensity.standard,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,

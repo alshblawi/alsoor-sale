@@ -28,7 +28,7 @@ export function ListingShareActions({
         await navigator.share({ title, text: message });
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
-        setNotice(copiedLabel);
+        await copy();
       }
       return;
     }
@@ -42,7 +42,11 @@ export function ListingShareActions({
 
   return (
     <div>
-      <button className="btn btn-line w-full bg-surface" type="button" onClick={() => void share()}>{shareLabel}</button>
+      <button className="btn btn-line size-11 bg-surface !px-0" type="button" aria-label={shareLabel} title={shareLabel} onClick={() => void share()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2" />
+        </svg>
+      </button>
       {notice ? <p className="sr-only" role="status">{notice}</p> : null}
     </div>
   );

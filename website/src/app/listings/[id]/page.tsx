@@ -217,7 +217,17 @@ export default async function ListingPage({
             ) : null}
             <span className="rounded-full bg-[var(--cream)] px-2.5 py-1 text-xs font-bold">{statusLabel}</span>
           </div>
-          <h1 className="text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{listing.title}</h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="min-w-0 break-words text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{listing.title}</h1>
+            <ListingShareActions
+              id={listing.id}
+              title={listing.title}
+              description={listing.description}
+              price={sharePrice}
+              shareLabel={copy.shareListing}
+              copiedLabel={copy.linkCopied}
+            />
+          </div>
           {listing.price === null &&
           !listing.categorySlug.startsWith("vehicles") &&
           isImageOnlyListingSlug(listing.categorySlug) ? null : (
@@ -296,14 +306,6 @@ export default async function ListingPage({
             </div>
           </div>
         ) : null}
-        <ListingShareActions
-          id={listing.id}
-          title={listing.title}
-          description={listing.description}
-          price={sharePrice}
-          shareLabel={copy.shareListing}
-          copiedLabel={copy.linkCopied}
-        />
         {listing.ownerId && !mine ? (
           <form action={toggleFollow}>
             <input type="hidden" name="user_id" value={listing.ownerId} />

@@ -28,6 +28,7 @@ import '../../account/presentation/appeal_sheet.dart';
 import 'compare_screen.dart';
 import 'listing_contact_section.dart';
 import 'listing_media_slider.dart';
+import 'listing_share_actions.dart';
 import 'listing_specs_section.dart';
 import 'price_history_section.dart';
 import 'similar_listings_section.dart';
@@ -189,34 +190,7 @@ class _Detail extends StatelessWidget {
           automaticallyImplyLeading: false,
           leading: const AppBackButton(),
           title: Text(ad.title),
-          actions: [
-            if (!_owns(context))
-              PopupMenuButton<String>(
-                key: const Key('listing-menu'),
-                tooltip: l10n.reportListing,
-                icon: const Icon(Icons.more_horiz_rounded),
-                onSelected: (value) {
-                  if (value != 'report') return;
-                  final auth = AppScope.of(context).authController;
-                  if (!auth.isSignedIn) {
-                    promptReportSignIn(context, listingId: ad.id);
-                    return;
-                  }
-                  showReportSheet(
-                    context,
-                    kind: ReportKind.listing,
-                    targetId: ad.id,
-                  );
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    key: const Key('listing-report'),
-                    value: 'report',
-                    child: Text(l10n.reportListing),
-                  ),
-                ],
-              ),
-          ],
+          actions: [ListingShareActions(ad: ad, iconOnly: true)],
         ),
         SliverPadding(
           padding: context.contentPadding.copyWith(bottom: AppSpacing.xxxl),
@@ -351,6 +325,27 @@ class _Detail extends StatelessWidget {
                   ],
                   const SizedBox(height: AppSpacing.lg),
                   ListingContactSection(ad: ad, showContactActions: false),
+                  if (!_owns(context))
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        key: const Key('listing-report'),
+                        icon: const Icon(Icons.flag_outlined),
+                        label: Text(l10n.reportListing),
+                        onPressed: () {
+                          final auth = AppScope.of(context).authController;
+                          if (!auth.isSignedIn) {
+                            promptReportSignIn(context, listingId: ad.id);
+                            return;
+                          }
+                          showReportSheet(
+                            context,
+                            kind: ReportKind.listing,
+                            targetId: ad.id,
+                          );
+                        },
+                      ),
+                    ),
                   if (ad.latitude != null && ad.longitude != null) ...[
                     const SizedBox(height: AppSpacing.xl),
                     ListingMapSection(

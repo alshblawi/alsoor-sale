@@ -70,8 +70,12 @@ void main() {
         adsRepository: _OneAdRepository(ad),
         initialLocation: AppRoutes.listingPath(ad.id),
       );
-      await tester.tap(find.byKey(const Key('listing-menu')));
-      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('listing-share')).hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('listing-menu')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('listing-report')));
       await tester.tap(find.byKey(const Key('listing-report')));
       await tester.pumpAndSettle();
       expect(find.text('Sign in to report'), findsOneWidget);
@@ -93,8 +97,7 @@ void main() {
       initialLocation: AppRoutes.listingPath(ad.id),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('listing-menu')));
-    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('listing-report')));
     await tester.tap(find.byKey(const Key('listing-report')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('report-reason-fraud')));
