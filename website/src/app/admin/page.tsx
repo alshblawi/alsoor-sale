@@ -1,3 +1,4 @@
+import { signOutOfAdmin } from "@/app/auth/sign-in/admin-actions";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { signOut } from "@/app/actions";
@@ -139,7 +140,7 @@ export default async function AdminPage({
         <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Leaving admin reloads the public shell. */}
           <a href="https://alsoor.shop">{text("الموقع", "Marketplace")}</a>
-          <form action={signOut}><button type="submit">{text("تسجيل الخروج", "Sign out")}</button></form>
+          <form action={process.env.ALSOOR_ADMIN_ONLY === "true" ? signOutOfAdmin : signOut}><button type="submit">{text("تسجيل الخروج", "Sign out")}</button></form>
         </div>
       </aside>
       <section className="min-w-0 space-y-5 p-4 sm:p-8">

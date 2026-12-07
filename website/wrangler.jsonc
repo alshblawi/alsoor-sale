@@ -11,6 +11,6 @@
   },
   "vars": {
     "ALSOOR_ADMIN_ONLY": "true",
-    "NEXT_PUBLIC_KUWAIT_PHONE_AUTH": "true"
+    "ALSOOR_ADMIN_USERNAME": "alshblawi"
   }
 }

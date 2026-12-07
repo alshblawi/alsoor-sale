@@ -6,10 +6,11 @@ export async function middleware(request: NextRequest) {
   const url = request.nextUrl;
   if (process.env.ALSOOR_ADMIN_ONLY === "true") {
     const pathname = url.pathname === "/" ? "/admin" : url.pathname;
+    if (pathname === "/auth/phone") return NextResponse.redirect(new URL("/auth/sign-in", request.url), 303);
     const allowed = [
       "/admin",
       "/auth/sign-in",
-      "/auth/phone",
+
       "/account/store/admin",
       "/account/car-business/admin",
     ];
