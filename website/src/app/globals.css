@@ -543,7 +543,14 @@ html[dir="rtl"] .kicker {
 
 .listing-card:hover {
   border-color: color-mix(in srgb, var(--brand) 35%, var(--line));
+}
+
+.listing-card:not(.listing-card-home):hover {
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+}
+
+.listing-card-home {
+  clip-path: inset(0 round 22px);
 }
 
 .listing-card img {

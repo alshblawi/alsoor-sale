@@ -81,184 +81,178 @@ class AdCard extends StatelessWidget {
     final premium = compact && frameColor != null;
     final gap = premium ? 6.0 : (compact ? 2.0 : AppSpacing.xxs);
     final seller = compact ? ad.sellerLabel(language) : '';
+    final card = Container(
+      width: width,
+      padding: const EdgeInsets.all(_frameWidth),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: AppRadii.lgAll,
+        border: Border.all(
+          color: ad.pinned
+              ? pinnedListingRed
+              : (frameColor ?? context.palette.silver100),
+          width: _frameWidth,
+        ),
+      ),
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        borderRadius: AppRadii.lgAll,
+        boxShadow: compact ? null : AppShadows.subtle,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(
+          Radius.circular(AppRadii.lg - _frameWidth),
+        ),
+        child: LayoutBuilder(
+          builder: (context, cardConstraints) {
+            final footer = Padding(
+              padding: premium
+                  ? const EdgeInsets.fromLTRB(12, _homeTitleInset, 12, 12)
+                  : compact
+                  ? const EdgeInsets.fromLTRB(8, _homeTitleInset, 8, 6)
+                  : const EdgeInsets.all(AppSpacing.xs),
+              child: _cardDetails(
+                context,
+                ad: ad,
+                theme: theme,
+                language: language,
+                price: price,
+                seller: seller,
+                compact: compact,
+                gap: gap,
+                caption: caption,
+                bounded: !horizontal && cardConstraints.maxHeight.isFinite,
+                showInlinePin: !horizontal && !compact,
+              ),
+            );
+            final photo = Padding(
+              padding: const EdgeInsets.all(_photoInset),
+              child: ClipRRect(
+                key: const Key('listing-card-photo-clip'),
+                borderRadius: horizontal
+                    ? const BorderRadiusDirectional.only(
+                        topStart: Radius.circular(
+                          AppRadii.lg - _frameWidth - _photoInset,
+                        ),
+                        bottomStart: Radius.circular(
+                          AppRadii.lg - _frameWidth - _photoInset,
+                        ),
+                        topEnd: Radius.circular(AppSpacing.xs),
+                        bottomEnd: Radius.circular(AppSpacing.xs),
+                      ).resolve(Directionality.of(context))
+                    : const BorderRadius.vertical(
+                        top: Radius.circular(
+                          AppRadii.lg - _frameWidth - _photoInset,
+                        ),
+                        bottom: Radius.circular(AppSpacing.xs),
+                      ),
+                clipBehavior: Clip.antiAliasWithSaveLayer,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final laidOut = constraints.maxWidth;
+                    final logical = laidOut.isFinite && laidOut > 0
+                        ? laidOut
+                        : width;
+                    final image = ad.imageUrl;
+                    const fallback = _ListingLogoFallback();
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (image == null)
+                          fallback
+                        else
+                          NetworkListingImage(
+                            url: image,
+                            cacheWidth: listingCacheWidth(context, logical),
+                            filterQuality: FilterQuality.low,
+                            fallback: fallback,
+                            deferFallback: true,
+                          ),
+                        if (ad.sold) const SoldRibbon(),
+                        if (compact && ad.pinned)
+                          const Positioned(
+                            left: 4,
+                            top: 4,
+                            child: _CornerPin(),
+                          ),
+                        if (showFavorite)
+                          PositionedDirectional(
+                            bottom: 8,
+                            end: 8,
+                            child: ListingFavoriteButton(listingId: ad.id),
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            );
+            if (horizontal) {
+              final photoWidth = math.min(
+                cardConstraints.maxWidth * .37,
+                190.0,
+              );
+              return Stack(
+                children: [
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      start: photoWidth,
+                      end: Directionality.of(context) == TextDirection.rtl
+                          ? AppSpacing.lg
+                          : 0,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: 132),
+                      child: Align(
+                        alignment: AlignmentDirectional.topStart,
+                        child: footer,
+                      ),
+                    ),
+                  ),
+                  PositionedDirectional(
+                    start: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: photoWidth,
+                    child: photo,
+                  ),
+                  if (ad.pinned)
+                    const Positioned(left: 6, top: 6, child: _CornerPin()),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AspectRatio(
+                  aspectRatio: premium
+                      ? listingCardPremiumImageAspect
+                      : compact
+                      ? listingCardCompactImageAspect
+                      : listingCardImageAspect,
+                  child: photo,
+                ),
+                if (cardConstraints.maxHeight.isFinite)
+                  Expanded(child: footer)
+                else
+                  footer,
+              ],
+            );
+          },
+        ),
+      ),
+    );
     return Pressable(
       onTap: onTap,
       pressedScale: 0.97,
       semanticLabel: ad.title,
-      child: Container(
-        width: width,
-        padding: const EdgeInsets.all(_frameWidth),
-        foregroundDecoration: BoxDecoration(
-          borderRadius: AppRadii.lgAll,
-          border: Border.all(
-            color: ad.pinned
-                ? pinnedListingRed
-                : (frameColor ?? context.palette.silver100),
-            width: _frameWidth,
-          ),
-        ),
-        decoration: BoxDecoration(
-          color: context.palette.surface,
-          borderRadius: AppRadii.lgAll,
-          boxShadow: frameColor == null
-              ? AppShadows.subtle
-              : const [
-                  BoxShadow(
-                    color: Color(0x14001A33),
-                    blurRadius: 18,
-                    offset: Offset(0, 8),
-                  ),
-                  BoxShadow(
-                    color: Color(0x08000000),
-                    blurRadius: 2,
-                    offset: Offset(0, 1),
-                  ),
-                ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: ClipRRect(
-          borderRadius: const BorderRadius.all(
-            Radius.circular(AppRadii.lg - _frameWidth),
-          ),
-          child: LayoutBuilder(
-            builder: (context, cardConstraints) {
-              final footer = Padding(
-                padding: premium
-                    ? const EdgeInsets.fromLTRB(12, _homeTitleInset, 12, 12)
-                    : compact
-                    ? const EdgeInsets.fromLTRB(8, _homeTitleInset, 8, 6)
-                    : const EdgeInsets.all(AppSpacing.xs),
-                child: _cardDetails(
-                  context,
-                  ad: ad,
-                  theme: theme,
-                  language: language,
-                  price: price,
-                  seller: seller,
-                  compact: compact,
-                  gap: gap,
-                  caption: caption,
-                  bounded: !horizontal && cardConstraints.maxHeight.isFinite,
-                  showInlinePin: !horizontal && !compact,
-                ),
-              );
-              final photo = Padding(
-                padding: const EdgeInsets.all(_photoInset),
-                child: ClipRRect(
-                  key: const Key('listing-card-photo-clip'),
-                  borderRadius: horizontal
-                      ? const BorderRadiusDirectional.only(
-                          topStart: Radius.circular(
-                            AppRadii.lg - _frameWidth - _photoInset,
-                          ),
-                          bottomStart: Radius.circular(
-                            AppRadii.lg - _frameWidth - _photoInset,
-                          ),
-                          topEnd: Radius.circular(AppSpacing.xs),
-                          bottomEnd: Radius.circular(AppSpacing.xs),
-                        ).resolve(Directionality.of(context))
-                      : const BorderRadius.vertical(
-                          top: Radius.circular(
-                            AppRadii.lg - _frameWidth - _photoInset,
-                          ),
-                          bottom: Radius.circular(AppSpacing.xs),
-                        ),
-                  clipBehavior: Clip.antiAliasWithSaveLayer,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final laidOut = constraints.maxWidth;
-                      final logical = laidOut.isFinite && laidOut > 0
-                          ? laidOut
-                          : width;
-                      final image = ad.imageUrl;
-                      const fallback = _ListingLogoFallback();
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          if (image == null)
-                            fallback
-                          else
-                            NetworkListingImage(
-                              url: image,
-                              cacheWidth: listingCacheWidth(context, logical),
-                              filterQuality: FilterQuality.low,
-                              fallback: fallback,
-                              deferFallback: true,
-                            ),
-                          if (ad.sold) const SoldRibbon(),
-                          if (compact && ad.pinned)
-                            const Positioned(
-                              left: 4,
-                              top: 4,
-                              child: _CornerPin(),
-                            ),
-                          if (showFavorite)
-                            PositionedDirectional(
-                              bottom: 8,
-                              end: 8,
-                              child: ListingFavoriteButton(listingId: ad.id),
-                            ),
-                        ],
-                      );
-                    },
-                  ),
-                ),
-              );
-              if (horizontal) {
-                final photoWidth = math.min(
-                  cardConstraints.maxWidth * .37,
-                  190.0,
-                );
-                return Stack(
-                  children: [
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: photoWidth,
-                        end: Directionality.of(context) == TextDirection.rtl
-                            ? AppSpacing.lg
-                            : 0,
-                      ),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(minHeight: 132),
-                        child: Align(
-                          alignment: AlignmentDirectional.topStart,
-                          child: footer,
-                        ),
-                      ),
-                    ),
-                    PositionedDirectional(
-                      start: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: photoWidth,
-                      child: photo,
-                    ),
-                    if (ad.pinned)
-                      const Positioned(left: 6, top: 6, child: _CornerPin()),
-                  ],
-                );
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AspectRatio(
-                    aspectRatio: premium
-                        ? listingCardPremiumImageAspect
-                        : compact
-                        ? listingCardCompactImageAspect
-                        : listingCardImageAspect,
-                    child: photo,
-                  ),
-                  if (cardConstraints.maxHeight.isFinite)
-                    Expanded(child: footer)
-                  else
-                    footer,
-                ],
-              );
-            },
-          ),
-        ),
-      ),
+      child: compact
+          ? ClipRRect(
+              key: const Key('home-listing-card-clip'),
+              borderRadius: AppRadii.lgAll,
+              child: card,
+            )
+          : card,
     );
   }
 }

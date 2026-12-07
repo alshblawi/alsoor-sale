@@ -48,7 +48,7 @@ export function ListingCardLink({
     : "";
   const place = [city, age].filter(Boolean).join(" | ");
   return (
-    <article className="listing-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow)]">
+    <article className={`listing-card group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-surface ${home ? "listing-card-home" : "shadow-[var(--shadow)]"}`}>
     <Link href={`/listings/${listing.id}`} className={`flex h-full ${horizontal ? "min-h-[132px] items-center pe-9" : "flex-col"}`}>
       <span className={`relative block overflow-hidden bg-[var(--media)] ${horizontal ? "w-[41%] max-w-[190px] shrink-0 self-stretch rounded-s-[17px] rounded-e-lg m-[3px]" : "aspect-[1.15]"}`}>
         <ListingImage

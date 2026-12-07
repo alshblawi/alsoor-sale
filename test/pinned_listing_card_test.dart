@@ -91,6 +91,14 @@ void main() {
       find.byKey(const Key('listing-card-photo-clip')),
     );
     final meta = tester.getRect(find.byKey(const Key('listing-card-meta')));
+    final clip = tester.widget<ClipRRect>(
+      find.byKey(const Key('home-listing-card-clip')),
+    );
+    final card = clip.child! as Container;
+    final surface = card.decoration! as BoxDecoration;
+    final border = card.foregroundDecoration! as BoxDecoration;
+    expect(surface.boxShadow, isNull);
+    expect(clip.borderRadius, border.borderRadius);
     expect(title.top - photo.bottom, inInclusiveRange(8, 12));
     expect(meta.top - title.bottom, greaterThanOrEqualTo(8));
     expect(find.byKey(const Key('pinned-listing')), findsOneWidget);
