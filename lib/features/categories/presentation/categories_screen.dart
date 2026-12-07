@@ -80,7 +80,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               ),
               SliverPadding(
                 padding: padding.copyWith(
-                  top: AppSpacing.xl,
+                  top: AppSpacing.xs,
                   bottom: AppSpacing.xxxl,
                 ),
                 sliver: SliverCategoryGrid(

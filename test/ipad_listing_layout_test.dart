@@ -51,15 +51,21 @@ void main() {
         tester,
         size: phone,
         initialLocation: AppRoutes.categories,
-        bannerRepository: const _LayoutBanner(),
+        bannerRepository: const _LayoutBanner(count: 2),
       );
       final banner = find.byKey(const Key('advertising-frame'));
       final firstCategory = find.byKey(const Key('category-vehicles'));
+      final dots = find.byKey(const Key('advertising-dot-0'));
       expect(banner, findsOneWidget);
       expect(
-        tester.getBottomLeft(banner).dy,
-        lessThan(tester.getTopLeft(firstCategory).dy),
+        tester.getTopLeft(firstCategory).dy - tester.getBottomLeft(dots).dy,
+        closeTo(8, 1),
       );
+      final grid = find.descendant(
+        of: find.byType(CategoryImageGrid),
+        matching: find.byType(Wrap),
+      );
+      expect(tester.widget<Wrap>(grid.first).runSpacing, 8);
       expect(find.byType(AppBar), findsNothing);
     },
   );
@@ -259,18 +265,21 @@ class _LayoutAds implements AdsRepository {
 }
 
 class _LayoutBanner implements BannerRepository {
-  const _LayoutBanner();
+  const _LayoutBanner({this.count = 1});
+
+  final int count;
 
   @override
   Future<List<HomeBanner>> fetchHome({
     String? languageCode,
     String? countryId,
-  }) async => const [
-    HomeBanner(
-      id: 'layout-banner',
-      imageUrl: 'https://example.com/banner.png',
-      linkType: 'none',
-    ),
+  }) async => [
+    for (var i = 0; i < count; i++)
+      HomeBanner(
+        id: 'layout-banner-$i',
+        imageUrl: 'https://example.com/banner.png',
+        linkType: 'none',
+      ),
   ];
 
   @override

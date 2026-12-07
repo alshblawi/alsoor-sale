@@ -25,7 +25,7 @@ export function CategoryGrid({
       : subcategory
         ? "grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
         : catalog
-          ? "grid grid-cols-2 gap-2 min-[360px]:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5"
+          ? "grid grid-cols-2 gap-x-2 gap-y-1.5 min-[360px]:grid-cols-3 sm:gap-x-4 sm:gap-y-2 lg:grid-cols-4 lg:gap-x-5"
           : "grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5";
   return (
     <ul className={layout}>

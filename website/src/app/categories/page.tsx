@@ -17,7 +17,7 @@ export default async function CategoriesPage() {
   const copy = t(locale);
   const banners = await loadHomeBanners(country, locale);
   return (
-    <section className="space-y-6">
+    <section className="flex flex-col gap-2">
       <h1 className="sr-only">{copy.categories}</h1>
       <AdBanner locale={locale} banners={banners} />
       <CategoryGrid locale={locale} catalog />

@@ -349,7 +349,9 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
     }
     final logical = _index % banners.length;
     return Padding(
-      padding: const EdgeInsets.only(bottom: homeSectionBreak),
+      padding: EdgeInsets.only(
+        bottom: widget.onCategories ? 0 : homeSectionBreak,
+      ),
       child: Column(
         children: [
           LayoutBuilder(

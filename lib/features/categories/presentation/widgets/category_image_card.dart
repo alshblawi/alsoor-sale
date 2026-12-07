@@ -175,12 +175,14 @@ class CategoryImageGrid extends StatefulWidget {
     super.key,
     required this.children,
     this.phoneColumns = 3,
+    this.rowSpacing = AppSpacing.md,
   });
 
   final List<Widget> children;
 
   /// Preferred number of columns on a phone with room for the full row.
   final int phoneColumns;
+  final double rowSpacing;
 
   static const columns = 4;
   static const gap = AppSpacing.sm;
@@ -219,7 +221,7 @@ class _CategoryImageGridState extends State<CategoryImageGrid> {
                 columns;
             return Wrap(
               spacing: CategoryImageGrid.gap,
-              runSpacing: AppSpacing.md,
+              runSpacing: widget.rowSpacing,
               children: [
                 for (final child in widget.children)
                   SizedBox(width: tileWidth, child: child),

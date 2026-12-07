@@ -50,6 +50,7 @@ class SliverCategoryGrid extends StatelessWidget {
     return SliverToBoxAdapter(
       child: CategoryImageGrid(
         phoneColumns: 3,
+        rowSpacing: AppSpacing.xs,
         children: [
           for (var index = 0; index < categories.length; index++)
             _tile(categories[index], index),
