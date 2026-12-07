@@ -44,6 +44,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const { locale, theme } = await requestPreferences();
   const headerStore = await headers();
   const nextPath = headerStore.get("x-alsoor-path") || "/";
+  const path = currentPath(nextPath);
+  const adminPage = path === "/admin" || path.startsWith("/admin/");
   const signedIn = Boolean(headerStore.get("x-alsoor-user"));
   const copy = t(locale);
   return (
@@ -58,6 +60,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </Script>
         <ThemeBoot />
         <a href="#content" className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">{copy.skip}</a>
+        {adminPage ? <main id="content">{children}</main> : <>
         <JsonLd
           data={[
             {
@@ -90,6 +93,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SiteFooter locale={locale} signedIn={signedIn} />
         <MobileDock locale={locale} signedIn={signedIn} />
         <FullscreenAd closeLabel={copy.fullscreenAdClose} />
+        </>}
       </body>
     </html>
   );

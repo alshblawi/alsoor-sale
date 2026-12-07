@@ -71,6 +71,7 @@ export default async function AccountPage({
           {notice === "profile" ? <p className="text-sm font-semibold text-[var(--ok)]">{copy.profileSaved}</p> : null}
           <h1 className="text-2xl font-extrabold tracking-tight">{name}</h1>
           {isAdmin ? <p className="text-sm font-bold text-[#DC2626]">{locale === "ar" ? "الإدارة" : "Administration"}</p> : null}
+          {isAdmin ? <a href="/admin" className="btn btn-line">{locale === "ar" ? "فتح لوحة الإدارة" : "Open admin dashboard"}</a> : null}
           {inventory ? (
             <p className="text-sm font-bold" data-testid="admin-listing-total">
               {locale === "ar" ? "إجمالي الإعلانات" : "Total listings"}{" "}

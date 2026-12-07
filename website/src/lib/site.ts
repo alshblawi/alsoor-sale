@@ -6,6 +6,7 @@ export const HOME_TITLE = "السور | ALSOOR";
 export const HOME_DESCRIPTION = "مع السور، إعلانك أسهل. تصفّح الأقسام وانشر إعلانك على ALSOOR.";
 
 export const PRIVATE_PATHS = [
+  "/admin",
   "/account",
   "/auth",
   "/menu/admin",
