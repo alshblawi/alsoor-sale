@@ -37,6 +37,7 @@ void main() {
     required Locale locale,
     Size size = const Size(390, 844),
     bool horizontal = false,
+    bool compact = false,
   }) async {
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
@@ -52,13 +53,54 @@ void main() {
             asList: horizontal,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             itemCount: 1,
-            itemBuilder: (context, index) =>
-                AdCard(ad: ad, width: double.infinity, horizontal: horizontal),
+            itemBuilder: (context, index) => AdCard(
+              ad: ad,
+              width: double.infinity,
+              horizontal: horizontal,
+              compact: compact,
+            ),
           ),
         ),
       ),
     );
   }
+
+  testWidgets('home brings the title up and hides contact pricing', (
+    tester,
+  ) async {
+    final noPrice = Ad(
+      id: 'ad-no-price',
+      title: 'Apartment',
+      price: null,
+      currency: 'KWD',
+      cityEn: 'Capital',
+      cityAr: 'العاصمة',
+      category: AdCategory.realEstate,
+      createdAt: DateTime.utc(2026, 1, 1),
+      pinned: true,
+    );
+    await pumpCard(
+      tester,
+      ad: noPrice,
+      theme: AppTheme.light(),
+      locale: const Locale('en'),
+      compact: true,
+    );
+    final title = tester.getRect(find.byKey(const Key('listing-card-title')));
+    final photo = tester.getRect(
+      find.byKey(const Key('listing-card-photo-clip')),
+    );
+    expect(title.top - photo.bottom, inInclusiveRange(0, 10));
+    expect(find.byKey(const Key('pinned-listing')), findsOneWidget);
+    expect(find.byKey(const Key('listing-card-price')), findsNothing);
+    await pumpCard(
+      tester,
+      ad: noPrice,
+      theme: AppTheme.light(),
+      locale: const Locale('en'),
+    );
+    expect(find.byKey(const Key('listing-card-price')), findsOneWidget);
+  });
 
   testWidgets('category row keeps the title fixed and pins at top left', (
     tester,

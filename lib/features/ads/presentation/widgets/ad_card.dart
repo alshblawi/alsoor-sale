@@ -73,7 +73,9 @@ class AdCard extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final language = Localizations.localeOf(context).languageCode;
-    final price = _hidesPrice(ad) ? '' : listingPriceLabel(l10n, ad);
+    final price = _hidesPrice(ad, home: compact)
+        ? ''
+        : listingPriceLabel(l10n, ad);
     final premium = compact && frameColor != null;
     final gap = premium ? 6.0 : (compact ? 2.0 : AppSpacing.xxs);
     final seller = compact ? ad.sellerLabel(language) : '';
@@ -120,9 +122,9 @@ class AdCard extends StatelessWidget {
             builder: (context, cardConstraints) {
               final footer = Padding(
                 padding: premium
-                    ? const EdgeInsets.fromLTRB(12, 10, 12, 12)
+                    ? const EdgeInsets.fromLTRB(12, 4, 12, 12)
                     : compact
-                    ? const EdgeInsets.fromLTRB(8, 6, 8, 6)
+                    ? const EdgeInsets.fromLTRB(8, 3, 8, 6)
                     : const EdgeInsets.all(AppSpacing.xs),
                 child: _cardDetails(
                   context,
@@ -135,7 +137,7 @@ class AdCard extends StatelessWidget {
                   gap: gap,
                   caption: caption,
                   bounded: !horizontal && cardConstraints.maxHeight.isFinite,
-                  showInlinePin: !horizontal,
+                  showInlinePin: !horizontal && !compact,
                 ),
               );
               final photo = Padding(
@@ -182,6 +184,12 @@ class AdCard extends StatelessWidget {
                               deferFallback: true,
                             ),
                           if (ad.sold) const SoldRibbon(),
+                          if (compact && ad.pinned)
+                            const Positioned(
+                              left: 4,
+                              top: 4,
+                              child: _CornerPin(),
+                            ),
                           if (showFavorite)
                             PositionedDirectional(
                               bottom: 8,
@@ -224,26 +232,7 @@ class AdCard extends StatelessWidget {
                       child: photo,
                     ),
                     if (ad.pinned)
-                      Positioned(
-                        left: 6,
-                        top: 6,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: context.palette.surface,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Padding(
-                            padding: EdgeInsets.all(3),
-                            child: Icon(
-                              Icons.push_pin,
-                              key: Key('pinned-listing'),
-                              semanticLabel: 'مثبت',
-                              color: pinnedListingRed,
-                              size: 14,
-                            ),
-                          ),
-                        ),
-                      ),
+                      const Positioned(left: 6, top: 6, child: _CornerPin()),
                   ],
                 );
               }
@@ -266,6 +255,30 @@ class AdCard extends StatelessWidget {
               );
             },
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CornerPin extends StatelessWidget {
+  const _CornerPin();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.palette.surface,
+        shape: BoxShape.circle,
+      ),
+      child: const Padding(
+        padding: EdgeInsets.all(3),
+        child: Icon(
+          Icons.push_pin,
+          key: Key('pinned-listing'),
+          semanticLabel: 'مثبت',
+          color: pinnedListingRed,
+          size: 14,
         ),
       ),
     );
@@ -769,7 +782,7 @@ double compactHomeCardHeight(
   final scaler = MediaQuery.textScalerOf(context);
   final language = Localizations.localeOf(context).languageCode;
   final gap = premium ? 6.0 : 2.0;
-  final padTop = premium ? 10.0 : 6.0;
+  final padTop = premium ? 4.0 : 3.0;
   final padBottom = premium ? 12.0 : 6.0;
   const border = 2.0;
   final textWidth = math.max(1.0, cardWidth - border - (premium ? 24 : 16));
@@ -782,10 +795,11 @@ double compactHomeCardHeight(
     dark: theme.brightness == Brightness.dark,
   );
   final body = theme.textTheme.bodySmall;
-  final price = _hidesPrice(ad) ? '' : listingPriceLabel(context.l10n, ad);
+  final price = _hidesPrice(ad, home: true)
+      ? ''
+      : listingPriceLabel(context.l10n, ad);
   final seller = vehicle ? '' : ad.sellerLabel(language);
-  var footer = padTop + padBottom + pinnedListingMarkHeight;
-  if (ad.pinned) footer += 8;
+  var footer = padTop + padBottom;
   footer += _paintedLine(ad.title, titleStyle, textWidth, 2, direction, scaler);
   final year = ad.modelYear?.trim() ?? '';
   final mileage = ad.mileageText?.trim() ?? '';
@@ -858,12 +872,13 @@ double compactHomeCardHeight(
   return (raw * pixelRatio).ceilToDouble() / pixelRatio;
 }
 
-bool _hidesPrice(Ad ad) {
+bool _hidesPrice(Ad ad, {required bool home}) {
   return ad.price == null &&
-      adIsImageOnly(
-        categorySlug: ad.category.slug,
-        subcategorySlug: ad.subcategorySlug,
-      );
+      ((home && !ad.onBid && ad.category != AdCategory.vehicles) ||
+          adIsImageOnly(
+            categorySlug: ad.category.slug,
+            subcategorySlug: ad.subcategorySlug,
+          ));
 }
 
 double _paintedLine(

@@ -18,6 +18,7 @@ export function ListingCardLink({
   sizes,
   showFavorite = true,
   horizontal = false,
+  home = false,
 }: {
   listing: ListingCard;
   locale: Locale;
@@ -25,6 +26,7 @@ export function ListingCardLink({
   sizes: string;
   showFavorite?: boolean;
   horizontal?: boolean;
+  home?: boolean;
 }) {
   const copy = t(locale);
   const vehicle = isVehicleSlug(listing.categorySlug);
@@ -69,8 +71,8 @@ export function ListingCardLink({
         ) : null}
       </span>
       {vehicle ? (
-        <span className={`flex min-w-0 flex-1 flex-col px-3 py-2.5 text-start ${horizontal ? "self-stretch" : ""}`}>
-          {listing.pinned && !horizontal ? (
+        <span className={`flex min-w-0 flex-1 flex-col px-3 pb-2.5 text-start ${home ? "pt-1" : "pt-2.5"} ${horizontal ? "self-stretch" : ""}`}>
+          {listing.pinned && !horizontal && !home ? (
             <span className="mb-1 text-[12px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
           ) : null}
           <span className="line-clamp-2 break-words text-lg font-extrabold leading-6 text-foreground">{listing.title}</span>
@@ -93,19 +95,19 @@ export function ListingCardLink({
           </span>
         </span>
       ) : (
-        <span className={`flex min-w-0 flex-1 flex-col gap-1 px-3 py-2.5 text-start ${horizontal ? "self-stretch" : ""}`}>
-          {listing.pinned && !horizontal ? (
+        <span className={`flex min-w-0 flex-1 flex-col gap-1 px-3 pb-2.5 text-start ${home ? "pt-1" : "pt-2.5"} ${horizontal ? "self-stretch" : ""}`}>
+          {listing.pinned && !horizontal && !home ? (
             <span className="text-[11px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
           ) : null}
           <span className="line-clamp-2 break-words text-base font-semibold leading-5 text-foreground">{listing.title}</span>
           <span className="truncate text-[12px] text-[#8e8e93]">{[category, city].filter(Boolean).join(" · ")}</span>
-          {photoOnly ? null : (
+          {photoOnly || (home && listing.price === null) ? null : (
             <span dir="ltr" className="mt-auto block pt-1 text-start text-[22px] font-extrabold leading-none text-foreground">{priceLabel}</span>
           )}
         </span>
       )}
     </Link>
-    {horizontal && listing.pinned ? (
+    {(horizontal || home) && listing.pinned ? (
       <span className="pointer-events-none absolute left-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-surface text-[#D32F2F]" title={copy.pinnedBadge}>
         <span className="sr-only">{copy.pinnedBadge}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4" fill="currentColor">
@@ -211,6 +213,7 @@ export function ListingStrip({
             locale={locale}
             sizes="240px"
             showFavorite={false}
+            home
           />
         </li>
       ))}
