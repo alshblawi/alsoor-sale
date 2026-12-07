@@ -85,7 +85,7 @@ export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale:
     >
       <div
         className="relative mx-auto w-full max-w-5xl overflow-hidden [perspective:1400px]"
-        style={{ aspectRatio: count < 2 ? "3 / 1" : `${3 / peek} / 1` }}
+        style={{ aspectRatio: count < 2 ? 2.5 : 2.5 / peek }}
       >
         {offsets.map((offset) => {
           const item = banners[((current + offset) % count + count) % count];
@@ -95,7 +95,7 @@ export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale:
           const scale = active ? 1 : 0.78;
           const tilt = active ? 0 : offset * direction * -14;
           const frame = (
-            <div className="relative aspect-[3/1] w-full overflow-hidden rounded-[22px] bg-[var(--media)] shadow-[0_12px_28px_rgba(0,0,0,0.12)]">
+            <div className="relative aspect-[2.5/1] w-full overflow-hidden rounded-[22px] bg-[var(--media)] shadow-[0_12px_28px_rgba(0,0,0,0.12)]">
               <ListingImage
                 src={item.imageUrl}
                 alt={item.alt || item.title}

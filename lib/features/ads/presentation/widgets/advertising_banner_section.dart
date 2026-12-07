@@ -26,7 +26,7 @@ class AdvertisingBannerSection extends StatefulWidget {
 
   static const slideEvery = Duration(seconds: 5);
   static const maxSlides = 10;
-  static const aspectRatio = 3 / 1;
+  static const aspectRatio = 2.5;
 
   /// Widget tests replace the device browser. Production leaves this null.
   static Future<bool> Function(Uri uri)? debugLaunch;
@@ -335,99 +335,94 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
     final fraction = banners.length < 2 ? 1.0 : 0.76;
     if (_page == null) {
       final initial = banners.length < 2 ? 0 : banners.length * 500;
-      _page = PageController(
-        initialPage: initial,
-        viewportFraction: fraction,
-      );
+      _page = PageController(initialPage: initial, viewportFraction: fraction);
       _index = initial % banners.length;
     }
     final logical = _index % banners.length;
     return Padding(
       padding: const EdgeInsets.only(bottom: homeSectionBreak),
       child: Column(
-      children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final maxWidth = constraints.maxWidth;
-            final wide = maxWidth.isFinite && maxWidth >= Breakpoints.medium;
-            final cap =
-                _BannerFrame.tabletMaxHeight *
-                AdvertisingBannerSection.aspectRatio;
-            final track = wide
-                ? (maxWidth * fraction).clamp(0, cap).toDouble()
-                : maxWidth * fraction;
-            final height = track / AdvertisingBannerSection.aspectRatio;
-            final viewport = fraction == 0 ? maxWidth : track / fraction;
-            final slider = Listener(
-              onPointerDown: (_) {
-                _hold = true;
-                _stop();
-              },
-              onPointerUp: (_) {
-                _hold = false;
-                _restart();
-              },
-              onPointerCancel: (_) {
-                _hold = false;
-                _restart();
-              },
-              child: SizedBox(
-                width: viewport,
-                height: height,
-                child: PageView.builder(
-                  key: const Key('advertising-slider'),
-                  controller: _page,
-                  clipBehavior: Clip.none,
-                  padEnds: true,
-                  itemCount: banners.length < 2 ? banners.length : 1000000,
-                  onPageChanged: (index) {
-                    final next = index % banners.length;
-                    if (next == _index % banners.length) return;
-                    setState(() => _index = index);
-                  },
-                  itemBuilder: (context, index) {
-                    return _CoverSlide(
-                      page: _page!,
-                      index: index,
-                      child: _BannerSlide(
-                        key: index % banners.length == logical
-                            ? const Key('advertising-frame')
-                            : null,
-                        banner: banners[index % banners.length],
-                        onTap: bannerAcceptsTap(
-                              banners[index % banners.length],
-                            )
-                            ? () => _open(banners[index % banners.length])
-                            : null,
-                      ),
-                    );
-                  },
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final maxWidth = constraints.maxWidth;
+              final wide = maxWidth.isFinite && maxWidth >= Breakpoints.medium;
+              final track = wide
+                  ? (maxWidth * fraction)
+                        .clamp(0, _BannerFrame.tabletMaxWidth)
+                        .toDouble()
+                  : maxWidth * fraction;
+              final height = track / AdvertisingBannerSection.aspectRatio;
+              final viewport = fraction == 0 ? maxWidth : track / fraction;
+              final slider = Listener(
+                onPointerDown: (_) {
+                  _hold = true;
+                  _stop();
+                },
+                onPointerUp: (_) {
+                  _hold = false;
+                  _restart();
+                },
+                onPointerCancel: (_) {
+                  _hold = false;
+                  _restart();
+                },
+                child: SizedBox(
+                  width: viewport,
+                  height: height,
+                  child: PageView.builder(
+                    key: const Key('advertising-slider'),
+                    controller: _page,
+                    clipBehavior: Clip.none,
+                    padEnds: true,
+                    itemCount: banners.length < 2 ? banners.length : 1000000,
+                    onPageChanged: (index) {
+                      final next = index % banners.length;
+                      if (next == _index % banners.length) return;
+                      setState(() => _index = index);
+                    },
+                    itemBuilder: (context, index) {
+                      return _CoverSlide(
+                        page: _page!,
+                        index: index,
+                        child: _BannerSlide(
+                          key: index % banners.length == logical
+                              ? const Key('advertising-frame')
+                              : null,
+                          banner: banners[index % banners.length],
+                          onTap:
+                              bannerAcceptsTap(banners[index % banners.length])
+                              ? () => _open(banners[index % banners.length])
+                              : null,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            );
-            return Align(alignment: Alignment.center, child: slider);
-          },
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            for (var i = 0; i < banners.length; i++)
-              Container(
-                key: Key('advertising-dot-$i'),
-                width: i == logical ? 16 : 6,
-                height: 6,
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  color: i == logical
-                      ? context.palette.textPrimary
-                      : context.palette.silver400,
-                  borderRadius: AppRadii.pillAll,
+              );
+              return Align(alignment: Alignment.center, child: slider);
+            },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < banners.length; i++)
+                Container(
+                  key: Key('advertising-dot-$i'),
+                  width: i == logical ? 16 : 6,
+                  height: 6,
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  decoration: BoxDecoration(
+                    color: i == logical
+                        ? context.palette.textPrimary
+                        : context.palette.silver400,
+                    borderRadius: AppRadii.pillAll,
+                  ),
                 ),
-              ),
-          ],
-        ),
-      ],
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -438,7 +433,7 @@ class _BannerFrame extends StatelessWidget {
 
   final Widget child;
 
-  static const double tabletMaxHeight = 180;
+  static const double tabletMaxWidth = 540;
 
   @override
   Widget build(BuildContext context) {
@@ -474,10 +469,7 @@ class _BannerFrame extends StatelessWidget {
             child: plate,
           );
         }
-        final width = maxWidth.clamp(
-          0,
-          tabletMaxHeight * AdvertisingBannerSection.aspectRatio,
-        );
+        final width = maxWidth.clamp(0, tabletMaxWidth);
         return Align(
           alignment: Alignment.center,
           child: SizedBox(
@@ -524,12 +516,7 @@ class _CoverSlide extends StatelessWidget {
               borderRadius: BorderRadius.circular(22),
               boxShadow: [
                 BoxShadow(
-                  color: Color.fromRGBO(
-                    0,
-                    0,
-                    0,
-                    0.08 + (1 - distance) * 0.08,
-                  ),
+                  color: Color.fromRGBO(0, 0, 0, 0.08 + (1 - distance) * 0.08),
                   blurRadius: 16,
                   offset: const Offset(0, 8),
                 ),

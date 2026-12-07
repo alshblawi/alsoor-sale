@@ -98,8 +98,9 @@ void main() {
     expect(tester.takeException(), isNull);
 
     final banner = tester.getSize(find.byKey(const Key('advertising-frame')));
-    expect(banner.height, lessThanOrEqualTo(181));
-    expect(banner.width / banner.height, closeTo(3, 0.05));
+    expect(banner.width, lessThanOrEqualTo(540));
+    expect(banner.height, lessThanOrEqualTo(217));
+    expect(banner.width / banner.height, closeTo(2.5, 0.05));
 
     final row = tester.getRect(find.byKey(const Key('home-carousel-vehicles')));
     final screen = tester.getRect(find.byType(Scaffold).first);
@@ -153,7 +154,7 @@ void main() {
     );
     final banner = tester.getSize(find.byKey(const Key('advertising-frame')));
     expect(banner.width, greaterThan(300));
-    expect(banner.width / banner.height, closeTo(3, 0.05));
+    expect(banner.width / banner.height, closeTo(2.5, 0.05));
     expect(find.byKey(const Key('home-carousel-vehicles')), findsOneWidget);
     expect(find.text('69663320'), findsNothing);
     expect(tester.takeException(), isNull);

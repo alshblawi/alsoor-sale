@@ -28,7 +28,7 @@ void main() {
     preferences = await SharedPreferences.getInstance();
   });
 
-  testWidgets('a slide keeps a 3:1 frame and the phone line is gone', (
+  testWidgets('a slide keeps a 2.5:1 frame and the phone line is gone', (
     tester,
   ) async {
     await _pump(tester, preferences: preferences, banners: [_banner('one')]);
@@ -36,7 +36,7 @@ void main() {
     expect(find.text('69663320'), findsNothing);
     expect(find.byKey(const Key('advertising-space')), findsNothing);
     final frame = tester.getSize(find.byKey(const Key('advertising-frame')));
-    expect(frame.width / frame.height, closeTo(3, 0.08));
+    expect(frame.width / frame.height, closeTo(2.5, 0.08));
   });
 
   testWidgets('no active banners hides the carousel', (tester) async {

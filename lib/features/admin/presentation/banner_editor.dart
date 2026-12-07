@@ -8,6 +8,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../account/domain/account_failure.dart';
 import '../../account/presentation/account_messages.dart';
+import '../../ads/presentation/widgets/advertising_banner_section.dart';
 import '../data/admin_repository.dart';
 
 /// Creates or updates one home banner. Images go to the admin-only bucket.
@@ -186,7 +187,7 @@ class _BannerEditorState extends State<BannerEditor> {
             if (_bytes != null) ...[
               const SizedBox(height: AppSpacing.sm),
               AspectRatio(
-                aspectRatio: 3 / 1,
+                aspectRatio: AdvertisingBannerSection.aspectRatio,
                 child: ClipRRect(
                   borderRadius: AppRadii.lgAll,
                   child: Image.memory(_bytes!, fit: BoxFit.cover),
