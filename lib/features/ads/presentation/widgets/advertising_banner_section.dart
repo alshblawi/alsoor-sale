@@ -31,7 +31,7 @@ class AdvertisingBannerSection extends StatefulWidget {
 
   static const slideEvery = Duration(seconds: 5);
   static const maxSlides = 10;
-  static const aspectRatio = 2.5;
+  static const aspectRatio = 1152 / 418;
 
   /// Widget tests replace the device browser. Production leaves this null.
   static Future<bool> Function(Uri uri)? debugLaunch;
@@ -341,7 +341,7 @@ class _AdvertisingBannerSectionState extends State<AdvertisingBannerSection>
 
   Widget _carousel(List<HomeBanner> banners) {
     _arm(banners);
-    final fraction = banners.length < 2 ? 1.0 : 0.76;
+    final fraction = banners.length < 2 ? 1.0 : 0.94;
     if (_page == null) {
       final initial = banners.length < 2 ? 0 : banners.length * 500;
       _page = PageController(initialPage: initial, viewportFraction: fraction);

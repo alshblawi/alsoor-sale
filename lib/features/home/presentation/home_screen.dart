@@ -10,7 +10,6 @@ import '../../../core/theme/theme_controller.dart';
 import '../../../core/utils/responsive.dart';
 import '../../../routing/app_routes.dart';
 import '../../../shared/widgets/app_search_field.dart';
-import '../../../shared/widgets/brand_wordmark.dart';
 import '../../../shared/widgets/fade_slide_in.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../ads/presentation/widgets/ads_section.dart';
@@ -413,7 +412,6 @@ class _FortressHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final safe = MediaQuery.paddingOf(context);
     return Stack(
       children: [
@@ -450,17 +448,6 @@ class _FortressHero extends StatelessWidget {
                 const SizedBox(height: 16),
                 const _HomeHeadline(),
               ],
-              const SizedBox(height: 16),
-              AppSearchField(
-                hintText: l10n.searchHint,
-                prominent: true,
-                radius: BorderRadius.circular(34),
-                borderColor: Theme.of(context).brightness == Brightness.dark
-                    ? context.palette.silver200
-                    : const Color(0xFFE6E6E6),
-                shadows: _HomeColors.searchShadow,
-                onTap: () => context.push(AppRoutes.search),
-              ),
             ],
           ),
         ),
@@ -479,10 +466,9 @@ class _HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ink = context.palette.textPrimary;
     final safe = MediaQuery.paddingOf(context);
     return SizedBox(
-      height: 48,
+      height: 52,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final guard = (_size + 8 + (safe.left - safe.right).abs() / 2).clamp(
@@ -495,11 +481,15 @@ class _HomeHeader extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: guard),
                 child: Center(
-                  child: BrandWordmark(
-                    key: const Key('home-wordmark'),
-                    prominent: true,
-                    color: ink,
-                    accent: ink,
+                  child: AppSearchField(
+                    key: const Key('home-search'),
+                    hintText: l10n.searchHint,
+                    radius: BorderRadius.circular(26),
+                    borderColor: Theme.of(context).brightness == Brightness.dark
+                        ? context.palette.silver200
+                        : const Color(0xFFE6E6E6),
+                    shadows: _HomeColors.searchShadow,
+                    onTap: () => context.push(AppRoutes.search),
                   ),
                 ),
               ),

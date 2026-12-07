@@ -5,7 +5,8 @@ import { bannerSlideMs, type HomeBanner } from "@/lib/banner-types";
 import type { Locale } from "@/lib/i18n";
 import { ListingImage } from "./listing-image";
 
-const peek = 0.76;
+const peek = 0.94;
+const bannerRatio = 1152 / 418;
 
 export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale: Locale }) {
   const root = useRef<HTMLDivElement>(null);
@@ -85,7 +86,7 @@ export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale:
     >
       <div
         className="relative mx-auto w-full max-w-5xl overflow-hidden [perspective:1400px]"
-        style={{ aspectRatio: count < 2 ? 2.5 : 2.5 / peek }}
+        style={{ aspectRatio: count < 2 ? bannerRatio : bannerRatio / peek }}
       >
         {offsets.map((offset) => {
           const item = banners[((current + offset) % count + count) % count];
@@ -95,7 +96,7 @@ export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale:
           const scale = active ? 1 : 0.78;
           const tilt = active ? 0 : offset * direction * -14;
           const frame = (
-            <div className="relative aspect-[2.5/1] w-full overflow-hidden rounded-[22px] bg-[var(--media)] shadow-[0_12px_28px_rgba(0,0,0,0.12)]">
+            <div style={{ aspectRatio: bannerRatio }} className="relative w-full overflow-hidden rounded-[22px] bg-[var(--media)] shadow-[0_12px_28px_rgba(0,0,0,0.12)]">
               <ListingImage
                 src={item.imageUrl}
                 alt={item.alt || item.title}
@@ -110,11 +111,11 @@ export function AdCarousel({ banners, locale }: { banners: HomeBanner[]; locale:
           return (
             <div
               key={`${item.id}-${offset}`}
-              className="absolute top-1/2 left-1/2 w-[76%]"
+              className="absolute top-1/2 left-1/2"
               style={{
                 zIndex: active ? 2 : 1,
                 transform: `translate(-50%, -50%) translateX(${shift}%) scale(${scale}) rotateY(${tilt}deg)`,
-                width: count < 2 ? "100%" : undefined,
+                width: count < 2 ? "100%" : `${peek * 100}%`,
               }}
             >
               {active && item.href ? (

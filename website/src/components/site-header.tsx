@@ -27,6 +27,7 @@ export function SiteHeader({
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const home = pathname === "/";
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
     if (!open) return;
@@ -83,9 +84,9 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-30 border-b border-line/80 bg-[color-mix(in_srgb,var(--surface)_88%,transparent)] backdrop-blur-xl">
       <div className="header-bar mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5">
+        <Link href="/" aria-label={copy.brandShort} className="flex min-w-0 items-center gap-2.5">
           <Image src="/alsoor-icon.png" alt="" width={44} height={44} priority className="h-10 w-10 shrink-0" />
-          <span dir="ltr" className="header-brand-name truncate text-lg font-extrabold tracking-tight sm:text-xl">{HEADER_WORDMARK}</span>
+          {!home ? <span dir="ltr" className="header-brand-name truncate text-lg font-extrabold tracking-tight sm:text-xl">{HEADER_WORDMARK}</span> : null}
         </Link>
         <nav className="ms-4 hidden items-center gap-1 lg:flex" aria-label={copy.menuBrowse}>
           {links.map((link) => {
@@ -102,10 +103,10 @@ export function SiteHeader({
             );
           })}
         </nav>
-        <form action="/search" className="ms-auto hidden min-w-0 flex-1 items-center gap-2 lg:flex" role="search">
+        <form action="/search" className={`ms-auto min-w-0 flex-1 items-center gap-2 ${home ? "flex" : "hidden lg:flex"}`} role="search">
           <label className="sr-only" htmlFor="header-q">{copy.search}</label>
-          <input id="header-q" name="q" placeholder={copy.search} className="field h-11" />
-          <button className="btn btn-ink h-11 shrink-0 px-5" type="submit">{copy.searchAction}</button>
+          <input id="header-q" name="q" type="search" placeholder={home ? copy.homeSearch : copy.search} className="field h-11 min-w-0" />
+          <button className="btn btn-ink hidden h-11 shrink-0 px-5 lg:inline-flex" type="submit">{copy.searchAction}</button>
         </form>
         <div className="hidden sm:block">
           <AppearanceToggle theme={theme} lightLabel={copy.light} darkLabel={copy.dark} />

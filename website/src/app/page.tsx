@@ -13,7 +13,6 @@ import type { ListingCard } from "@/lib/listings";
 import { homeMetadata } from "@/lib/metadata";
 import { homeSloganVisible } from "@/lib/home-slogan";
 import { requestPreferences } from "@/lib/preferences";
-import { HEADER_WORDMARK } from "@/lib/site";
 import { createPublicClient } from "@/lib/supabase/server";
 
 export const metadata = homeMetadata;
@@ -120,20 +119,12 @@ export default async function HomePage({
   return (
     <div className="home-sky space-y-5">
       {notice === "verified" ? <p className="rounded-xl bg-[var(--media)] px-4 py-3 text-sm font-semibold text-[var(--ok)]">{copy.otpVerified}</p> : null}
-      <section className="home-fortress overflow-hidden rounded-[28px] px-4 pb-5 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
-        <div className="relative text-[clamp(1.5rem,7.5vw,3rem)] leading-none">
-          <p dir="ltr" className="absolute left-1/2 top-0 w-screen -translate-x-1/2 whitespace-nowrap text-center text-[clamp(1.5rem,7.5vw,3rem)] font-black leading-none tracking-tight text-foreground">{HEADER_WORDMARK}</p>
-          <span dir="ltr" className="invisible block text-center font-black leading-none" aria-hidden="true">{HEADER_WORDMARK}</span>
-        </div>
+      {stories.length || showSlogan ? <section className="home-fortress overflow-hidden rounded-[28px] px-4 pb-5 pt-6 sm:px-8 sm:pb-8 sm:pt-8">
         <HomeStoryRow stories={stories} />
         {showSlogan ? (
           <h1 className="mx-auto mt-4 max-w-3xl text-center text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>{copy.heroTitle}</h1>
         ) : null}
-        <form action="/search" className="mx-auto mt-4 flex min-w-0 max-w-3xl" role="search">
-          <label className="sr-only" htmlFor="home-q">{copy.homeSearch}</label>
-          <input id="home-q" name="q" placeholder={copy.homeSearch} className="field h-14 w-full rounded-full border-[#e6e6e6] bg-white px-5 text-[#000000] shadow-[0_10px_24px_rgba(0,0,0,0.06)]" />
-        </form>
-      </section>
+      </section> : null}
       {error ? <p role="alert" className="text-sm text-[var(--danger)]">{errorText(locale, error)} <Link className="font-bold underline" href="/">{copy.retry}</Link></p> : null}
       <div>
         <AdBanner locale={locale} banners={banners} />

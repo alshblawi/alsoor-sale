@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foursale_pro/features/home/presentation/home_screen.dart';
-import 'package:foursale_pro/shared/widgets/brand_wordmark.dart';
 
 import 'helpers/pump_app.dart';
 
@@ -17,42 +16,31 @@ void main() {
         .position;
   }
 
-  testWidgets('the fortress title is larger and stays clear of the buttons', (
+  testWidgets('header search fits between the theme and menu buttons', (
     tester,
   ) async {
     await pumpApp(tester, size: const Size(440, 956));
 
-    final mark = tester.getRect(find.byKey(const Key('home-wordmark')));
+    final mark = tester.getRect(find.byKey(const Key('home-search')));
     final theme = tester.getRect(find.byKey(const Key('home-theme')));
     final menu = tester.getRect(find.byKey(const Key('home-menu')));
     expect(find.byKey(const Key('home-language')), findsNothing);
-    final title = tester.widget<Text>(
-      find.descendant(
-        of: find.byKey(const Key('home-wordmark')),
-        matching: find.byType(Text),
-      ),
-    );
-    expect(title.data, 'ALSOOR | السور');
-    expect(title.textDirection, TextDirection.ltr);
-    expect(title.maxLines, 1);
-    expect(title.softWrap, isFalse);
-    expect(title.style?.fontSize, 34);
-    expect(title.style?.fontWeight, FontWeight.w900);
+    expect(find.byKey(const Key('home-wordmark')), findsNothing);
     expect(mark.center.dx - 440 / 2, closeTo(0, 0.5));
     expect(mark.left, greaterThan(theme.right));
     expect(mark.right, lessThan(menu.left));
-    expect(mark.height, inInclusiveRange(14, 40));
+    expect(mark.height, 52);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the title stays inside a small iPhone', (tester) async {
+  testWidgets('search stays inside a small iPhone in Arabic', (tester) async {
     await pumpApp(
       tester,
       size: const Size(320, 568),
       preferences: const {'app.locale': 'ar'},
     );
     expect(tester.takeException(), isNull);
-    final mark = tester.getRect(find.byKey(const Key('home-wordmark')));
+    final mark = tester.getRect(find.byKey(const Key('home-search')));
     final theme = tester.getRect(find.byKey(const Key('home-theme')));
     final menu = tester.getRect(find.byKey(const Key('home-menu')));
     expect(find.byKey(const Key('home-language')), findsNothing);
@@ -60,22 +48,16 @@ void main() {
     expect(mark.left, greaterThan(theme.right - 1));
     expect(mark.right, lessThan(menu.left + 1));
     expect(mark.width, lessThanOrEqualTo(320));
-    final title = tester.widget<Text>(find.text('ALSOOR | السور'));
-    expect(title.textDirection, TextDirection.ltr);
+    expect(
+      Directionality.of(tester.element(find.byKey(const Key('home-search')))),
+      TextDirection.rtl,
+    );
   });
 
-  testWidgets('dark mode keeps the title light', (tester) async {
+  testWidgets('the header search follows the dark theme', (tester) async {
     await pumpApp(tester, preferences: const {'app.theme': 'dark'});
-    final title = tester.widget<Text>(
-      find.descendant(
-        of: find.byKey(const Key('home-wordmark')),
-        matching: find.byType(Text),
-      ),
-    );
-    expect(title.data, 'ALSOOR | السور');
-    expect(title.style?.color, const Color(0xFFFFFFFF));
     expect(
-      Theme.of(tester.element(find.byType(BrandWordmark))).brightness,
+      Theme.of(tester.element(find.byKey(const Key('home-search')))).brightness,
       Brightness.dark,
     );
   });
@@ -93,7 +75,7 @@ void main() {
 
     final theme = tester.getRect(find.byKey(const Key('home-theme')));
     final menu = tester.getRect(find.byKey(const Key('home-menu')));
-    final title = tester.getRect(find.byKey(const Key('home-wordmark')));
+    final title = tester.getRect(find.byKey(const Key('home-search')));
     final navigation = tester.getRect(find.byType(NavigationBar));
     expect(theme.left, greaterThanOrEqualTo(50));
     expect(menu.right, lessThanOrEqualTo(size.width - 30));
@@ -110,7 +92,7 @@ void main() {
     final position = positionOf(tester);
     expect(position.pixels, 0);
 
-    final center = tester.getCenter(find.byKey(const Key('home-wordmark')));
+    final center = tester.getCenter(find.byKey(const Key('home-search')));
     final gesture = await tester.startGesture(center);
     for (var step = 0; step < 8; step++) {
       await gesture.moveBy(const Offset(0, 40));
@@ -129,7 +111,7 @@ void main() {
   testWidgets('repeated pulls return home', (tester) async {
     await pumpApp(tester, size: const Size(440, 956));
     final position = positionOf(tester);
-    final center = tester.getCenter(find.byKey(const Key('home-wordmark')));
+    final center = tester.getCenter(find.byKey(const Key('home-search')));
     for (var pull = 0; pull < 3; pull++) {
       final gesture = await tester.startGesture(center);
       for (var step = 0; step < 6; step++) {
@@ -147,7 +129,7 @@ void main() {
     await pumpApp(tester, size: const Size(440, 956));
     final position = positionOf(tester);
     await tester.flingFrom(
-      tester.getCenter(find.byKey(const Key('home-wordmark'))),
+      tester.getCenter(find.byKey(const Key('home-search'))),
       const Offset(0, 500),
       4000,
     );
