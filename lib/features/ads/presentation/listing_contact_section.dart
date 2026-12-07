@@ -9,6 +9,7 @@ import '../../../core/localization/l10n.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../routing/app_routes.dart';
+import '../../../shared/widgets/content_text.dart';
 import '../../auth/application/auth_controller.dart';
 import '../../chats/domain/chat_models.dart';
 import '../domain/ad.dart';
@@ -374,20 +375,12 @@ class _SellerName extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.titleMedium;
-    return Row(
+    return ContentText(
+      ad.sellerName,
       key: const Key('listing-seller-name'),
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Flexible(
-          child: Text(
-            ad.sellerName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.start,
-            style: style,
-          ),
-        ),
-      ],
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: style,
     );
   }
 }

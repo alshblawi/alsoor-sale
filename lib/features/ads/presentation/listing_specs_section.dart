@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/localization/l10n.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../shared/widgets/content_text.dart';
 import '../../categories/domain/ad_category.dart';
 import '../domain/ad.dart';
 
@@ -71,7 +72,7 @@ class ListingSpecsSection extends StatelessWidget {
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(
                             spec.labelFor(language),
@@ -79,7 +80,7 @@ class ListingSpecsSection extends StatelessWidget {
                               color: palette.textSecondary,
                             ),
                           ),
-                          Text(
+                          ContentText(
                             spec.valueFor(language),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               fontWeight: FontWeight.w600,

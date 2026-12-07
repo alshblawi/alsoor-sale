@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/content_text.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/app_scope.dart';
@@ -273,21 +274,13 @@ class _ChatTile extends StatelessWidget {
       title: Row(
         children: [
           Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.start,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                ),
-              ],
+            child: ContentText(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
+              ),
             ),
           ),
           const SizedBox(width: AppSpacing.xs),
@@ -304,9 +297,8 @@ class _ChatTile extends StatelessWidget {
       subtitle: Row(
         children: [
           Expanded(
-            child: Text(
+            child: ContentText(
               preview,
-              textAlign: TextAlign.start,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(

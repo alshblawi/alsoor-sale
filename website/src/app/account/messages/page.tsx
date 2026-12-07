@@ -26,7 +26,7 @@ export default async function MessagesPage() {
           return (
             <li key={row.id as string}>
               <Link href={`/account/messages/${row.id}`} className="panel block px-4 py-4 transition hover:-translate-y-0.5">
-                <span className="font-semibold">{title || copy.conversation}</span>
+                <span dir="auto" className="block text-start font-semibold">{title || copy.conversation}</span>
                 {row.last_message_at ? <span className="mt-1 block text-sm text-muted">{formatWhen(row.last_message_at as string, locale)}</span> : null}
               </Link>
             </li>

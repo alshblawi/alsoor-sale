@@ -75,7 +75,7 @@ export function ListingCardLink({
           {listing.pinned && !horizontal && !home ? (
             <span className="mb-1 text-[12px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
           ) : null}
-          <span className="line-clamp-2 break-words text-lg font-extrabold leading-6 text-foreground">{listing.title}</span>
+          <span dir="auto" className="line-clamp-2 break-words text-start text-lg font-extrabold leading-6 text-foreground">{listing.title}</span>
           <span className="mt-auto pt-2">
             {year || mileage ? (
               <span className="mb-0.5 flex items-center gap-2 whitespace-nowrap text-sm font-bold leading-5 text-foreground">
@@ -99,7 +99,7 @@ export function ListingCardLink({
           {listing.pinned && !horizontal && !home ? (
             <span className="text-[11px] font-extrabold text-[#D32F2F]">{copy.pinnedBadge}</span>
           ) : null}
-          <span className="line-clamp-2 break-words text-base font-semibold leading-5 text-foreground">{listing.title}</span>
+          <span dir="auto" className="line-clamp-2 break-words text-start text-base font-semibold leading-5 text-foreground">{listing.title}</span>
           <span className={`truncate text-[12px] text-[#8e8e93] ${home ? "mt-1" : ""}`}>{home ? place : [category, city].filter(Boolean).join(" · ")}</span>
           {photoOnly || (home && listing.price === null) ? null : (
             <span dir="ltr" className="mt-auto block pt-1 text-start text-[22px] font-extrabold leading-none text-foreground">{priceLabel}</span>

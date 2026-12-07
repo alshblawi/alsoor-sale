@@ -218,7 +218,7 @@ export default async function ListingPage({
             <span className="rounded-full bg-[var(--cream)] px-2.5 py-1 text-xs font-bold">{statusLabel}</span>
           </div>
           <div className="flex items-start justify-between gap-3">
-            <h1 className="min-w-0 break-words text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{listing.title}</h1>
+            <h1 dir="auto" className="min-w-0 flex-1 break-words text-start text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{listing.title}</h1>
             <ListingShareActions
               id={listing.id}
               title={listing.title}
@@ -261,7 +261,7 @@ export default async function ListingPage({
           </div>
         </header>
         {listing.description.trim() ? (
-          <p className="whitespace-pre-wrap text-base leading-8">{listing.description}</p>
+          <p dir="auto" className="whitespace-pre-wrap text-start text-base leading-8">{listing.description}</p>
         ) : null}
         {specs.length ? (
           <dl aria-label={copy.specs} className="grid grid-cols-2 gap-x-3 gap-y-4 px-2 py-3 sm:grid-cols-3">
@@ -272,7 +272,7 @@ export default async function ListingPage({
                 </svg>
                 <div className="min-w-0 break-words">
                   <dt className="text-xs text-muted">{label}</dt>
-                  <dd className="font-semibold">{value}</dd>
+                  <dd dir="auto" className="text-start font-semibold">{value}</dd>
                 </div>
               </div>
             ))}
@@ -286,7 +286,7 @@ export default async function ListingPage({
             <ListingImage src={avatar} alt="" sizes="56px" compact emptyLabel={copy.noPhoto} errorLabel={copy.photoError} />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-lg font-extrabold">{listing.sellerName}</p>
+            <p dir="auto" className="truncate text-start text-lg font-extrabold">{listing.sellerName}</p>
           </div>
         </div>
         {phone ? (

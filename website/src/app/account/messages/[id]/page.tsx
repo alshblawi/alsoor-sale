@@ -87,7 +87,7 @@ export default async function ConversationPage({
               <ListingImage src={photoUrl} alt="" sizes="48px" emptyLabel={copy.noPhoto} errorLabel={copy.photoError} />
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-sm font-extrabold">{String(listing.data.title ?? "")}</span>
+              <span dir="auto" className="block truncate text-start text-sm font-extrabold">{String(listing.data.title ?? "")}</span>
               {price != null ? (
                 <span className="block text-xs text-[#8E8E93]" dir="ltr">{formatPrice(price)} {String(listing.data.currency ?? "")}</span>
               ) : null}

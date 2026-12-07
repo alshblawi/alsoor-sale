@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../../shared/widgets/content_text.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/admin/administrator_directory.dart';
@@ -1046,9 +1047,9 @@ class _ListingPreview extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
+                    ContentText(
                       listing?.title ?? l10n.listingNotFoundMessage,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -1097,7 +1098,11 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final online = presence?.online == true;
-    assert(verified == verified && administrator == administrator && company == company);
+    assert(
+      verified == verified &&
+          administrator == administrator &&
+          company == company,
+    );
     final lastSeen = presence?.lastSeen;
     final status = typing
         ? l10n.chatTyping
@@ -1211,9 +1216,8 @@ class _Bubble extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
+            ContentText(
               text,
-              textAlign: TextAlign.start,
               style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 height: 1.35,
                 color: message.mine

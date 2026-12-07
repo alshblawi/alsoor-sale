@@ -48,7 +48,7 @@ export function LiveThread({
         const mine = row.sender_id === userId;
         return (
           <li key={row.id} className={`max-w-[80%] rounded-[14px] px-4 py-3 text-start ${mine ? "ms-auto bg-[#000000] text-white" : "bg-surface shadow-[var(--shadow)]"}`}>
-            <p className="whitespace-pre-wrap">{row.body}</p>
+            <p dir="auto" className="whitespace-pre-wrap text-start">{row.body}</p>
           </li>
         );
       })}

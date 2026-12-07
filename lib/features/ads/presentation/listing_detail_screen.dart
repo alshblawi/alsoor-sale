@@ -29,6 +29,7 @@ import 'compare_screen.dart';
 import 'listing_contact_section.dart';
 import 'listing_media_slider.dart';
 import 'listing_share_actions.dart';
+import '../../../shared/widgets/content_text.dart';
 import 'listing_specs_section.dart';
 import 'price_history_section.dart';
 import 'similar_listings_section.dart';
@@ -189,7 +190,7 @@ class _Detail extends StatelessWidget {
           pinned: true,
           automaticallyImplyLeading: false,
           leading: const AppBackButton(),
-          title: Text(ad.title),
+          title: ContentText(ad.title),
           actions: [ListingShareActions(ad: ad, iconOnly: true)],
         ),
         SliverPadding(
@@ -241,7 +242,7 @@ class _Detail extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xs),
                   ],
-                  Text(
+                  ContentText(
                     ad.title,
                     style: theme.textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w800,
@@ -302,7 +303,10 @@ class _Detail extends StatelessWidget {
                   ],
                   if (ad.description.trim().isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.lg),
-                    Text(ad.description, key: const Key('listing-description')),
+                    ContentText(
+                      ad.description,
+                      key: const Key('listing-description'),
+                    ),
                   ],
                   const SizedBox(height: AppSpacing.lg),
                   PriceHistorySection(listingId: ad.id),

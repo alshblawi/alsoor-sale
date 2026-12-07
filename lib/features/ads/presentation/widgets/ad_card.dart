@@ -11,6 +11,7 @@ import '../../../../routing/app_routes.dart';
 import '../../../account/domain/account_failure.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../shared/widgets/pressable.dart';
+import '../../../../shared/widgets/content_text.dart';
 import '../../../listings/domain/image_only_listing.dart';
 import '../../../categories/domain/ad_category.dart';
 import '../../domain/ad.dart';
@@ -400,7 +401,7 @@ Widget _cardTop(
 }) {
   final l10n = context.l10n;
   return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (ad.simulated)
         Padding(
@@ -414,7 +415,7 @@ Widget _cardTop(
             ),
           ),
         ),
-      Text(
+      ContentText(
         ad.title,
         key: const Key('listing-card-title'),
         maxLines: vehicle || compact ? 2 : 1,
@@ -425,7 +426,7 @@ Widget _cardTop(
       ),
       if (!vehicle && seller.isNotEmpty) ...[
         SizedBox(height: gap),
-        Text(
+        ContentText(
           seller,
           key: const Key('listing-seller'),
           maxLines: 1,
@@ -453,7 +454,7 @@ Widget _cardTop(
       ],
       if (caption != null && caption.isNotEmpty) ...[
         const SizedBox(height: AppSpacing.xxs),
-        Text(
+        ContentText(
           caption,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,

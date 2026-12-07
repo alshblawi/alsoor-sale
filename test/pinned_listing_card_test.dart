@@ -70,7 +70,7 @@ void main() {
   ) async {
     final noPrice = Ad(
       id: 'ad-no-price',
-      title: 'Apartment',
+      title: '2026 شقة للإيجار',
       price: null,
       currency: 'KWD',
       cityEn: 'Capital',
@@ -86,7 +86,11 @@ void main() {
       locale: const Locale('en'),
       compact: true,
     );
-    final title = tester.getRect(find.byKey(const Key('listing-card-title')));
+    final titleFinder = find.byKey(const Key('listing-card-title'));
+    final title = tester.getRect(titleFinder);
+    expect(Directionality.of(tester.element(titleFinder)), TextDirection.ltr);
+    expect(tester.widget<Text>(titleFinder).textDirection, TextDirection.rtl);
+    expect(tester.widget<Text>(titleFinder).textAlign, TextAlign.start);
     final photo = tester.getRect(
       find.byKey(const Key('listing-card-photo-clip')),
     );
@@ -126,6 +130,7 @@ void main() {
         horizontal: true,
       );
       final plainTitle = tester.getRect(title);
+      expect(tester.widget<Text>(title).textDirection, TextDirection.ltr);
       expect(pin, findsNothing);
 
       await pumpCard(
