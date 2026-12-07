@@ -84,7 +84,7 @@ export default async function AdminPage({
     for (const row of (data ?? []).slice(0, pageSize)) {
       entries.push({
         id: row.id, title: row.title, status: row.status,
-        href: `/listings/${row.id}`,
+        href: `https://alsoor.shop/listings/${row.id}`,
         operation: row.pinned_at ? "unpin" : "pin",
         action: row.pinned_at ? text("إلغاء التثبيت", "Unpin") : text("تثبيت", "Pin"),
       });
@@ -138,7 +138,7 @@ export default async function AdminPage({
         </nav>
         <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- Leaving admin reloads the public shell. */}
-          <a href="/">{text("الموقع", "Marketplace")}</a>
+          <a href="https://alsoor.shop">{text("الموقع", "Marketplace")}</a>
           <form action={signOut}><button type="submit">{text("تسجيل الخروج", "Sign out")}</button></form>
         </div>
       </aside>

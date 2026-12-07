@@ -3,11 +3,12 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 function supabasePublic() {
-  const fromEnv = process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY;
-  if (fromEnv) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  if (url && key) {
     return {
-      url: process.env.SUPABASE_URL as string,
-      key: process.env.SUPABASE_ANON_KEY as string,
+      url,
+      key,
     };
   }
   try {
@@ -55,6 +56,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
+    if (process.env.ALSOOR_ADMIN_ONLY === "true") return [];
     return [
       { source: "/home", destination: "/", permanent: true },
       { source: "/listing/:id", destination: "/listings/:id", permanent: true },

@@ -45,7 +45,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const headerStore = await headers();
   const nextPath = headerStore.get("x-alsoor-path") || "/";
   const path = currentPath(nextPath);
-  const adminPage = path === "/admin" || path.startsWith("/admin/");
+  const adminPage = process.env.ALSOOR_ADMIN_ONLY === "true" || path === "/admin" || path.startsWith("/admin/");
   const signedIn = Boolean(headerStore.get("x-alsoor-user"));
   const copy = t(locale);
   return (

@@ -4,6 +4,27 @@ import { browserRedirect } from "@/lib/site";
 
 export async function middleware(request: NextRequest) {
   const url = request.nextUrl;
+  if (process.env.ALSOOR_ADMIN_ONLY === "true") {
+    const pathname = url.pathname === "/" ? "/admin" : url.pathname;
+    const allowed = [
+      "/admin",
+      "/auth/sign-in",
+      "/auth/phone",
+      "/account/store/admin",
+      "/account/car-business/admin",
+    ];
+    if (!allowed.includes(pathname)) {
+      return new NextResponse(null, { status: 404 });
+    }
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-alsoor-path", pathname);
+    requestHeaders.set("x-alsoor-locale", url.searchParams.get("lang") === "en" ? "en" : "ar");
+    const target = url.clone();
+    target.pathname = pathname;
+    return url.pathname === "/"
+      ? NextResponse.rewrite(target, { request: { headers: requestHeaders } })
+      : NextResponse.next({ request: { headers: requestHeaders } });
+  }
   if (
     url.pathname === "/.well-known/apple-app-site-association" ||
     url.pathname === "/apple-app-site-association"
