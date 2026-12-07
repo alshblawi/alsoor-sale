@@ -95,8 +95,10 @@ void main() {
       tester,
       size: const Size(390, 844),
       categoryImages: catalog,
+      preferences: const {'browse.guest.category': 'vehicles'},
       initialLocation: AppRoutes.categories,
     );
+    expect(find.byKey(const Key('continue-browsing')), findsNothing);
 
     final remote = tester
         .widgetList<Image>(find.byType(Image))

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/di/app_scope.dart';
 import '../../../core/localization/l10n.dart';
@@ -13,7 +12,6 @@ import '../data/category_image_catalog.dart';
 import '../../../shared/widgets/app_back_button.dart';
 import '../../home/data/remote_config.dart';
 import '../domain/ad_category.dart';
-import '../domain/browse_preferences.dart';
 import 'widgets/category_tile.dart';
 
 class CategoriesScreen extends StatefulWidget {
@@ -24,7 +22,6 @@ class CategoriesScreen extends StatefulWidget {
 }
 
 class _CategoriesScreenState extends State<CategoriesScreen> {
-  String? _last;
   RemoteConfigController? _remote;
   var _refreshing = false;
 
@@ -36,7 +33,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       _remote?.removeListener(_onRemote);
       _remote = next?..addListener(_onRemote);
     }
-    _loadLast();
   }
 
   @override
@@ -49,24 +45,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _loadLast() async {
-    try {
-      final account = AppScope.of(context).authController.account?.id;
-      final preferences = await SharedPreferences.getInstance();
-      final slug = BrowsePreferences(preferences, account).lastCategory;
-      if (!mounted || slug == _last) return;
-      setState(() => _last = slug);
-    } catch (error) {
-      return;
-    }
-  }
-
   Future<void> _refresh() async {
     if (_refreshing) return;
     _refreshing = true;
     try {
       await Future.wait([
-        _loadLast(),
         _remote?.refresh() ?? Future<void>.value(),
         CategoryImageCatalog.maybeOf(context)?.refresh(force: true) ??
             Future<void>.value(),
@@ -122,18 +105,6 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
-                      if (_last != null && AdCategory.fromSlug(_last!) != null)
-                        Align(
-                          alignment: AlignmentDirectional.center,
-                          child: TextButton(
-                            key: const Key('continue-browsing'),
-                            onPressed: () =>
-                                context.go(AppRoutes.category(_last!)),
-                            child: Text(
-                              '${l10n.continueBrowsing}: ${AdCategory.fromSlug(_last!)!.label(l10n)}',
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                 ),

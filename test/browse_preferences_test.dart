@@ -13,8 +13,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final preferences = await SharedPreferences.getInstance();
     final first = BrowsePreferences(preferences, 'account-a');
-    await first.setListView(true);
-    await first.setLastCategory('electronics');
+    await first.setListView(false);
     await first.saveFilters(
       'electronics-phones',
       const BrowseCriteria(equals: {'manufacturer': 'Apple'}),
@@ -25,13 +24,11 @@ void main() {
     );
 
     final second = BrowsePreferences(preferences, 'account-b');
-    expect(second.listView, isFalse);
-    expect(second.lastCategory, isNull);
+    expect(second.listView, isTrue);
     expect(second.filtersFor('electronics-phones').isActive, isFalse);
 
     final restored = BrowsePreferences(preferences, 'account-a');
-    expect(restored.listView, isTrue);
-    expect(restored.lastCategory, 'electronics');
+    expect(restored.listView, isFalse);
     expect(
       restored.filtersFor('electronics-phones').equals['manufacturer'],
       'Apple',

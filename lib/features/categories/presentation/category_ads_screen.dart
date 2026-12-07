@@ -148,7 +148,6 @@ class _CategoryAdsScreenState extends State<CategoryAdsScreen> {
         _browse = browseCriteriaForSlug(slug, store.filtersFor(slug));
         _job = store.jobFor(slug);
       });
-      await store.setLastCategory(widget.slug);
     }
     return _load();
   }

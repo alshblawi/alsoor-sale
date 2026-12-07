@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../listings/domain/catalog_fields.dart';
 
 /// Account-scoped browsing preferences. Keys include the account id so a
-/// shared device does not reveal the previous person's filters or category.
+/// shared device does not reveal the previous person's filters.
 class BrowsePreferences {
   BrowsePreferences(this._preferences, String? accountId)
     : accountId = (accountId == null || accountId.isEmpty)
@@ -21,11 +21,6 @@ class BrowsePreferences {
 
   Future<void> setListView(bool value) =>
       _preferences.setBool('$_scope.list', value);
-
-  String? get lastCategory => _preferences.getString('$_scope.category');
-
-  Future<void> setLastCategory(String slug) =>
-      _preferences.setString('$_scope.category', slug);
 
   BrowseCriteria filtersFor(String slug) =>
       BrowseCriteria.decode(_preferences.getString('$_scope.filters.$slug'));
