@@ -4,8 +4,13 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<!-- Impeller is the default iOS renderer; keep it on for faster splash shaders. -->
+	<key>FLTEnableImpeller</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<string>ar</string>
+	<key>CFBundleDevelopmentLocalization</key>
+	<string>ar</string>
 	<key>CFBundleDisplayName</key>
 	<string>ALSOOR SALE</string>
 	<key>CFBundleExecutable</key>
@@ -16,8 +21,8 @@
 	<string>6.0</string>
 	<key>CFBundleLocalizations</key>
 	<array>
-		<string>en</string>
 		<string>ar</string>
+		<string>en</string>
 	</array>
 	<key>FlutterDeepLinkingEnabled</key>
 	<false/>

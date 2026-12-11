@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { CSSProperties } from "react";
 import { t, type Locale } from "@/lib/i18n";
 import { isCurrent } from "@/lib/nav";
 import { NavIcon } from "./nav-icons";
@@ -22,34 +23,48 @@ export function MobileDock({ locale, signedIn }: { locale: Locale; signedIn: boo
     },
     { href: signedIn ? "/account" : "/auth/sign-in", match: "/account", label: copy.account, icon: "user" },
   ] as const;
+  const activeIndex = Math.max(
+    0,
+    items.findIndex((item) => isCurrent(pathname, item.match)),
+  );
+
   return (
-    <nav className="dock fixed bottom-3 z-30 rounded-[28px] border border-line bg-surface shadow-[var(--shadow)] lg:hidden" aria-label={copy.menu}>
-      <ul className="mx-auto grid h-[4.25rem] max-w-lg grid-cols-5 items-center px-2">
+    <nav className="dock liquid-dock fixed bottom-3 z-30 lg:hidden" aria-label={copy.menu}>
+      <div
+        className="liquid-dock-capsule"
+        style={{ "--dock-index": String(activeIndex) } as CSSProperties}
+        aria-hidden="true"
+      />
+      <ul className="liquid-dock-list mx-auto grid h-[4.25rem] max-w-lg grid-cols-5 items-center px-1.5">
         {items.map((item) => {
           const active = isCurrent(pathname, item.match);
           if ("primary" in item) {
             return (
-              <li key={item.match} className="min-w-0">
+              <li key={item.match} className="relative z-[1] min-w-0">
                 <Link
                   href={item.href}
                   prefetch={false}
                   aria-current={active ? "page" : undefined}
-                  className={`dock-add mx-auto flex h-[3.35rem] w-full max-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl border shadow-[var(--shadow)] ${active ? "border-transparent bg-[var(--brand)] text-[var(--background)]" : "border-line bg-surface text-muted"}`}
+                  className={`dock-add liquid-dock-item mx-auto flex h-[3.35rem] w-full max-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-2xl ${active ? "is-active text-foreground" : "text-muted"}`}
                 >
-                  <PlusIcon />
+                  <span className={`liquid-dock-icon ${active ? "is-active" : ""}`}>
+                    <PlusIcon />
+                  </span>
                   <span className="max-w-full truncate px-0.5 text-[11px] font-extrabold leading-none">{item.label}</span>
                 </Link>
               </li>
             );
           }
           return (
-            <li key={item.match} className="min-w-0">
+            <li key={item.match} className="relative z-[1] min-w-0">
               <Link
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[11px] font-semibold leading-none ${active ? "text-foreground" : "text-muted"}`}
+                className={`liquid-dock-item flex h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[11px] font-semibold leading-none ${active ? "is-active text-foreground" : "text-muted"}`}
               >
-                <NavIcon name={item.icon} />
+                <span className={`liquid-dock-icon ${active ? "is-active" : ""}`}>
+                  <NavIcon name={item.icon} />
+                </span>
                 <span className="max-w-full truncate">{item.label}</span>
               </Link>
             </li>

@@ -45,7 +45,14 @@ void main() {
         TextAlign.start,
       );
       expect(
-        tester.getCenter(find.byIcon(Icons.info_outline_rounded)).dx,
+        tester
+            .getCenter(
+              find.descendant(
+                of: find.byKey(const Key('menu-about')),
+                matching: find.byType(Image),
+              ),
+            )
+            .dx,
         lessThan(tester.getCenter(find.text('About us')).dx),
       );
       expect(
@@ -106,7 +113,14 @@ void main() {
       TextAlign.start,
     );
     expect(
-      tester.getCenter(find.byIcon(Icons.info_outline_rounded)).dx,
+      tester
+          .getCenter(
+            find.descendant(
+              of: find.byKey(const Key('menu-about')),
+              matching: find.byType(Image),
+            ),
+          )
+          .dx,
       greaterThan(tester.getCenter(find.text('من نحن')).dx),
     );
   });

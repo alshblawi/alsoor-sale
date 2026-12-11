@@ -12,6 +12,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/pump_app.dart';
 
+/// Fresh-install prefs: do not set [LocaleController.storageKey] — that key is
+/// treated as prior usage by [OnboardingGate] and would skip the introduction.
+/// First-launch UI therefore follows the Arabic product default.
 const _firstLaunch = <String, Object>{OnboardingGate.completedKey: false};
 
 void main() {
@@ -126,21 +129,17 @@ void main() {
       );
 
       expect(find.byType(OnboardingScreen), findsOneWidget);
-      expect(find.text('Browse every category'), findsOneWidget);
-      expect(find.text('Vehicles'), findsNothing);
-      expect(find.text('Sign in'), findsNothing);
+      expect(find.text('تصفّح كل الأقسام'), findsOneWidget);
+      expect(find.text('المركبات'), findsNothing);
+      expect(find.text('تسجيل الدخول'), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
-      expect(
-        tester
-            .widget<Scaffold>(find.byKey(const Key('onboarding-screen')))
-            .backgroundColor,
-        const Color(0xFFFFFFFF),
-      );
+      expect(find.byType(Image), findsWidgets);
+      expect(find.byIcon(Icons.grid_view_rounded), findsNothing);
       expect(
         Directionality.of(
           tester.element(find.byKey(const Key('onboarding-screen'))),
         ),
-        TextDirection.ltr,
+        TextDirection.rtl,
       );
       expect(_dotWidth(tester, 0), greaterThan(_dotWidth(tester, 1)));
       expect(
@@ -157,26 +156,27 @@ void main() {
 
       await tester.tap(find.byKey(const Key('onboarding-next')));
       await tester.pumpAndSettle();
-      expect(find.text('Search and discover'), findsOneWidget);
+      expect(find.text('ابحث واكتشف'), findsOneWidget);
       expect(find.byKey(const Key('onboarding-back')), findsOneWidget);
       expect(_dotWidth(tester, 1), greaterThan(_dotWidth(tester, 0)));
+      // RTL: page 0 dot sits to the right of page 1.
       expect(
         tester.getCenter(find.byKey(const Key('onboarding-dot-0'))).dx,
-        lessThan(
+        greaterThan(
           tester.getCenter(find.byKey(const Key('onboarding-dot-1'))).dx,
         ),
       );
 
       await tester.tap(find.byKey(const Key('onboarding-back')));
       await tester.pumpAndSettle();
-      expect(find.text('Browse every category'), findsOneWidget);
+      expect(find.text('تصفّح كل الأقسام'), findsOneWidget);
       expect(find.byKey(const Key('onboarding-back')), findsNothing);
 
       await tester.tap(find.byKey(const Key('onboarding-skip')));
       await tester.pumpAndSettle();
 
       expect(find.byType(OnboardingScreen), findsNothing);
-      expect(find.text('Vehicles'), findsOneWidget);
+      expect(find.text('المركبات'), findsOneWidget);
       expect(preferences.getBool(OnboardingGate.completedKey), isTrue);
     });
 
@@ -185,10 +185,11 @@ void main() {
     ) async {
       final preferences = await pumpApp(
         tester,
-        size: const Size(320, 568),
+        size: const Size(390, 844),
         preferences: _firstLaunch,
       );
 
+      // Four intro pages → three Next taps, then Get Started.
       for (var step = 0; step < 3; step++) {
         await tester.ensureVisible(find.byKey(const Key('onboarding-next')));
         await tester.tap(find.byKey(const Key('onboarding-next')));
@@ -196,17 +197,17 @@ void main() {
         expect(tester.takeException(), isNull);
       }
 
-      expect(find.text('Contact the seller'), findsOneWidget);
-      expect(find.text('Get Started'), findsOneWidget);
+      expect(find.text('تواصل مع البائع'), findsOneWidget);
+      expect(find.text('ابدأ الآن'), findsOneWidget);
       expect(find.byKey(const Key('onboarding-next')), findsNothing);
-      expect(find.text('Sign in'), findsNothing);
+      expect(find.text('تسجيل الدخول'), findsNothing);
       expect(find.byType(AlertDialog), findsNothing);
 
       await tester.ensureVisible(find.byKey(const Key('onboarding-start')));
       await tester.tap(find.byKey(const Key('onboarding-start')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Vehicles'), findsOneWidget);
+      expect(find.text('المركبات'), findsOneWidget);
       expect(preferences.getBool(OnboardingGate.completedKey), isTrue);
       expect(tester.takeException(), isNull);
     });
@@ -242,8 +243,9 @@ void main() {
         tester
             .widget<Scaffold>(find.byKey(const Key('onboarding-screen')))
             .backgroundColor,
-        const Color(0xFFFFFFFF),
+        AppTheme.dark(locale).scaffoldBackgroundColor,
       );
+      expect(find.byType(Image), findsWidgets);
       expect(
         Directionality.of(
           tester.element(find.byKey(const Key('onboarding-screen'))),

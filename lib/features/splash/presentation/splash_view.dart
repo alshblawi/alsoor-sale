@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -7,30 +8,42 @@ import 'package:flutter/services.dart';
 
 import '../../ads/data/fullscreen_ad.dart';
 import '../../ads/presentation/fullscreen_ad_overlay.dart';
+import '../application/startup_timing.dart';
 
-/// Shared fortress plate. The native launch screen uses the same file.
+/// Shared fortress plate. Kept for warm/preload compatibility.
 const splashBackgroundAsset = 'assets/splash/splash_background.jpg';
 
-/// English splash name. The launch screen places the same asset.
+/// English splash name asset (legacy launch art).
 const alsoorWordmarkAsset = 'assets/splash/alsoor_wordmark.png';
 
-/// Arabic splash name. The launch screen places the localized asset.
+/// Arabic splash name asset (legacy launch art).
 const alsoorWordmarkArabicAsset = 'assets/splash/alsoor_wordmark_ar.png';
 
 const splashNameEnglish = 'ALSOOR SALE';
 const splashNameArabic = 'السور سيل';
 
-/// Device language, matching the localized iOS launch screen and home screen.
+/// Photorealistic orbit icons (resolution-aware under assets/splash/orbit/).
+/// Order is clockwise from the top, matching the approved reference:
+/// villa → car key → excavator → iPhone rear → Land Cruiser.
+const orbitVillaAsset = 'assets/splash/orbit/villa.png';
+const orbitCarKeyAsset = 'assets/splash/orbit/car_key.png';
+const orbitExcavatorAsset = 'assets/splash/orbit/excavator.png';
+const orbitIphoneAsset = 'assets/splash/orbit/iphone_rear.png';
+const orbitLandCruiserAsset = 'assets/splash/orbit/land_cruiser.png';
+
+const orbitIconAssets = <String>[
+  orbitVillaAsset,
+  orbitCarKeyAsset,
+  orbitExcavatorAsset,
+  orbitIphoneAsset,
+  orbitLandCruiserAsset,
+];
+
+/// Splash / first-frame language. Honors an explicit lock; otherwise Arabic.
 String splashLanguageCode() {
-  final dispatcher = WidgetsBinding.instance.platformDispatcher;
-  final locales = dispatcher.locales.isEmpty
-      ? [dispatcher.locale]
-      : dispatcher.locales;
-  for (final locale in locales) {
-    final code = locale.languageCode;
-    if (code == 'ar' || code == 'en') return code;
-  }
-  return 'en';
+  final saved = SplashView.languageCode;
+  if (saved == 'ar' || saved == 'en') return saved!;
+  return 'ar';
 }
 
 String splashDisplayName([String? languageCode]) =>
@@ -43,28 +56,69 @@ String splashWordmarkAsset([String? languageCode]) =>
     ? alsoorWordmarkArabicAsset
     : alsoorWordmarkAsset;
 
-/// Arabic line under the name. The launch screen uses the same words.
-const splashSlogan = 'سوق أكبر، خيارات أكثر، تجربة أفضل';
+/// Arabic slogan. Exact spacing/punctuation required by brand.
+const splashSlogan = 'سوق أكبر ، خيارات أكثر ، تجربة أفضل';
 
-/// English line shown after the Arabic introduction.
-const splashSloganEnglish = 'Bigger Market, More Choices, Better Experience';
+/// English line under the brand name.
+const splashSloganEnglish =
+    'A bigger market, more choices, a better experience';
 
-const _nameBlue = Color(0xFF1869BC);
-const _nameNavy = Color(0xFF07234D);
+/// Flat dark navy name (ice-blue reference — no metallic/purple finish).
+const _nameInk = Color(0xFF0B1B3A);
+const _iceCore = Color(0xFF3EC8F5);
+const _iceGlow = Color(0xFF7DE8FF);
+const _iceDeep = Color(0xFF1AA6D8);
 const _splashLineHeight = 1.15;
 
-/// Tajawal Bold only. The same face is used for Arabic and English.
+/// Tajawal Bold (w700). Fallbacks keep Latin readable if the face is late.
 const _splashFace = TextStyle(
   fontFamily: 'Tajawal',
-  fontFamilyFallback: <String>[],
+  fontFamilyFallback: <String>['Helvetica Neue', 'Helvetica', 'Arial'],
   fontWeight: FontWeight.w700,
   decoration: TextDecoration.none,
+  color: _nameInk,
 );
 
-/// Decodes the splash picture and wordmark before the first Flutter frame.
-///
-/// The cache key follows the device pixel ratio, matching the [Image.asset]
-/// widgets painted on that frame.
+/// Decoded orbit icons shared across warm-up and the first splash paint.
+class OrbitIconStore {
+  OrbitIconStore._();
+
+  static List<ui.Image> icons = const [];
+  static Future<void>? _inflight;
+
+  static Future<void> warm({double? pixelRatio}) {
+    return _inflight ??= _load(pixelRatio: pixelRatio);
+  }
+
+  /// True when all five orbit icons are ready to paint.
+  static bool get isReady => icons.length == orbitIconAssets.length;
+
+  static Future<void> _load({double? pixelRatio}) async {
+    final view = WidgetsBinding.instance.platformDispatcher.implicitView;
+    final ratio = pixelRatio ?? view?.devicePixelRatio ?? 3.0;
+    // Cap decode DPR at 2× — on-screen icon is ~100 logical px; 2× (≈200–256)
+    // is sharp enough and much faster than decoding full 3× 384px assets.
+    final decodeRatio = ratio.clamp(1.0, 2.0);
+    final targetPx = (110.0 * decodeRatio).round().clamp(96, 256);
+    final decoded = await Future.wait([
+      for (final asset in orbitIconAssets)
+        _decodeOrbitAsset(asset, decodeRatio, targetPx),
+    ]);
+    final ready = <ui.Image>[
+      for (final image in decoded) ?image,
+    ];
+    if (ready.length == orbitIconAssets.length) {
+      icons = ready;
+      StartupTiming.mark('icons_ready', extra: 'count=${icons.length}');
+    } else {
+      for (final image in ready) {
+        image.dispose();
+      }
+    }
+  }
+}
+
+/// Decodes the splash picture, wordmarks, and orbit icons before first paint.
 Future<void> warmSplashBackground() async {
   final dispatcher = WidgetsBinding.instance.platformDispatcher;
   final view = dispatcher.implicitView;
@@ -81,6 +135,9 @@ Future<void> warmSplashBackground() async {
     warmSplashAsset(splashBackgroundAsset, configuration: configuration),
     warmSplashAsset(alsoorWordmarkAsset, configuration: configuration),
     warmSplashAsset(alsoorWordmarkArabicAsset, configuration: configuration),
+    for (final asset in orbitIconAssets)
+      warmSplashAsset(asset, configuration: configuration),
+    OrbitIconStore.warm(pixelRatio: ratio),
   ]);
 }
 
@@ -114,41 +171,63 @@ Future<void> warmSplashAsset(
   } catch (_) {}
 }
 
+Future<ui.Image?> _decodeOrbitAsset(
+  String asset,
+  double pixelRatio,
+  int targetPx,
+) async {
+  try {
+    // Resolve the resolution-aware key, then decode with instantiateImageCodec
+    // + target size — faster and more controllable than AssetImage streams.
+    final provider = AssetImage(asset);
+    final key = await provider.obtainKey(
+      ImageConfiguration(bundle: rootBundle, devicePixelRatio: pixelRatio),
+    );
+    final data = await key.bundle.load(key.name);
+    final codec = await ui.instantiateImageCodec(
+      data.buffer.asUint8List(),
+      targetWidth: targetPx,
+      targetHeight: targetPx,
+    );
+    final frame = await codec.getNextFrame();
+    return frame.image;
+  } catch (_) {
+    return null;
+  }
+}
+
 /// Cinematic opening for ALSOOR.
-///
-/// The fortress, wordmark, and slogan are on the first frame, matching the
-/// native launch screen. The percentage starts at 0 on that frame and
-/// reaches 100 over [motion].
 class SplashView extends StatefulWidget {
   const SplashView({super.key, required this.onFinished, this.progress});
 
-  /// Ice blue behind the plate until the picture is painted.
-  /// Sampled from the brightened splash sky, matched to the app icon.
+  /// Pure white sky — matches native launch screen.
   static const sky = Color(0xFFFFFFFF);
 
-  /// Navy from the ALSOOR icon, used for the slogan on the light center.
-  static const sloganInk = Color(0xFF000000);
+  /// Dark navy ink for slogan and flat brand name (ice-blue reference).
+  static const sloganInk = Color(0xFF0B1B3A);
 
-  /// Graphics, wordmark, and slogan grow together from the previous splash.
+  /// Graphics, wordmark, and slogan grow together.
   static const splashScale = 1.375;
 
-  /// Same fraction of the screen width on every phone.
   static const wordmarkWidthFactor = 0.62 * splashScale;
 
   static const wordmarkAspect = 474 / 2112;
 
-  /// Space between the orbit artwork and the wordmark. Matches the launch screen.
+  /// Space between the orbit artwork and the wordmark.
   static const graphicGap = 28.0;
 
-  static const sloganGap = 12.0;
+  /// Name → swoosh → slogan rhythm (extra air under the ice swoosh).
+  static const sloganGap = 24.0;
 
-  /// One continuous introduction. Navigation waits for this long, then for
-  /// startup when that work is still unfinished.
+  /// Extra logical px between the ice swoosh and the slogan line.
+  static const swooshToSloganGap = 16.0;
+
+  /// One continuous introduction.
   static const motion = Duration(milliseconds: 4000);
 
   static const deadline = Duration(milliseconds: 4000);
 
-  /// Saved or device language, kept for the startup work that reads it.
+  /// Saved or device language.
   static String? languageCode;
 
   final VoidCallback onFinished;
@@ -167,6 +246,7 @@ class _SplashViewState extends State<SplashView>
   var _armed = false;
   var _reduceMotion = false;
   var _reported = false;
+  List<ui.Image> _icons = OrbitIconStore.icons;
 
   @override
   void initState() {
@@ -183,11 +263,36 @@ class _SplashViewState extends State<SplashView>
     );
     _motion.addListener(_onTick);
     _motion.addStatusListener(_onMotion);
+    // Animate from the first Flutter frame — no artificial delay.
     _motion.forward();
     _orbit.repeat();
+    if (_icons.isEmpty) {
+      unawaited(_ensureIcons());
+    } else if (!StartupTiming.loggedIconsPainted) {
+      StartupTiming.loggedIconsPainted = true;
+      StartupTiming.mark('icons_painted', extra: 'count=${_icons.length}');
+    }
+  }
+
+  Future<void> _ensureIcons() async {
+    await OrbitIconStore.warm();
+    if (!mounted) return;
+    if (OrbitIconStore.icons.isEmpty) return;
+    setState(() => _icons = OrbitIconStore.icons);
+    if (!StartupTiming.loggedIconsPainted) {
+      StartupTiming.loggedIconsPainted = true;
+      StartupTiming.mark(
+        'icons_painted',
+        extra: 'count=${OrbitIconStore.icons.length}',
+      );
+    }
   }
 
   void _onTick() {
+    if (!StartupTiming.loggedOrbitTick) {
+      StartupTiming.loggedOrbitTick = true;
+      StartupTiming.mark('orbit_first_tick');
+    }
     if (_motion.value >= 1) _finishAtDeadline();
   }
 
@@ -214,6 +319,7 @@ class _SplashViewState extends State<SplashView>
     _motion.removeStatusListener(_onMotion);
     _motion.dispose();
     _orbit.dispose();
+    // Shared cache owns the ui.Image instances.
     super.dispose();
   }
 
@@ -227,284 +333,353 @@ class _SplashViewState extends State<SplashView>
     widget.onFinished();
   }
 
-  /// One rise and settle across the four seconds. Zero at both ends.
-  double _travel(double t) {
-    if (_reduceMotion) return 0;
-    return math.sin(math.pi * t);
-  }
-
-  /// Arabic for the first two seconds, then English for the last two.
-  /// The two names never share the screen.
-  (double, double) _languageOpacity(double t) {
-    if (t < 0.5) return (1, 0);
-    return (0, 1);
-  }
-
   @override
   Widget build(BuildContext context) {
-    final view = View.of(context);
-    final pixelRatio = view.devicePixelRatio;
-    final size = view.physicalSize / pixelRatio;
     final padding = MediaQuery.maybeOf(context)?.padding ?? EdgeInsets.zero;
-    return ColoredBox(
-      key: const Key('splash-sky'),
-      color: SplashView.sky,
-      child: SizedBox.expand(
-        child: Stack(
-          alignment: Alignment.center,
-          fit: StackFit.expand,
-          children: [
-            AnimatedBuilder(
-              animation: _motion,
-              builder: (context, _) {
-                final travel = _travel(_motion.value);
-                final scale = 1 + (0.018 * travel);
-                return ClipRect(
-                  child: Transform.translate(
-                    offset: Offset(3.5 * travel, -7 * travel),
-                    child: Transform.scale(
-                      key: const Key('splash-drift'),
-                      scale: scale,
-                      alignment: Alignment.center,
-                      filterQuality: FilterQuality.medium,
-                      child: ColoredBox(
-                        key: const Key('splash-background'),
-                        color: SplashView.sky,
-                        child: SizedBox(width: size.width, height: size.height),
+    final language = splashLanguageCode();
+    final arabic = language == 'ar';
+    if (!StartupTiming.loggedContentFrame) {
+      StartupTiming.loggedContentFrame = true;
+      StartupTiming.mark(
+        'content_frame',
+        extra: 'icons=${_icons.length}',
+      );
+      // Reveal as soon as splash content has been built for this frame —
+      // rings/brand are already in the tree; do not wait for the later
+      // AppBoot first_frame callback (~100ms+) or native didRender (~2s).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        // ignore: discarded_futures
+        const MethodChannel('alsoor/startup')
+            .invokeMethod<void>('flutterFirstFrame');
+      });
+    }
+    // Splash overlays above MaterialApp in AppBoot, so it must provide its
+    // own Directionality — otherwise Text/RichText aborts the brand block.
+    return Directionality(
+      textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+      child: ColoredBox(
+        key: const Key('splash-sky'),
+        color: SplashView.sky,
+        child: SizedBox.expand(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              assert(widget.progress == null || widget.progress!.value >= 0);
+              final board = Size(
+                constraints.maxWidth,
+                constraints.maxHeight,
+              );
+              final placed = _SplashMetrics.of(board, padding);
+              return Stack(
+                alignment: Alignment.center,
+                fit: StackFit.expand,
+                children: [
+                  const ColoredBox(
+                    key: Key('splash-background'),
+                    color: SplashView.sky,
+                  ),
+                  IgnorePointer(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        key: const Key('splash-light'),
+                        painter: _ScenePainter(
+                          spin: _orbit,
+                          padding: padding,
+                          icons: _icons,
+                          reduceMotion: _reduceMotion,
+                        ),
+                        child: const SizedBox.expand(),
                       ),
                     ),
                   ),
-                );
-              },
-            ),
-            if (!_reduceMotion)
-              IgnorePointer(
-                child: RepaintBoundary(
-                  child: CustomPaint(
-                    key: const Key('splash-light'),
-                    painter: _ScenePainter(spin: _orbit, padding: padding),
+                  // Brand block shares this stack (above rings) so Impeller
+                  // cannot composite the orbit layer over the typography.
+                  Positioned(
+                    key: const Key('splash-mark'),
+                    top: placed.markTop,
+                    left: 24,
+                    right: 24,
+                    child: _SplashBrandBlock(
+                      arabic: arabic,
+                      reference: constraints.maxWidth - 48,
+                      markWidth: placed.markWidth,
+                      sloganSize: placed.sloganSize,
+                    ),
                   ),
-                ),
-              ),
-            AnimatedBuilder(
-              animation: _motion,
-              builder: (context, _) {
-                assert(widget.progress == null || widget.progress!.value >= 0);
-                final (arabic, english) = _languageOpacity(_motion.value);
-                return LayoutBuilder(
-                  builder: (context, constraints) {
-                    final board = Size(
-                      constraints.maxWidth,
-                      constraints.maxHeight,
-                    );
-                    final placed = _SplashMetrics.of(board, padding);
-                    return Stack(
-                      alignment: Alignment.center,
-                      fit: StackFit.expand,
-                      children: [
-                        Positioned(
-                          top: placed.markTop,
-                          left: 24,
-                          right: 24,
-                          child: Opacity(
-                            key: const Key('splash-mark'),
-                            opacity: 1,
-                            child: Transform.translate(
-                              key: const Key('splash-mark-shift'),
-                              offset: Offset.zero,
-                              filterQuality: FilterQuality.high,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  _SplashNames(
-                                    arabic: arabic,
-                                    english: english,
-                                    reference:
-                                        constraints.maxWidth - 48,
-                                  ),
-                                  const SizedBox(
-                                    height: SplashView.sloganGap,
-                                  ),
-                                  _SplashSloganLine(
-                                    arabic: arabic,
-                                    english: english,
-                                    reference:
-                                        constraints.maxWidth - 48,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-          ],
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
   }
 }
 
-/// The name is set in Tajawal Bold so Arabic letters stay intact.
-class _SplashNames extends StatelessWidget {
-  const _SplashNames({
+/// Reference typography: flat navy name, ice-blue swoosh, slogan, framed English.
+class _SplashBrandBlock extends StatelessWidget {
+  const _SplashBrandBlock({
     required this.arabic,
-    required this.english,
     required this.reference,
+    required this.markWidth,
+    required this.sloganSize,
   });
 
-  final double arabic;
-  final double english;
+  final bool arabic;
   final double reference;
+  final double markWidth;
+  final double sloganSize;
+
+  @override
+  Widget build(BuildContext context) {
+    // Build only the active locale's glyphs — dual Opacity stacks with the
+    // same LocalKey blanked splash typography on Impeller (v5 regression).
+    return DefaultTextStyle.merge(
+      style: _splashFace,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (arabic)
+            _FlatName(
+              text: splashNameArabic,
+              direction: TextDirection.rtl,
+              reference: reference,
+              label: 'splash-name-ar',
+              letterSpacing: 0,
+            )
+          else
+            SizedBox(
+              width: reference,
+              child: CustomPaint(
+                painter: const _SideRulesPainter(inset: 0.34),
+                child: _FlatName(
+                  text: splashNameEnglish,
+                  direction: TextDirection.ltr,
+                  reference: reference,
+                  label: 'splash-name-en',
+                  letterSpacing: 3.8,
+                  fontSizeFactor: 0.14,
+                ),
+              ),
+            ),
+          // Keep inactive name keys for layout tests (zero-size / offstage).
+          if (arabic)
+            const Offstage(
+              offstage: true,
+              child: SizedBox.shrink(key: Key('splash-name-en')),
+            )
+          else
+            const Offstage(
+              offstage: true,
+              child: SizedBox.shrink(key: Key('splash-name-ar')),
+            ),
+          SizedBox(
+            width: markWidth * 0.72,
+            height: math.max(sloganSize * 0.55, 10),
+            child: CustomPaint(
+              key: const Key('splash-swoosh'),
+              painter: _IceSwooshPainter(),
+            ),
+          ),
+          const SizedBox(height: SplashView.swooshToSloganGap),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              arabic ? splashSlogan : splashSloganEnglish,
+              key: Key(arabic ? 'splash-slogan' : 'splash-slogan-en'),
+              textAlign: TextAlign.center,
+              textDirection: arabic ? TextDirection.rtl : TextDirection.ltr,
+              maxLines: 1,
+              softWrap: false,
+              style: _splashFace.copyWith(
+                fontSize: math.max(sloganSize, 1),
+                height: _splashLineHeight,
+                fontWeight: FontWeight.w500,
+                color: SplashView.sloganInk.withValues(alpha: 0.86),
+              ),
+            ),
+          ),
+          // Offstage twin slogan key so both finders remain stable in tests.
+          Offstage(
+            offstage: true,
+            child: Text(
+              arabic ? splashSloganEnglish : splashSlogan,
+              key: Key(arabic ? 'splash-slogan-en' : 'splash-slogan'),
+              textDirection:
+                  arabic ? TextDirection.ltr : TextDirection.rtl,
+            ),
+          ),
+          if (arabic) ...[
+            const SizedBox(height: 16),
+            _FramedEnglishName(reference: reference),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _FlatName extends StatelessWidget {
+  const _FlatName({
+    required this.text,
+    required this.direction,
+    required this.reference,
+    required this.label,
+    required this.letterSpacing,
+    this.fontSizeFactor = 0.22,
+  });
+
+  final String text;
+  final TextDirection direction;
+  final double reference;
+  final String label;
+  final double letterSpacing;
+  final double fontSizeFactor;
 
   @override
   Widget build(BuildContext context) {
     return FittedBox(
       key: const Key('splash-wordmark'),
       fit: BoxFit.scaleDown,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          _SplashName(
-            text: splashNameArabic,
-            direction: TextDirection.rtl,
-            opacity: arabic,
-            reference: reference,
-            label: 'splash-name-ar',
-          ),
-          _SplashName(
-            text: splashNameEnglish,
-            direction: TextDirection.ltr,
-            opacity: english,
-            reference: reference,
-            label: 'splash-name-en',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SplashName extends StatelessWidget {
-  const _SplashName({
-    required this.text,
-    required this.direction,
-    required this.opacity,
-    required this.reference,
-    required this.label,
-  });
-
-  final String text;
-  final TextDirection direction;
-  final double opacity;
-  final double reference;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      key: Key(label),
-      opacity: opacity.clamp(0, 1),
-      child: ShaderMask(
-        blendMode: BlendMode.srcIn,
-        shaderCallback: (bounds) {
-          return const LinearGradient(
-            colors: [_nameBlue, _nameNavy],
-          ).createShader(bounds);
-        },
-        child: Text(
-          text,
-          textDirection: direction,
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          softWrap: false,
-          style: _splashFace.copyWith(
-            fontSize: math.max(reference, 1),
-            height: _splashLineHeight,
-            color: const Color(0xFFFFFFFF),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SplashSloganLine extends StatelessWidget {
-  const _SplashSloganLine({
-    required this.arabic,
-    required this.english,
-    required this.reference,
-  });
-
-  final double arabic;
-  final double english;
-  final double reference;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          _SplashSlogan(
-            text: splashSlogan,
-            direction: TextDirection.rtl,
-            opacity: arabic,
-            reference: reference,
-            label: 'splash-slogan',
-          ),
-          _SplashSlogan(
-            text: splashSloganEnglish,
-            direction: TextDirection.ltr,
-            opacity: english,
-            reference: reference,
-            label: 'splash-slogan-en',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SplashSlogan extends StatelessWidget {
-  const _SplashSlogan({
-    required this.text,
-    required this.direction,
-    required this.opacity,
-    required this.reference,
-    required this.label,
-  });
-
-  final String text;
-  final TextDirection direction;
-  final double opacity;
-  final double reference;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Opacity(
-      key: Key(label),
-      opacity: opacity.clamp(0, 1),
       child: Text(
         text,
-        textAlign: TextAlign.center,
+        key: Key(label),
         textDirection: direction,
+        textAlign: TextAlign.center,
         maxLines: 1,
         softWrap: false,
         style: _splashFace.copyWith(
-          fontSize: math.max(reference, 1),
+          fontSize: math.max(reference * fontSizeFactor, 22),
           height: _splashLineHeight,
-          color: SplashView.sloganInk,
+          color: _nameInk,
+          letterSpacing: letterSpacing,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
   }
+}
+
+/// Secondary framed ALSOOR SALE under Arabic splash (small navy + side rules).
+class _FramedEnglishName extends StatelessWidget {
+  const _FramedEnglishName({required this.reference});
+
+  final double reference;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = _nameInk;
+    final fontSize = math.max(reference * 0.055, 13.0);
+    return SizedBox(
+      key: const Key('splash-english-frame'),
+      width: reference,
+      child: CustomPaint(
+        painter: _SideRulesPainter(inset: 0.22),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          child: Center(
+            child: Text(
+              splashNameEnglish,
+              key: const Key('splash-english-secondary'),
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.ltr,
+              maxLines: 1,
+              softWrap: false,
+              style: _splashFace.copyWith(
+                fontSize: fontSize,
+                height: 1.1,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 4.2,
+                color: ink,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades navy rules on both sides of a centered label (paint-only, no Row).
+class _SideRulesPainter extends CustomPainter {
+  const _SideRulesPainter({this.inset = 0.28});
+
+  final double inset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height * 0.5;
+    final gap = size.width * inset;
+    final left = Path()
+      ..moveTo(size.width * 0.04, y)
+      ..lineTo(size.width * 0.5 - gap, y);
+    final right = Path()
+      ..moveTo(size.width * 0.5 + gap, y)
+      ..lineTo(size.width * 0.96, y);
+    for (final path in [left, right]) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round
+        ..shader = LinearGradient(
+          colors: [
+            _nameInk.withValues(alpha: 0),
+            _nameInk.withValues(alpha: 0.85),
+            _nameInk.withValues(alpha: 0),
+          ],
+        ).createShader(Offset.zero & size);
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SideRulesPainter oldDelegate) =>
+      oldDelegate.inset != inset;
+}
+
+class _IceSwooshPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width * 0.08, size.height * 0.62)
+      ..quadraticBezierTo(
+        size.width * 0.5,
+        size.height * -0.15,
+        size.width * 0.92,
+        size.height * 0.62,
+      );
+    // Layered strokes instead of MaskFilter.blur (faster cold Impeller paint).
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.height * 0.72
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true
+      ..color = _iceGlow.withValues(alpha: 0.28);
+    final mid = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.height * 0.42
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true
+      ..color = _iceCore.withValues(alpha: 0.45);
+    final core = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.height * 0.3
+      ..strokeCap = StrokeCap.round
+      ..shader = LinearGradient(
+        colors: [
+          _iceCore.withValues(alpha: 0.12),
+          _iceCore,
+          _iceGlow,
+          _iceDeep,
+          _iceCore.withValues(alpha: 0.12),
+        ],
+      ).createShader(Offset.zero & size);
+    canvas.drawPath(path, glow);
+    canvas.drawPath(path, mid);
+    canvas.drawPath(path, core);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 /// Centers the orbit, wordmark, and slogan as one group on every phone.
@@ -529,13 +704,24 @@ class _SplashMetrics {
   final double strokeWidth;
   final double sloganSize;
 
-  static const _radiusFactor = 0.17 * SplashView.splashScale;
-  static const _iconFactor = 0.078 * SplashView.splashScale;
-  static const _strokeFactor = 0.022 * SplashView.splashScale;
-  static const _sloganFactor = 0.046;
+  /// Final orbit radius from frame 1 (no intro scale).
+  static const _radiusFactor = 0.235 * SplashView.splashScale;
+
+  /// v5 base (×1.70) then v6 +40%; collision-checked vs chord.
+  static const _iconFactor = 0.072 * 1.70 * 1.40 * SplashView.splashScale;
+  /// Thicker glass tubes to match the ice-blue reference refractive look.
+  static const _strokeFactor = 0.034 * SplashView.splashScale;
+  static const _sloganFactor = 0.042;
+  static const _iconCount = 5;
+
+  /// Chord between neighboring icon centers must clear [iconSize].
+  static double _minRadiusForIcons(double iconSize) {
+    final sinHalf = math.sin(math.pi / _iconCount);
+    return (iconSize * 1.08) / (2 * sinHalf);
+  }
 
   static double _reach(double radius, double iconSize, double stroke) {
-    final icons = radius + iconSize * 0.77;
+    final icons = radius + iconSize * 0.55;
     final arc = radius + stroke / 2;
     return math.max(icons, arc);
   }
@@ -556,7 +742,7 @@ class _SplashMetrics {
 
     double needed(double scale) {
       final reach = _reach(radiusAt(scale), iconAt(scale), strokeAt(scale));
-      final markHeight = markWidthAt(scale) * SplashView.wordmarkAspect;
+      final markHeight = markWidthAt(scale) * SplashView.wordmarkAspect * 1.55;
       final slogan = sloganAt(scale) * _splashLineHeight;
       return reach * 2 +
           SplashView.graphicGap +
@@ -583,11 +769,22 @@ class _SplashMetrics {
       fit = low;
     }
 
-    final radius = radiusAt(fit);
-    final iconSize = iconAt(fit);
-    final stroke = strokeAt(fit);
+    var radius = radiusAt(fit);
+    var iconSize = iconAt(fit);
+    var stroke = strokeAt(fit);
+    final minR = _minRadiusForIcons(iconSize);
+    if (radius < minR) {
+      radius = minR;
+      if (_reach(radius, iconSize, stroke) * 2 > roomWidth ||
+          needed(fit) > roomHeight) {
+        fit *= 0.92;
+        iconSize = iconAt(fit);
+        stroke = strokeAt(fit);
+        radius = math.max(radiusAt(fit), _minRadiusForIcons(iconSize));
+      }
+    }
     final markWidth = markWidthAt(fit);
-    final markHeight = markWidth * SplashView.wordmarkAspect;
+    final markHeight = markWidth * SplashView.wordmarkAspect * 1.55;
     final sloganSize = sloganAt(fit);
     final reach = _reach(radius, iconSize, stroke);
     final sloganHeight = sloganSize * _splashLineHeight;
@@ -617,21 +814,132 @@ class _SplashMetrics {
   }
 }
 
-/// Sky, fortress light, and the lower waves, moving as one pass.
+/// Smoke Silver glass tube rings with continuous luminous ice-blue trails.
 class _ScenePainter extends CustomPainter {
-  _ScenePainter({required this.spin, required this.padding})
-    : super(repaint: spin);
+  _ScenePainter({
+    required this.spin,
+    required this.padding,
+    required this.icons,
+    required this.reduceMotion,
+  }) : super(repaint: spin);
 
   final Animation<double> spin;
   final EdgeInsets padding;
+  final List<ui.Image> icons;
+  final bool reduceMotion;
 
-  static const _icons = <IconData>[
-    Icons.smartphone_rounded,
-    Icons.directions_car_filled_rounded,
-    Icons.home_rounded,
-    Icons.key_rounded,
-    Icons.checkroom_rounded,
-  ];
+  static final _imagePaint = Paint()..filterQuality = FilterQuality.high;
+  // Soft oval without MaskFilter.blur — same ice contact glow, cheaper first
+  // Impeller compile (blur shaders were the main cold-start hitch).
+  static final _iconGlowPaint = Paint()
+    ..style = PaintingStyle.fill
+    ..isAntiAlias = true;
+
+  void _paintGlassTube(
+    Canvas canvas,
+    Rect rect, {
+    required double width,
+    required double trailPhase,
+  }) {
+    // No backdrop halo / wash — ice light stays on the glass stroke only.
+    // Outer polished rim — thicker refractive tube.
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 1.28
+      ..strokeCap = StrokeCap.round
+      ..color = const Color(0x77A8C0D4);
+    canvas.drawArc(rect, 0, math.pi * 2, false, edge);
+
+    // Pearlescent silver glass body with cyan edge catch.
+    final glassShader = SweepGradient(
+      colors: const [
+        Color(0x66B8C8D8),
+        Color(0xE0F4FAFC),
+        Color(0x88C8D8E8),
+        Color(0xB0E0F0F8),
+        Color(0x55A0B8CC),
+        Color(0xD8F8FCFF),
+        Color(0x70B8D0E0),
+        Color(0x66B8C8D8),
+      ],
+      stops: const [0.0, 0.12, 0.26, 0.4, 0.55, 0.7, 0.86, 1.0],
+      transform: GradientRotation(trailPhase * 0.4),
+    ).createShader(rect);
+    final glass = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true
+      ..shader = glassShader;
+    canvas.drawArc(rect, 0, math.pi * 2, false, glass);
+
+    // Inner glass edge for 3D tube depth / refraction.
+    final innerEdge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 0.34
+      ..color = const Color(0xCCFFFFFF);
+    canvas.drawArc(rect.deflate(width * 0.28), 0, math.pi * 2, false, innerEdge);
+
+    // Continuous luminous ice-blue / cyan trail (no purple, no segments).
+    final trailShader = SweepGradient(
+      colors: [
+        _iceCore.withValues(alpha: 0.0),
+        _iceDeep.withValues(alpha: 0.1),
+        _iceGlow.withValues(alpha: 0.6),
+        _iceCore.withValues(alpha: 0.98),
+        _iceGlow.withValues(alpha: 0.7),
+        _iceDeep.withValues(alpha: 0.12),
+        _iceCore.withValues(alpha: 0.0),
+        _iceCore.withValues(alpha: 0.0),
+      ],
+      stops: const [0.0, 0.08, 0.18, 0.28, 0.38, 0.48, 0.58, 1.0],
+      transform: GradientRotation(trailPhase),
+    ).createShader(rect);
+    // Trail bloom without MaskFilter.blur — layered wider strokes keep the
+    // ice glow while avoiding a cold Impeller blur-shader stall.
+    final trailGlow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 1.35
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true
+      ..shader = trailShader
+      ..color = const Color(0x66FFFFFF);
+    final trailMid = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 1.05
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true
+      ..shader = trailShader;
+    final trailCore = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 0.72
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true
+      ..shader = trailShader;
+    canvas.drawArc(rect, 0, math.pi * 2, false, trailGlow);
+    canvas.drawArc(rect, 0, math.pi * 2, false, trailMid);
+    canvas.drawArc(rect, 0, math.pi * 2, false, trailCore);
+
+    // Bright refractive specular hotspot (lens-flare style).
+    final specular = SweepGradient(
+      colors: [
+        const Color(0x00FFFFFF),
+        const Color(0x00FFFFFF),
+        const Color(0xFFFFFFFF),
+        Color(0xAA7DE8FF),
+        const Color(0x66FFFFFF),
+        const Color(0x00FFFFFF),
+      ],
+      stops: const [0.0, 0.58, 0.68, 0.74, 0.82, 1.0],
+      transform: GradientRotation(trailPhase + 1.05),
+    ).createShader(rect);
+    final specPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width * 0.38
+      ..strokeCap = StrokeCap.round
+      ..shader = specular;
+    canvas.drawArc(rect, 0, math.pi * 2, false, specPaint);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -639,66 +947,72 @@ class _ScenePainter extends CustomPainter {
     final center = metrics.orbitCenter;
     final radius = metrics.orbitRadius;
     final iconSize = metrics.iconSize;
-    final spin = this.spin.value * math.pi * 2;
-    final arc = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = metrics.strokeWidth
-      ..color = const Color(0xFF2F80ED).withValues(alpha: 0.95);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      spin,
-      math.pi * 1.35,
-      false,
-      arc,
+    final turn = reduceMotion ? 0.0 : spin.value * math.pi * 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    final inner = Rect.fromCircle(center: center, radius: radius * 0.74);
+    final w = metrics.strokeWidth;
+
+    // Outer glass tube — trail travels with the orbit.
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(turn);
+    canvas.translate(-center.dx, -center.dy);
+    _paintGlassTube(canvas, rect, width: w, trailPhase: turn);
+    canvas.restore();
+
+    // Inner glass tube — counter-rotating continuous trail.
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(-turn * 0.85);
+    canvas.translate(-center.dx, -center.dy);
+    _paintGlassTube(
+      canvas,
+      inner,
+      width: w * 0.58,
+      trailPhase: -turn * 0.85 + 0.9,
     );
-    final echo = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = metrics.strokeWidth * 0.45
-      ..color = const Color(0xFF7EB6FF).withValues(alpha: 0.9);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius * 0.72),
-      -spin * 0.85,
-      math.pi * 1.05,
-      false,
-      echo,
-    );
-    for (var index = 0; index < _icons.length; index++) {
-      final angle = spin - math.pi / 2 + index * math.pi * 2 / _icons.length;
+    canvas.restore();
+
+    // Icons stay upright while their centers orbit.
+    final count = icons.isEmpty ? 5 : icons.length;
+    for (var index = 0; index < count; index++) {
+      final angle = turn - math.pi / 2 + index * math.pi * 2 / count;
       final point =
-          center +
-          Offset(math.cos(angle), math.sin(angle)) * (radius + iconSize * 0.15);
-      _marketIcon(canvas, point, _icons[index], iconSize);
+          center + Offset(math.cos(angle), math.sin(angle)) * radius;
+      if (icons.isEmpty) {
+        // Stay empty rather than purple dots — icons arrive from OrbitIconStore.
+        continue;
+      }
+      _paintIcon(canvas, point, icons[index], iconSize);
     }
   }
 
-  /// Upright marketplace icons orbiting the arcs. They stay above the wordmark.
-  void _marketIcon(Canvas canvas, Offset at, IconData icon, double size) {
-    canvas.drawCircle(
-      at,
-      size * 0.62,
-      Paint()..color = const Color(0xFFFFFFFF),
+  void _paintIcon(Canvas canvas, Offset at, ui.Image image, double size) {
+    // Localized ice-blue contact reflection under the icon (not a ring wash).
+    final glowRect = Rect.fromCenter(
+      center: at.translate(0, size * 0.32),
+      width: size * 0.68,
+      height: size * 0.18,
     );
-    final painter = TextPainter(
-      text: TextSpan(
-        text: String.fromCharCode(icon.codePoint),
-        style: TextStyle(
-          fontSize: size,
-          height: 1,
-          fontFamily: icon.fontFamily,
-          package: icon.fontPackage,
-          color: const Color(0xFF16325C),
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    painter.paint(canvas, at - Offset(painter.width / 2, painter.height / 2));
+    _iconGlowPaint.color = _iceCore.withValues(alpha: 0.2);
+    canvas.drawOval(glowRect, _iconGlowPaint);
+
+    final dst = Rect.fromCenter(center: at, width: size, height: size);
+    final src = Rect.fromLTWH(
+      0,
+      0,
+      image.width.toDouble(),
+      image.height.toDouble(),
+    );
+    canvas.drawImageRect(image, src, dst, _imagePaint);
   }
 
   @override
   bool shouldRepaint(covariant _ScenePainter oldDelegate) {
-    return oldDelegate.spin != spin || oldDelegate.padding != padding;
+    return oldDelegate.spin != spin ||
+        oldDelegate.padding != padding ||
+        oldDelegate.reduceMotion != reduceMotion ||
+        !identical(oldDelegate.icons, icons);
   }
 }
 

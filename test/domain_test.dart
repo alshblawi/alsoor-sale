@@ -41,35 +41,38 @@ void main() {
   });
 
   group('LocaleController', () {
-    test('resolves device locales to a supported locale', () {
+    test('fresh install and device locales always resolve to Arabic', () {
       expect(
         LocaleController.resolve(const [Locale('ar', 'KW')]),
         const Locale('ar'),
       );
       expect(
         LocaleController.resolve(const [Locale('fr'), Locale('en', 'US')]),
-        const Locale('en'),
+        const Locale('ar'),
       );
       expect(
         LocaleController.resolve(const [Locale('fr')]),
-        const Locale('en'),
+        const Locale('ar'),
       );
-      expect(LocaleController.resolve(null), const Locale('en'));
+      expect(LocaleController.resolve(null), const Locale('ar'));
+      expect(LocaleController.defaultLocale, const Locale('ar'));
     });
 
     test('persists the selected locale', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final controller = LocaleController(prefs);
-      expect(controller.locale, isNull);
+      // Fresh install defaults to Arabic (not null / not device).
+      expect(controller.locale, const Locale('ar'));
 
       var notified = 0;
       controller.addListener(() => notified++);
-      await controller.setLocale(const Locale('ar'));
+      await controller.setLocale(const Locale('en'));
 
-      expect(controller.locale, const Locale('ar'));
+      expect(controller.locale, const Locale('en'));
       expect(notified, 1);
-      expect(LocaleController(prefs).locale, const Locale('ar'));
+      expect(prefs.getString(LocaleController.storageKey), 'en');
+      expect(LocaleController(prefs).locale, const Locale('en'));
     });
   });
 

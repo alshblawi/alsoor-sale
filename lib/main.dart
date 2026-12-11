@@ -17,6 +17,7 @@ import 'core/theme/theme_controller.dart';
 import 'features/location/application/browse_country.dart';
 import 'features/splash/application/app_preload.dart';
 import 'features/splash/application/startup_progress.dart';
+import 'features/splash/application/startup_timing.dart';
 import 'features/splash/presentation/splash_view.dart';
 import 'features/account/application/app_review.dart';
 import 'features/account/data/account_repository.dart';
@@ -66,42 +67,108 @@ import 'features/stories/data/official_story_repository.dart';
 import 'features/onboarding/application/onboarding_controller.dart';
 import 'features/profile/data/verification_repository.dart';
 
+const _startupChannel = MethodChannel('alsoor/startup');
+
+Future<void> _signalNativeFirstFrame() async {
+  try {
+    await _startupChannel.invokeMethod<void>('flutterFirstFrame');
+  } catch (_) {
+    // Native host may not register the channel (tests / web).
+  }
+}
+
 Future<void> main() async {
+  StartupTiming.start();
+  StartupTiming.mark('main');
   WidgetsFlutterBinding.ensureInitialized();
+  StartupTiming.mark('binding_ready');
   PaintingBinding.instance.imageCache.maximumSize = 300;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 80 << 20;
-  // The first Flutter frame paints the splash. Fonts load with that frame
-  // instead of holding a static screen before the animation can start.
+
+  // Decode orbit icons in parallel — do NOT await before runApp (that delayed
+  // the first Flutter frame by ~100–140ms and extended the blank window).
+  // Rings + brand paint on frame 1; icons attach via OrbitIconStore when ready.
   if (!kIsWeb) {
-    unawaited(_preloadSplashFrame());
+    unawaited(OrbitIconStore.warm());
+    unawaited(_warmSplashRemainder());
   }
-  unawaited(SharedPreferences.getInstance().then(_applySplashLanguage));
+
+  // Resolve language before the first frame. Fresh install → Arabic.
+  // A stored preference (canonical or legacy) stays authoritative.
+  // Optional capture overrides:
+  //   --dart-define=SPLASH_LANG=ar|en  (splash lock only)
+  //   --dart-define=SET_LOCALE=ar|en   (persist + splash lock, for QA)
+  const forcedSplashLang = String.fromEnvironment('SPLASH_LANG');
+  const setLocaleDefine = String.fromEnvironment('SET_LOCALE');
+  // Persist QA locale first when requested, then resolve splash language.
+  if (setLocaleDefine == 'ar' || setLocaleDefine == 'en') {
+    try {
+      final preferences = await SharedPreferences.getInstance().timeout(
+        const Duration(milliseconds: 60),
+      );
+      await preferences.setString(LocaleController.storageKey, setLocaleDefine);
+    } catch (_) {}
+  }
+  if (forcedSplashLang == 'ar' || forcedSplashLang == 'en') {
+    SplashView.languageCode = forcedSplashLang;
+  } else if (SplashView.languageCode != 'ar' &&
+      SplashView.languageCode != 'en') {
+    // Default Arabic immediately, then try a very short prefs read so an
+    // existing English user is still honored without blocking cold start.
+    SplashView.languageCode = defaultSplashLanguage();
+    try {
+      final preferences = await SharedPreferences.getInstance().timeout(
+        const Duration(milliseconds: 60),
+      );
+      _applySplashLanguage(preferences);
+    } catch (_) {
+      SplashView.languageCode = defaultSplashLanguage();
+    }
+  }
+
+  StartupTiming.mark(
+    'runApp',
+    extra: 'lang=${SplashView.languageCode} '
+        'icons=${OrbitIconStore.icons.length}',
+  );
   runApp(const StartupApp());
 }
 
-Future<void> _preloadSplashFrame() async {
-  Future<void> load(String family, String asset) async {
+/// Product default for splash when nothing is saved. Never follows the device.
+String defaultSplashLanguage() => 'ar';
+
+Future<void> _warmSplashRemainder() async {
+  Future<void> warmAsset(String asset) async {
     try {
-      final loader = FontLoader(family)..addFont(rootBundle.load(asset));
-      await loader.load();
+      await rootBundle.load(asset);
     } catch (_) {}
   }
 
+  // Finish icon decode if the brief pre-runApp wait timed out.
+  try {
+    await OrbitIconStore.warm().timeout(const Duration(milliseconds: 800));
+  } catch (_) {}
   try {
     await Future.wait([
-      load('Tajawal', 'assets/fonts/Tajawal-Bold.ttf'),
-      load('MaterialIcons', 'fonts/MaterialIcons-Regular.otf'),
-    ]).timeout(const Duration(milliseconds: 400));
+      warmAsset('assets/fonts/Tajawal-Bold.ttf'),
+      warmAsset('assets/fonts/Tajawal-Medium.ttf'),
+      warmAsset('assets/fonts/Tajawal-Regular.ttf'),
+    ]).timeout(const Duration(milliseconds: 800));
   } catch (_) {}
 }
 
 void _applySplashLanguage(SharedPreferences preferences) {
-  final saved = preferences.getString('app.locale');
-  SplashView.languageCode = saved == 'ar' || saved == 'en'
-      ? saved
-      : LocaleController.resolve(
-          WidgetsBinding.instance.platformDispatcher.locales,
-        ).languageCode;
+  for (final key in <String>[
+    LocaleController.storageKey,
+    ...LocaleController.legacyStorageKeys,
+  ]) {
+    final saved = preferences.getString(key)?.trim().toLowerCase();
+    if (saved == 'ar' || saved == 'en') {
+      SplashView.languageCode = saved;
+      return;
+    }
+  }
+  SplashView.languageCode = defaultSplashLanguage();
 }
 
 /// Shows the splash on the first frame while the existing startup work runs.
@@ -123,6 +190,14 @@ class _StartupAppState extends State<StartupApp> {
     // The splash paints on the first frame. Startup begins after that frame
     // so Supabase and the network do not delay the animation.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      StartupTiming.mark(
+        'first_frame',
+        extra: 'lang=${SplashView.languageCode} '
+            'icons=${OrbitIconStore.icons.length}',
+      );
+      // Drop the native white splashScreenView as soon as Flutter has painted
+      // — do not wait for the slower iOS didRender callback (~2s on debug sim).
+      unawaited(_signalNativeFirstFrame());
       if (!mounted) return;
       unawaited(_open());
     });
@@ -169,7 +244,9 @@ Future<Widget> _createApp(StartupProgress progress) async {
   if (!onboarding.shouldShow) {
     unawaited(onboarding.acknowledgeExistingInstall());
   }
-  unawaited(_startPush(client));
+  // Defer notification permission until splash finishes so the dialog
+  // cannot cover or interrupt the first-frame animation.
+  unawaited(_startPushAfterSplash(client));
   final authRepository = client == null
       ? const UnconfiguredAuthRepository()
       : SupabaseAuthRepository(client);
@@ -277,8 +354,11 @@ Future<Widget> _createApp(StartupProgress progress) async {
 
   String? sharedListing;
   try {
+    // Short timeout — deep links must not delay the splash→home handoff.
     sharedListing = listingLocationFromShareUri(
-      await AppLinks().getInitialLink().timeout(const Duration(seconds: 2)),
+      await AppLinks().getInitialLink().timeout(
+        const Duration(milliseconds: 200),
+      ),
     );
   } catch (_) {}
 
@@ -336,8 +416,24 @@ Future<Widget> _createApp(StartupProgress progress) async {
 /// Sessions are stored by supabase_flutter and restored on the next launch.
 /// `forsale://auth/callback` is the only deep link exchanged for a session.
 /// Any failure is logged and the app continues to start without Supabase.
-Future<void> _startPush(SupabaseClient? client) async {
+Future<void> _startPushAfterSplash(SupabaseClient? client) async {
   try {
+    if (!LaunchSequence.splashFinished.value) {
+      final done = Completer<void>();
+      void onSplash() {
+        if (!LaunchSequence.splashFinished.value) return;
+        LaunchSequence.splashFinished.removeListener(onSplash);
+        if (!done.isCompleted) done.complete();
+      }
+
+      LaunchSequence.splashFinished.addListener(onSplash);
+      await done.future.timeout(
+        const Duration(seconds: 8),
+        onTimeout: () {
+          LaunchSequence.splashFinished.removeListener(onSplash);
+        },
+      );
+    }
     await PushService.start(client);
   } catch (error) {
     debugPrint('Push startup failed: $error');

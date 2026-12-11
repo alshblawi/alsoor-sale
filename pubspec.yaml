@@ -87,9 +87,13 @@ flutter:
 
   assets:
     - assets/icons/alsoor_sale_icon.png
+    - assets/icons/sidebar/
+    - assets/icons/onboarding/
     - assets/splash/splash_background.jpg
     - assets/splash/alsoor_wordmark.png
     - assets/splash/alsoor_wordmark_ar.png
+    - assets/splash/orbit_still.png
+    - assets/splash/orbit/
     - assets/categories/
 
   fonts:

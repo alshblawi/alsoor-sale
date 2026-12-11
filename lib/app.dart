@@ -170,7 +170,8 @@ class _FourSaleAppState extends State<FourSaleApp> with WidgetsBindingObserver {
                 );
               },
               routerConfig: _router,
-              locale: localeController.locale,
+              locale:
+                  localeController.locale ?? LocaleController.defaultLocale,
               supportedLocales: LocaleController.supportedLocales,
               localizationsDelegates: const [
                 AppLocalizations.delegate,
@@ -178,8 +179,12 @@ class _FourSaleAppState extends State<FourSaleApp> with WidgetsBindingObserver {
                 GlobalWidgetsLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
               ],
-              localeListResolutionCallback: (deviceLocales, _) =>
-                  LocaleController.resolve(deviceLocales),
+              // Honor the saved/controller locale. Fresh installs resolve to
+              // Arabic via LocaleController (never the device language).
+              localeListResolutionCallback: (deviceLocales, supported) =>
+                  localeController.locale ?? LocaleController.defaultLocale,
+              localeResolutionCallback: (locale, supported) =>
+                  localeController.locale ?? LocaleController.defaultLocale,
             ),
           ),
         ),

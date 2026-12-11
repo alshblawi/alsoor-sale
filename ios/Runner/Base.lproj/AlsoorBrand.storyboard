@@ -23,10 +23,11 @@
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="grp-launch">
                                 <rect key="frame" x="0.0" y="224" width="393" height="404"/>
                                 <subviews>
-                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AlsoorOrbit" translatesAutoresizingMaskIntoConstraints="NO" id="orbit-launch">
+                                    <!-- Pure white native launch: no static orbit artwork. Flutter paints the animated splash from frame 1. -->
+                                    <imageView hidden="YES" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AlsoorOrbit" translatesAutoresizingMaskIntoConstraints="NO" id="orbit-launch">
                                         <rect key="frame" x="77" y="0" width="239" height="230"/>
                                     </imageView>
-                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="AlsoorSplashName" translatesAutoresizingMaskIntoConstraints="NO" id="wm-launch">
+                                    <imageView hidden="YES" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="AlsoorSplashName" translatesAutoresizingMaskIntoConstraints="NO" id="wm-launch">
                                         <rect key="frame" x="29" y="258" width="335" height="69"/>
                                     </imageView>
                                     <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="السور سيل" textAlignment="center" lineBreakMode="clip" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" translatesAutoresizingMaskIntoConstraints="NO" id="name-launch">
@@ -35,7 +36,7 @@
                                         <color key="textColor" red="0.09411764706" green="0.4117647059" blue="0.737254902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
-                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AlsoorSplashSlogan" translatesAutoresizingMaskIntoConstraints="NO" id="slogan-launch">
+                                    <imageView hidden="YES" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="AlsoorSplashSlogan" translatesAutoresizingMaskIntoConstraints="NO" id="slogan-launch">
                                         <rect key="frame" x="16" y="339" width="361" height="26"/>
                                     </imageView>
                                 </subviews>

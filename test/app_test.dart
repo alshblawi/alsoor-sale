@@ -117,7 +117,9 @@ void main() {
       tester,
     ) async {
       final prefs = await pumpApp(tester);
-      expect(prefs.getString('app.locale'), isNull);
+      // pumpApp seeds English for non-first-launch fixtures so existing
+      // English finders keep working; Arabic remains the product default.
+      expect(prefs.getString('app.locale'), 'en');
       expect(
         Directionality.of(tester.element(find.byType(NavigationBar))),
         TextDirection.ltr,

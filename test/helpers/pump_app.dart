@@ -67,8 +67,17 @@ Future<SharedPreferences> pumpApp(
   addTearDown(tester.view.reset);
 
   HomepageHeadlines.debugReset();
+  // Widget tests that already completed onboarding default to English so
+  // existing English string finders keep working. Do NOT inject app.locale on
+  // first-launch fixtures — OnboardingGate treats app.locale as prior usage.
+  // Product cold-start still defaults to Arabic when prefs are empty.
+  final firstLaunch = preferences[OnboardingGate.completedKey] == false;
+  final hasLocalePref =
+      preferences.containsKey(LocaleController.storageKey) ||
+      preferences.keys.any(LocaleController.legacyStorageKeys.contains);
   SharedPreferences.setMockInitialValues({
-    OnboardingGate.completedKey: true,
+    if (!firstLaunch) OnboardingGate.completedKey: true,
+    if (!firstLaunch && !hasLocalePref) LocaleController.storageKey: 'en',
     ...preferences,
   });
   final prefs = await SharedPreferences.getInstance();

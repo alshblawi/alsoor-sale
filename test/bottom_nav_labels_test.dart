@@ -89,16 +89,17 @@ void _expectNavLabels(
     );
   }
 
-  final iconTops = tester
-      .getRect(find.descendant(of: bar, matching: find.byType(Icon)).at(0))
-      .top;
-  for (var i = 1; i < labels.length; i++) {
-    expect(
-      tester
-          .getRect(find.descendant(of: bar, matching: find.byType(Icon)).at(i))
-          .top,
-      closeTo(iconTops, 0.5),
-      reason: reason,
-    );
+  // Outline tabs share a row; the selected glyph can sit ~1.5px higher from
+  // the selection scale, and Add uses a shorter plate glyph.
+  final iconTops = <double>[
+    for (var i = 0; i < labels.length; i++)
+      if (i != 2)
+        tester
+            .getRect(find.descendant(of: bar, matching: find.byType(Icon)).at(i))
+            .top,
+  ];
+  final baseline = iconTops.first;
+  for (final top in iconTops.skip(1)) {
+    expect(top, closeTo(baseline, 2.0), reason: reason);
   }
 }

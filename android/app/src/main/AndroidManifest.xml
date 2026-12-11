@@ -10,8 +10,9 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false"/>
     <application
         android:label="@string/app_name"
-        android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:name=".AlsoorApplication"
+        android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config">
         <activity
             android:name=".MainActivity"
             android:exported="true"

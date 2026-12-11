@@ -1,17 +1,43 @@
 package com.example.foursale_pro
 
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.os.Build
+import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 
 class MainActivity : FlutterActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Match iOS / Flutter splash sky so there is no color flash.
+        // Launch theme + values-v31 windowSplashScreenBackground are already #FFFFFF.
+        window.decorView.setBackgroundColor(Color.WHITE)
+        super.onCreate(savedInstanceState)
+    }
+
+    override fun provideFlutterEngine(context: android.content.Context): FlutterEngine? {
+        return FlutterEngineCache.getInstance().get(AlsoorApplication.ENGINE_ID)
+    }
+
+    override fun shouldDestroyEngineWithHost(): Boolean = false
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "alsoor/startup",
+        ).setMethodCallHandler { call, result ->
+            if (call.method == "flutterFirstFrame") {
+                result.success(null)
+            } else {
+                result.notImplemented()
+            }
+        }
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
             "forsale/listing_images",

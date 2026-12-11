@@ -177,7 +177,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   physics: pageRefreshPhysics,
                   padding: context.contentPadding.copyWith(
                     top: AppSpacing.md,
-                    bottom: AppSpacing.lg,
+                    // extendBody liquid glass: keep actions above the bar.
+                    bottom:
+                        MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
                   ),
                   child: MaxWidthBox(
                     maxWidth: 640,

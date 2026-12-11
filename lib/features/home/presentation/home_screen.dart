@@ -397,10 +397,11 @@ class _HomeHeadline extends StatelessWidget {
 
 /// Space under the last home card.
 ///
-/// The shell already ends the page above the tab bar, and the bar includes
-/// the home-indicator inset. A one-line cushion here was the empty band
-/// between the cards and the bar.
-double _feedBottomInset(BuildContext context) => 8;
+/// Liquid glass uses [Scaffold.extendBody], so the feed must clear the
+/// floating bar via [MediaQuery] padding. A small cushion keeps the last
+/// cards from kissing the capsule.
+double _feedBottomInset(BuildContext context) =>
+    MediaQuery.paddingOf(context).bottom + 8;
 
 /// Fortress header. The splash plate is cropped to the sky and towers,
 /// then fades into the pearl page.

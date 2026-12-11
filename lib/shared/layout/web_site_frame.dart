@@ -15,6 +15,7 @@ import '../../core/utils/responsive.dart';
 import '../../routing/app_routes.dart';
 import '../widgets/app_search_field.dart';
 import '../widgets/brand_wordmark.dart';
+import '../widgets/sidebar_menu_icon.dart';
 
 const _headerIconStyle = ButtonStyle(
   fixedSize: WidgetStatePropertyAll(Size(40, 40)),
@@ -450,13 +451,15 @@ class _DrawerLink {
   const _DrawerLink({
     required this.route,
     required this.label,
-    required this.icon,
     required this.replace,
+    this.icon,
+    this.iconAsset,
   });
 
   final String route;
   final String label;
-  final IconData icon;
+  final IconData? icon;
+  final String? iconAsset;
   final bool replace;
 }
 
@@ -513,31 +516,31 @@ class _WebsiteDrawer extends StatelessWidget {
       _DrawerLink(
         route: AppRoutes.about,
         label: l10n.menuAbout,
-        icon: Icons.info_outline_rounded,
+        iconAsset: 'about',
         replace: false,
       ),
       _DrawerLink(
         route: AppRoutes.webQr,
         label: l10n.menuWebQr,
-        icon: Icons.qr_code_rounded,
+        iconAsset: 'web-qr',
         replace: false,
       ),
       _DrawerLink(
         route: AppRoutes.support,
         label: l10n.menuSupport,
-        icon: Icons.support_agent_rounded,
+        iconAsset: 'support',
         replace: false,
       ),
       _DrawerLink(
         route: AppRoutes.terms,
         label: l10n.menuTerms,
-        icon: Icons.description_outlined,
+        iconAsset: 'terms',
         replace: false,
       ),
       _DrawerLink(
         route: AppRoutes.privacy,
         label: l10n.menuPrivacy,
-        icon: Icons.privacy_tip_outlined,
+        iconAsset: 'privacy',
         replace: false,
       ),
     ];
@@ -616,7 +619,9 @@ class _WebsiteDrawer extends StatelessWidget {
                           if (index == 5) const Divider(),
                           ListTile(
                             key: Key('website-drawer-${link.route}'),
-                            leading: Icon(link.icon),
+                            leading: link.iconAsset != null
+                                ? SidebarMenuIcon(link.iconAsset!)
+                                : Icon(link.icon),
                             title: Text(
                               link.label,
                               textAlign: TextAlign.start,

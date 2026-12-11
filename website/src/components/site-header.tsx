@@ -60,21 +60,35 @@ export function SiteHeader({
     { href: "/account/company", label: copy.company, icon: "building" },
     { href: "/account/blocked", label: copy.blocked, icon: "block" },
     { href: "/support", label: copy.support, icon: "support" },
-    { href: "/support?desk=administration", label: copy.contactAdmin, icon: "support" },
+    { href: "/support?desk=administration", label: copy.contactAdmin, icon: "contact-admin" },
     ...registrationPages.map((page) => ({
       href: page.href,
       label: locale === "ar" ? page.ar : page.en,
-      icon: page.icon,
+      icon:
+        page.icon === "dealership"
+          ? "add-dealership"
+          : page.icon === "agency"
+            ? "add-agency"
+            : page.icon === "rental"
+              ? "add-rental"
+              : page.icon,
     })),
     { href: "/settings", label: copy.settings, icon: "gear" },
   ];
   const guestMenu = [
     { href: "/support", label: copy.support, icon: "support" },
-    { href: "/support?desk=administration", label: copy.contactAdmin, icon: "support" },
+    { href: "/support?desk=administration", label: copy.contactAdmin, icon: "contact-admin" },
     ...registrationPages.map((page) => ({
       href: page.href,
       label: locale === "ar" ? page.ar : page.en,
-      icon: page.icon,
+      icon:
+        page.icon === "dealership"
+          ? "add-dealership"
+          : page.icon === "agency"
+            ? "add-agency"
+            : page.icon === "rental"
+              ? "add-rental"
+              : page.icon,
     })),
     { href: "/settings", label: copy.settings, icon: "gear" },
   ];
@@ -196,10 +210,39 @@ function SideLink({
       onClick={onNavigate}
       className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-[15px] font-semibold ${active ? "bg-[#22C55E] text-white" : "text-muted"}`}
     >
-      <NavIcon name={icon} />
+      <MenuGlyph name={icon} active={active} />
       {label}
     </Link>
   );
+}
+
+const TILE_ICONS = new Set([
+  "about",
+  "find-it",
+  "web-qr",
+  "support",
+  "live-support",
+  "contact-admin",
+  "add-dealership",
+  "add-agency",
+  "add-rental",
+  "terms",
+  "privacy",
+]);
+
+function MenuGlyph({ name, active }: { name: string; active: boolean }) {
+  if (TILE_ICONS.has(name)) {
+    return (
+      <Image
+        src={`/sidebar-icons/${name}.png`}
+        alt=""
+        width={40}
+        height={40}
+        className={`h-10 w-10 shrink-0 overflow-hidden rounded-[13px] object-cover ${active ? "brightness-110" : ""}`}
+      />
+    );
+  }
+  return <NavIcon name={name} />;
 }
 
 function MenuIcon({ open }: { open: boolean }) {

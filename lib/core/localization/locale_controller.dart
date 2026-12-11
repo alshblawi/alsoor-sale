@@ -4,19 +4,43 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../notifications/push_service.dart';
 import 'generated/app_localizations.dart';
 
-/// Holds the user's manually selected locale and persists it.
+/// Holds the user's selected locale and persists it.
 ///
-/// A `null` [locale] means "follow the device language".
+/// Fresh installs (no saved preference) use Arabic. A stored preference under
+/// [storageKey] or a known legacy key is always authoritative and is never
+/// overwritten by the device language.
 class LocaleController extends ChangeNotifier {
-  LocaleController(this._preferences)
-    : _locale = _read(_preferences.getString(_storageKey)) {
-    final code = _locale?.languageCode;
+  LocaleController(this._preferences) : _locale = _readSaved(_preferences) {
+    // Missing preference → Arabic product default (not the device language).
+    _locale ??= defaultLocale;
+    final code = _locale!.languageCode;
     if (code == 'ar' || code == 'en') {
       PushService.preferredLanguage = code;
     }
+    // Promote a legacy key into the canonical key without changing language.
+    final canonical = _preferences.getString(storageKey)?.trim().toLowerCase();
+    if (canonical != code) {
+      final fromLegacy = legacyStorageKeys.any((key) {
+        final value = _preferences.getString(key)?.trim().toLowerCase();
+        return value == code;
+      });
+      if (fromLegacy && (canonical == null || canonical.isEmpty)) {
+        _preferences.setString(storageKey, code);
+      }
+    }
   }
 
-  static const String _storageKey = 'app.locale';
+  static const String storageKey = 'app.locale';
+
+  /// Older builds may have written one of these. Reading them preserves the
+  /// user's choice; new writes always go to [storageKey].
+  static const List<String> legacyStorageKeys = <String>[
+    'locale',
+    'app.language',
+    'language',
+  ];
+
+  static const Locale defaultLocale = Locale('ar');
 
   static const List<Locale> supportedLocales =
       AppLocalizations.supportedLocales;
@@ -30,25 +54,29 @@ class LocaleController extends ChangeNotifier {
     if (_locale == locale) return;
     _locale = locale;
     notifyListeners();
-    await _preferences.setString(_storageKey, locale.languageCode);
+    await _preferences.setString(storageKey, locale.languageCode);
     await PushService.rememberLanguage(locale.languageCode);
   }
 
-  /// Picks a supported locale from the device preferences, defaulting to
-  /// English when none match.
+  /// Used when MaterialApp has no explicit locale. Always Arabic — never the
+  /// device language — so a fresh install stays RTL Arabic on English phones.
   static Locale resolve(List<Locale>? deviceLocales) {
-    for (final device in deviceLocales ?? const <Locale>[]) {
-      for (final supported in supportedLocales) {
-        if (supported.languageCode == device.languageCode) return supported;
-      }
+    return defaultLocale;
+  }
+
+  static Locale? _readSaved(SharedPreferences preferences) {
+    for (final key in <String>[storageKey, ...legacyStorageKeys]) {
+      final locale = _read(preferences.getString(key));
+      if (locale != null) return locale;
     }
-    return const Locale('en');
+    return null;
   }
 
   static Locale? _read(String? code) {
     if (code == null) return null;
+    final normalized = code.trim().toLowerCase();
     for (final supported in supportedLocales) {
-      if (supported.languageCode == code) return supported;
+      if (supported.languageCode == normalized) return supported;
     }
     return null;
   }

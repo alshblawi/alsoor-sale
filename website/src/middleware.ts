@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { resolveRequestLocale } from "@/lib/request-locale";
 import { browserRedirect } from "@/lib/site";
 
 export async function middleware(request: NextRequest) {
@@ -33,16 +34,16 @@ export async function middleware(request: NextRequest) {
   ) {
     return NextResponse.next();
   }
+  // Fresh visit default is Arabic (RTL). Accept-Language is ignored so an
+  // English browser still gets ar until the user (or /en / ?lang=) opts in.
+  // A saved alsoor-locale cookie stays authoritative.
   const lang = url.searchParams.get("lang");
   const englishPath = url.pathname === "/en" || url.pathname.startsWith("/en/");
-  const locale =
-    lang === "en" || englishPath
-      ? "en"
-      : lang === "ar"
-        ? "ar"
-        : request.cookies.get("alsoor-locale")?.value === "en"
-          ? "en"
-          : "ar";
+  const locale = resolveRequestLocale({
+    langParam: lang,
+    pathname: url.pathname,
+    cookieLocale: request.cookies.get("alsoor-locale")?.value,
+  });
   const savedTheme = request.cookies.get("alsoor-theme")?.value;
   const theme = savedTheme === "dark" || savedTheme === "system" ? savedTheme : "light";
   const country = "KW";

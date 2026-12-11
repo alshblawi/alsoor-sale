@@ -7,7 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/lib/media.test.ts src/lib/digits.test.ts src/lib/site.test.ts src/lib/auth-flow.test.ts src/lib/category-icon.test.ts src/lib/market-catalog.test.ts src/lib/format.test.ts src/lib/recommendations.test.ts src/lib/alsoor-qr.test.ts src/lib/store-website.test.ts src/lib/simulated-admin.test.ts src/lib/leaf-categories.test.ts src/lib/store-notices.test.ts src/lib/store-order.test.ts src/lib/listing-error.test.ts src/lib/listing-share.test.ts src/lib/listing-media.test.ts src/lib/home-families.test.ts src/lib/pinned-order.test.ts src/lib/image-only-listings.test.ts src/lib/nearby.test.ts src/lib/admin-listing-count.test.ts ../supabase/functions/signup-origin/policy.test.ts ../supabase/functions/push-dispatcher/delivery.test.ts"
+    "test": "node --experimental-strip-types --test src/lib/media.test.ts src/lib/digits.test.ts src/lib/site.test.ts src/lib/auth-flow.test.ts src/lib/category-icon.test.ts src/lib/market-catalog.test.ts src/lib/format.test.ts src/lib/recommendations.test.ts src/lib/alsoor-qr.test.ts src/lib/store-website.test.ts src/lib/simulated-admin.test.ts src/lib/leaf-categories.test.ts src/lib/store-notices.test.ts src/lib/store-order.test.ts src/lib/listing-error.test.ts src/lib/listing-share.test.ts src/lib/listing-media.test.ts src/lib/home-families.test.ts src/lib/pinned-order.test.ts src/lib/image-only-listings.test.ts src/lib/nearby.test.ts src/lib/admin-listing-count.test.ts src/lib/request-locale.test.ts ../supabase/functions/signup-origin/policy.test.ts ../supabase/functions/push-dispatcher/delivery.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

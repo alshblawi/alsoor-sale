@@ -8,6 +8,7 @@ export async function requestPreferences() {
   const cookieStore = await cookies();
   const localeHeader = headerStore.get("x-alsoor-locale");
   const themeHeader = headerStore.get("x-alsoor-theme");
+  // Default Arabic. Only an explicit en header/cookie selects English.
   const locale: Locale =
     localeHeader === "en" || cookieStore.get("alsoor-locale")?.value === "en"
       ? "en"

@@ -9,6 +9,7 @@ import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../routing/app_routes.dart';
 import '../../../shared/widgets/brand_wordmark.dart';
+import '../../../shared/widgets/sidebar_menu_icon.dart';
 
 Page<void> buildMenuPage(GoRouterState state) {
   return CustomTransitionPage<void>(
@@ -150,7 +151,7 @@ class _SidebarPanel extends StatelessWidget {
                               for (final item in _items(l10n))
                                 ListTile(
                                   key: item.key,
-                                  leading: Icon(item.icon),
+                                  leading: SidebarMenuIcon(item.iconAsset),
                                   title: Text(
                                     item.label,
                                     textAlign: TextAlign.start,
@@ -187,13 +188,13 @@ class _SidebarPanel extends StatelessWidget {
 class _MenuItem {
   const _MenuItem({
     required this.key,
-    required this.icon,
+    required this.iconAsset,
     required this.label,
     required this.route,
   });
 
   final Key key;
-  final IconData icon;
+  final String iconAsset;
   final String label;
   final String route;
 }
@@ -202,67 +203,67 @@ List<_MenuItem> _items(AppLocalizations l10n) {
   return [
     _MenuItem(
       key: const Key('menu-about'),
-      icon: Icons.info_outline_rounded,
+      iconAsset: 'about',
       label: l10n.menuAbout,
       route: AppRoutes.about,
     ),
     _MenuItem(
       key: const Key('menu-find-it'),
-      icon: Icons.travel_explore_rounded,
+      iconAsset: 'find-it',
       label: l10n.findItTitle,
       route: AppRoutes.findIt,
     ),
     _MenuItem(
       key: const Key('menu-web-qr'),
-      icon: Icons.qr_code_rounded,
+      iconAsset: 'web-qr',
       label: l10n.menuWebQr,
       route: AppRoutes.webQr,
     ),
     _MenuItem(
       key: const Key('menu-support'),
-      icon: Icons.support_agent_rounded,
+      iconAsset: 'support',
       label: l10n.menuSupport,
       route: AppRoutes.support,
     ),
     _MenuItem(
       key: const Key('menu-live-support'),
-      icon: Icons.headset_mic_rounded,
+      iconAsset: 'live-support',
       label: l10n.menuLiveSupport,
       route: AppRoutes.liveSupport,
     ),
     _MenuItem(
       key: const Key('menu-contact-administration'),
-      icon: Icons.campaign_rounded,
+      iconAsset: 'contact-admin',
       label: l10n.menuContactAdministration,
       route: AppRoutes.administration,
     ),
     _MenuItem(
       key: const Key('menu-add-dealership'),
-      icon: Icons.storefront_outlined,
+      iconAsset: 'add-dealership',
       label: l10n.localeName == 'ar' ? 'إضافة مكتب سيارات' : 'Add a car dealership',
       route: AppRoutes.addDealership,
     ),
     _MenuItem(
       key: const Key('menu-add-agency'),
-      icon: Icons.verified_outlined,
+      iconAsset: 'add-agency',
       label: l10n.localeName == 'ar' ? 'إضافة وكالة سيارات' : 'Add an official car agency',
       route: AppRoutes.addAgency,
     ),
     _MenuItem(
       key: const Key('menu-add-rental'),
-      icon: Icons.car_rental_outlined,
+      iconAsset: 'add-rental',
       label: l10n.localeName == 'ar' ? 'إضافة مكتب تأجير سيارات' : 'Add a car rental office',
       route: AppRoutes.addRentalOffice,
     ),
     _MenuItem(
       key: const Key('menu-terms'),
-      icon: Icons.description_outlined,
+      iconAsset: 'terms',
       label: l10n.menuTerms,
       route: AppRoutes.terms,
     ),
     _MenuItem(
       key: const Key('menu-privacy'),
-      icon: Icons.privacy_tip_outlined,
+      iconAsset: 'privacy',
       label: l10n.menuPrivacy,
       route: AppRoutes.privacy,
     ),

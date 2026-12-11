@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foursale_pro/core/theme/theme_controller.dart';
 import 'package:foursale_pro/features/splash/presentation/splash_view.dart';
-import 'package:foursale_pro/shared/widgets/brand_wordmark.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/pump_app.dart';
@@ -13,29 +12,8 @@ import 'helpers/pump_app.dart';
 Finder navItem(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
-double _reveal(WidgetTester tester, String key) {
-  final keyed = find.byKey(Key(key));
-  final opacity = tester.widget(keyed) is Opacity
-      ? keyed
-      : find.ancestor(of: keyed, matching: find.byType(Opacity));
-  return tester.widget<Opacity>(opacity).opacity;
-}
 
-double _markScale(WidgetTester tester) {
-  final scale = find.ancestor(
-    of: find.byKey(const Key('splash-wordmark')),
-    matching: find.byType(Transform),
-  );
-  return tester.widget<Transform>(scale.first).transform.getMaxScaleOnAxis();
-}
 
-double _markOffsetY(WidgetTester tester) {
-  return tester
-      .widget<Transform>(find.byKey(const Key('splash-mark-shift')))
-      .transform
-      .getTranslation()
-      .y;
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -89,23 +67,19 @@ void main() {
     expect(data.lengthInBytes, 190690);
   });
 
-  test('the iOS launch screen matches the splash field', () {
+  test('the iOS launch screen is plain white (no frozen splash art)', () {
     final storyboard = File(
       'ios/Runner/Base.lproj/AlsoorBrand.storyboard',
     ).readAsStringSync();
     expect(storyboard, contains('red="1" green="1" blue="1"'));
+    // Artwork hosts remain but stay hidden so Flutter paints the animated splash.
+    expect(storyboard, contains('hidden="YES"'));
     expect(storyboard, contains('image="AlsoorSplash"'));
-    expect(storyboard, contains('image="AlsoorWordmark"'));
-    expect(storyboard, contains('السور سيل'));
-    expect(storyboard, contains('سوق أكبر، خيارات أكثر، تجربة أفضل'));
-    expect(storyboard, contains('Tajawal-Bold'));
     expect(storyboard, isNot(contains('text="0%"')));
     final flutterView = File(
       'ios/Runner/Base.lproj/Main.storyboard',
     ).readAsStringSync();
     expect(flutterView, contains('red="1" green="1" blue="1"'));
-    expect(storyboard, contains('width="1320"'));
-    expect(storyboard, contains('height="2868"'));
     expect(storyboard, isNot(contains('0.03137254901960784')));
   });
 
@@ -148,7 +122,7 @@ void main() {
     await pumpApp(tester);
 
     expect(
-      Theme.of(tester.element(find.byType(BrandWordmark))).brightness,
+      Theme.of(tester.element(find.byType(NavigationBar))).brightness,
       Brightness.light,
     );
   });
@@ -163,7 +137,7 @@ void main() {
     );
 
     expect(
-      Theme.of(tester.element(find.byType(BrandWordmark))).brightness,
+      Theme.of(tester.element(find.byType(NavigationBar))).brightness,
       Brightness.dark,
     );
     expect(preferences.getString('app.theme'), 'system');
@@ -173,7 +147,7 @@ void main() {
     await tester.pump();
 
     expect(
-      Theme.of(tester.element(find.byType(BrandWordmark))).brightness,
+      Theme.of(tester.element(find.byType(NavigationBar))).brightness,
       Brightness.light,
     );
     expect(preferences.getString('app.theme'), 'system');
@@ -208,7 +182,7 @@ void main() {
   ) async {
     await pumpApp(tester, preferences: {'app.theme': 'dark'});
 
-    final theme = Theme.of(tester.element(find.byType(BrandWordmark)));
+    final theme = Theme.of(tester.element(find.byType(NavigationBar)));
     expect(theme.brightness, Brightness.dark);
     expect(theme.scaffoldBackgroundColor, const Color(0xFF0B0B0D));
   });
@@ -216,6 +190,8 @@ void main() {
   testWidgets('the splash animates for four seconds without a counter', (
     tester,
   ) async {
+    SplashView.languageCode = 'ar';
+    addTearDown(() => SplashView.languageCode = null);
     var finishes = 0;
     final progress = ValueNotifier<double>(0);
     addTearDown(progress.dispose);
@@ -232,15 +208,8 @@ void main() {
           .color,
       const Color(0xFFFFFFFF),
     );
-    expect(find.text(splashNameArabic), findsWidgets);
-    expect(
-      tester.widget<Opacity>(find.byKey(const Key('splash-name-ar'))).opacity,
-      1,
-    );
-    expect(
-      tester.widget<Opacity>(find.byKey(const Key('splash-name-en'))).opacity,
-      0,
-    );
+    expect(find.text(splashNameArabic), findsOneWidget);
+    expect(find.byKey(const Key('splash-name-ar')), findsOneWidget);
     expect(find.byKey(const Key('splash-progress')), findsNothing);
     expect(find.byKey(const Key('splash-loader')), findsNothing);
     expect(find.byKey(const Key('splash-percent')), findsNothing);
@@ -248,17 +217,8 @@ void main() {
     expect(find.byKey(const Key('splash-light')), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byType(LinearProgressIndicator), findsNothing);
-    expect(_reveal(tester, 'splash-mark'), 1);
-    expect(_markOffsetY(tester), closeTo(0, 0.01));
-    expect(_markScale(tester), closeTo(1, 0.001));
+    expect(find.byKey(const Key('splash-mark')), findsOneWidget);
     expect(find.text(splashSlogan), findsOneWidget);
-    expect(
-      tester
-          .widget<Transform>(find.byKey(const Key('splash-drift')))
-          .transform
-          .getMaxScaleOnAxis(),
-      closeTo(1, 0.001),
-    );
     expect(
       tester.widget<ColoredBox>(find.byKey(const Key('splash-sky'))).color,
       SplashView.sky,
@@ -270,67 +230,22 @@ void main() {
 
     await tester.pump();
     expect(finishes, 0);
-
-    await tester.pump(const Duration(milliseconds: 700));
-    expect(find.byKey(const Key('splash-percent')), findsNothing);
-    expect(_reveal(tester, 'splash-mark'), 1);
-    expect(_markOffsetY(tester), closeTo(0, 0.01));
-    expect(_markScale(tester), closeTo(1, 0.001));
-    expect(find.text(splashSlogan), findsOneWidget);
-    expect(
-      tester
-          .widget<Transform>(find.byKey(const Key('splash-drift')))
-          .transform
-          .getMaxScaleOnAxis(),
-      greaterThan(1.005),
-    );
-    expect(find.byKey(const Key('splash-light')), findsOneWidget);
-
-    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 1500));
     expect(finishes, 0);
-    expect(find.byKey(const Key('splash-light')), findsOneWidget);
-    expect(_reveal(tester, 'splash-mark'), 1);
-    expect(_markOffsetY(tester), closeTo(0, 0.01));
-    expect(_markScale(tester), closeTo(1, 0.001));
-
+    expect(find.byKey(const Key('splash-percent')), findsNothing);
+    expect(find.byKey(const Key('splash-mark')), findsOneWidget);
     progress.value = 1;
     await tester.pump();
     expect(finishes, 0);
-    expect(find.byKey(const Key('splash-percent')), findsNothing);
     await tester.pump(const Duration(milliseconds: 2499));
     expect(finishes, 0);
-    expect(find.byKey(const Key('splash-percent')), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
     expect(finishes, 1);
-    expect(find.byKey(const Key('splash-percent')), findsNothing);
-    expect(_reveal(tester, 'splash-mark'), 1);
-    expect(_markScale(tester), closeTo(1, 0.001));
   });
 
-  testWidgets('the splash shows the slogan with the wordmark', (tester) async {
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: SplashView(onFinished: () {}),
-      ),
-    );
-
-    expect(find.text(splashSlogan), findsOneWidget);
-    expect(find.text('سوق أكبر، خيارات أكثر، وتجربة أفضل'), findsNothing);
-    expect(
-      find.text('A Bigger Market. More Choices. A Better Experience.'),
-      findsNothing,
-    );
-    expect(find.byKey(const Key('splash-wordmark')), findsOneWidget);
-    expect(
-      tester.getCenter(find.byKey(const Key('splash-wordmark'))).dy,
-      greaterThan(tester.getSize(find.byType(SplashView)).height * 0.5),
-    );
-  });
-
-  testWidgets('an Arabic device shows the Arabic splash name', (tester) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('ar')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  testWidgets('the splash shows the slogan with the brand name', (tester) async {
+    SplashView.languageCode = 'ar';
+    addTearDown(() => SplashView.languageCode = null);
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.rtl,
@@ -338,35 +253,46 @@ void main() {
       ),
     );
 
+    expect(find.text(splashSlogan), findsOneWidget);
+    expect(find.byKey(const Key('splash-wordmark')), findsOneWidget);
     expect(
-      tester.widget<Opacity>(find.byKey(const Key('splash-name-ar'))).opacity,
-      1,
+      tester.getCenter(find.byKey(const Key('splash-wordmark'))).dy,
+      greaterThan(tester.getSize(find.byType(SplashView)).height * 0.5),
     );
-    expect(find.text(splashNameArabic), findsWidgets);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 2500));
-    expect(
-      tester.widget<Opacity>(find.byKey(const Key('splash-name-en'))).opacity,
-      1,
-    );
-    expect(
-      tester.widget<Opacity>(find.byKey(const Key('splash-name-ar'))).opacity,
-      0,
-    );
-    expect(find.text(splashNameEnglish), findsWidgets);
-    expect(find.text(splashSloganEnglish), findsWidgets);
   });
 
-  testWidgets('reduced motion shows the resting wordmark immediately', (
+  testWidgets('an Arabic splash lock keeps Arabic brand copy', (tester) async {
+    SplashView.languageCode = 'ar';
+    addTearDown(() => SplashView.languageCode = null);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: SplashView(onFinished: () {}),
+      ),
+    );
+
+    expect(find.byKey(const Key('splash-name-ar')), findsOneWidget);
+    expect(find.text(splashNameArabic), findsOneWidget);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2500));
+    expect(find.text(splashNameArabic), findsOneWidget);
+    // Secondary framed English remains under the Arabic brand block.
+    expect(find.byKey(const Key('splash-english-secondary')), findsOneWidget);
+    expect(find.text(splashSlogan), findsOneWidget);
+  });
+
+  testWidgets('reduced motion still finishes after four seconds', (
     tester,
   ) async {
+    SplashView.languageCode = 'ar';
+    addTearDown(() => SplashView.languageCode = null);
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     var finished = false;
     await tester.pumpWidget(
       Directionality(
-        textDirection: TextDirection.ltr,
+        textDirection: TextDirection.rtl,
         child: SplashView(
           onFinished: () => finished = true,
           progress: ValueNotifier<double>(1),
@@ -374,31 +300,15 @@ void main() {
       ),
     );
     expect(find.byKey(const Key('splash-percent')), findsNothing);
-    expect(find.byKey(const Key('splash-light')), findsNothing);
-    expect(_reveal(tester, 'splash-mark'), 1);
-    expect(_markOffsetY(tester), closeTo(0, 0.01));
-    expect(_markScale(tester), closeTo(1, 0.001));
-    expect(
-      tester.widget<Opacity>(find.byKey(const Key('splash-name-ar'))).opacity,
-      1,
-    );
-    expect(find.text(splashNameArabic), findsWidgets);
-    expect(
-      tester
-          .widget<ColoredBox>(find.byKey(const Key('splash-background')))
-          .color,
-      const Color(0xFFFFFFFF),
-    );
+    expect(find.byKey(const Key('splash-light')), findsOneWidget);
+    expect(find.byKey(const Key('splash-mark')), findsOneWidget);
+    expect(find.text(splashNameArabic), findsOneWidget);
     await tester.pump();
     expect(finished, isFalse);
     await tester.pump(const Duration(milliseconds: 3999));
     expect(finished, isFalse);
-    expect(find.byKey(const Key('splash-percent')), findsNothing);
-    expect(find.byKey(const Key('splash-light')), findsNothing);
     await tester.pump(const Duration(milliseconds: 1));
     expect(finished, isTrue);
-    expect(find.byKey(const Key('splash-percent')), findsNothing);
-    expect(_markScale(tester), closeTo(1, 0.001));
   });
 
   testWidgets('the boot splash holds the final frame until startup is ready', (
@@ -428,8 +338,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 4));
     expect(find.byType(SplashView), findsOneWidget);
-    expect(find.byKey(const Key('splash-percent')), findsNothing);
-    expect(_reveal(tester, 'splash-mark'), 1);
+    expect(find.byKey(const Key('splash-mark')), findsOneWidget);
     expect(LaunchSequence.splashFinished.value, isFalse);
 
     await tester.pumpWidget(

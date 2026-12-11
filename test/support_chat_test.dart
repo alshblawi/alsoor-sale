@@ -246,7 +246,13 @@ Future<String> _openSupport(
   if (locale.languageCode == 'en') {
     expect(find.text('Live Support'), findsOneWidget);
   }
-  expect(find.byIcon(Icons.headset_mic_rounded), findsOneWidget);
+  expect(
+    find.descendant(
+      of: find.byKey(const Key('menu-live-support')),
+      matching: find.byType(Image),
+    ),
+    findsOneWidget,
+  );
   if (stopBeforeTap) return router.state.uri.toString();
   await tester.tap(find.byKey(const Key('menu-live-support')));
   await tester.pumpAndSettle();

@@ -18,6 +18,7 @@
 		A7C4E9202B8D4A0100C636F2 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = A7C4E91F2B8D4A0100C636F2 /* GoogleService-Info.plist */; };
 		B7E4A91B2EC4A00100C636F2 /* ListingImagePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4A91A2EC4A00100C636F2 /* ListingImagePicker.swift */; };
 		B7E4A91D2EC4A00200C636F3 /* AppAttest.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4A91C2EC4A00200C636F3 /* AppAttest.swift */; };
+		C8F1A1012EC5D00100C636F4 /* StartupTrace.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8F1A1002EC5D00100C636F4 /* StartupTrace.swift */; };
 		B7E4A9302EC4B00100C636F2 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = B7E4A9312EC4B00100C636F2 /* InfoPlist.strings */; };
 		B7E4A9412EC4C00100C636F2 /* Tajawal-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B7E4A9402EC4C00100C636F2 /* Tajawal-Bold.ttf */; };
 		BEDFD4305C470A027C457728 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6CC75274AF05204E2CE8FB3D /* Pods_Runner.framework */; };
@@ -75,6 +76,7 @@
 		A7C4E91F2B8D4A0100C636F2 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		B7E4A91A2EC4A00100C636F2 /* ListingImagePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListingImagePicker.swift; sourceTree = "<group>"; };
 		B7E4A91C2EC4A00200C636F3 /* AppAttest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAttest.swift; sourceTree = "<group>"; };
+		C8F1A1002EC5D00100C636F4 /* StartupTrace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartupTrace.swift; sourceTree = "<group>"; };
 		B7E4A9322EC4B00100C636F2 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B7E4A9332EC4B00100C636F2 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B7E4A9402EC4C00100C636F2 /* Tajawal-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Tajawal-Bold.ttf"; sourceTree = "<group>"; };
@@ -168,6 +170,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				B7E4A91A2EC4A00100C636F2 /* ListingImagePicker.swift */,
 				B7E4A91C2EC4A00200C636F3 /* AppAttest.swift */,
+				C8F1A1002EC5D00100C636F4 /* StartupTrace.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
@@ -250,11 +253,11 @@
 			};
 			buildConfigurationList = 97C146E91CF9000F007C117D /* Build configuration list for PBXProject "Runner" */;
 			compatibilityVersion = "Xcode 9.3";
-			developmentRegion = en;
+			developmentRegion = ar;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
 				ar,
+				en,
 				Base,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
@@ -420,6 +423,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				B7E4A91B2EC4A00100C636F2 /* ListingImagePicker.swift in Sources */,
 				B7E4A91D2EC4A00200C636F3 /* AppAttest.swift in Sources */,
+				C8F1A1012EC5D00100C636F4 /* StartupTrace.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 			);
