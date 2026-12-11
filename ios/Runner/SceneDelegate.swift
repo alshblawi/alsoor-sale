@@ -47,13 +47,14 @@ class SceneDelegate: FlutterSceneDelegate {
   /// (AlsoorBrand, artwork hidden → plain white). We only whiten it, then
   /// clear it when Dart signals the first painted frame so we do not wait
   /// for the slower native didRender callback (~1.3–1.9s on debug sim).
-  private func prepareFlutterSurface(in scene: UIScene) {
+  private func prepareFlutterSurface(in scene: UIScene, attempt: Int = 0) {
     let sky = UIColor.white
     guard let windowScene = scene as? UIWindowScene else { return }
     var windows = windowScene.windows
     if windows.isEmpty, let window {
       windows = [window]
     }
+    var prepared = false
     for item in windows {
       item.backgroundColor = sky
       guard let controller = flutterController(from: item.rootViewController) else {
@@ -74,6 +75,13 @@ class SceneDelegate: FlutterSceneDelegate {
         self?.dismissNativeSplash(reason: "didRender")
       }
       StartupTrace.mark("flutterSurface_prepared")
+      prepared = true
+    }
+    // Scene may connect before Flutter attaches its window — retry briefly.
+    if !prepared && attempt < 20 {
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+        self?.prepareFlutterSurface(in: scene, attempt: attempt + 1)
+      }
     }
   }
 
